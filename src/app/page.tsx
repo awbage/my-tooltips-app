@@ -1,8 +1,28 @@
+
+'use client'
+
+import { useEffect, useState } from 'react'
+import type { User } from '@supabase/supabase-js'
 import Header from './components/header'
 import AuthButton from './components/AuthButton'
 import { colors } from './styles/shared'
+import { createClient } from './lib/supabase'
 
 export default function HomePage() {
+  const [user, setUser] = useState<User | null>(null)
+  const [loadingUser, setLoadingUser] = useState(true)
+  const supabase = createClient()
+
+  useEffect(() => {
+    const checkUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      setUser(user)
+      setLoadingUser(false)
+    }
+
+    checkUser()
+  }, [supabase])
+
   return (
     <>
       <Header />
@@ -17,9 +37,11 @@ export default function HomePage() {
             Create, edit, and deploy interactive tooltips for your web applications.
             No code changes needed. Update in real-time via API.
           </p>
-          <div style={styles.heroButtons}>
-            <AuthButton />
-          </div>
+          {!loadingUser && !user && (
+            <div style={styles.heroButtons}>
+              <AuthButton />
+            </div>
+          )}
         </div>
       </section>
 
@@ -77,15 +99,17 @@ tooltips.forEach(tooltip => {
       </section>
 
       {/* CTA Section */}
-      <section style={styles.cta} id="login">
-        <div style={styles.ctaContent}>
-          <h2 style={styles.ctaTitle}>Ready to Get Started?</h2>
-          <p style={styles.ctaSubtitle}>
-            Sign up now and start managing your tooltips in minutes.
-          </p>
-          <AuthButton />
-        </div>
-      </section>
+      {!loadingUser && !user && (
+        <section style={styles.cta} id="login">
+          <div style={styles.ctaContent}>
+            <h2 style={styles.ctaTitle}>Ready to Get Started?</h2>
+            <p style={styles.ctaSubtitle}>
+              Sign up now and start managing your tooltips in minutes.
+            </p>
+            <AuthButton />
+          </div>
+        </section>
+      )}
 
       {/* Footer */}
       <footer style={styles.footer}>

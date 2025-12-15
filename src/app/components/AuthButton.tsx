@@ -36,6 +36,7 @@ const styles = {
     gap: '12px',
     width: '100%',
     maxWidth: '400px',
+    margin: '0 auto',
     padding: '16px 32px',
     fontSize: '18px',
     fontWeight: '600',
