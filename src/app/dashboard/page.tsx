@@ -213,6 +213,10 @@ export default function DashboardPage() {
   }
 
   const removePage = (pageId: string) => {
+    if (!confirm('Delete this page and all its tooltips? This action cannot be undone.')) {
+      return
+    }
+  
     const updated = pages.filter(p => p.id !== pageId)
     setPages(updated)
     if (selectedPageId === pageId) {
@@ -758,6 +762,8 @@ const styles = {
     maxHeight: '500px',
     overflowY: 'auto' as const,
     paddingRight: '4px',
+    overflowX: 'visible' as const,        // ← добавлено
+    overflow: 'visible' as const,         // ← добавлено, чтобы не обрезало сверху
   },
   pageItem: {
     padding: '12px 14px',
@@ -768,6 +774,7 @@ const styles = {
     transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
     boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
     position: 'relative' as const,
+    overflow: 'visible' as const,         // ← добавлено критически важно!
   },
   pageItemSelected: {
     borderColor: colors.primary,
