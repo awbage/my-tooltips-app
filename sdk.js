@@ -271,7 +271,7 @@
         {
           name: 'offset',
           options: {
-            offset: [0, 8],
+            offset: [0, 10],
           },
         },
         {
@@ -286,28 +286,81 @@
     setupTooltipInteractions(target, tooltip, popperInstance);
   }
 
+  function parseContent(text) {
+    if (!text) return '';
+
+    // Заменяем \n на <br>
+    let html = text.replace(/\n/g, '<br>');
+
+    // Обрабатываем жирный текст **text** или __text__
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/__(.+?)__/g, '<strong>$1</strong>');
+
+    // Обрабатываем курсив *text* или _text_
+    html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    html = html.replace(/_(.+?)_/g, '<em>$1</em>');
+
+    // Обрабатываем ссылки - сначала полные URL с протоколом
+    html = html.replace(
+      /(https?:\/\/[^\s<]+)/g,
+      '<a href="$1" target="_blank" rel="noopener noreferrer" style="color: #60a5fa; text-decoration: underline;">$1</a>'
+    );
+
+    // Обрабатываем URL без протокола (www.example.com)
+    html = html.replace(
+      /(?<!https?:\/\/)(www\.[^\s<]+)/g,
+      '<a href="http://$1" target="_blank" rel="noopener noreferrer" style="color: #60a5fa; text-decoration: underline;">$1</a>'
+    );
+
+    return html;
+  }
+
   function buildTooltip(text) {
     const tooltip = document.createElement('div');
-    tooltip.textContent = text;
+    
+    // Парсим контент и вставляем как HTML
+    tooltip.innerHTML = parseContent(text);
 
-    tooltip.style.background = '#111';
-    tooltip.style.color = '#fff';
-    tooltip.style.padding = '8px 12px';
-    tooltip.style.borderRadius = '6px';
+    // Современный профессиональный дизайн
+    tooltip.style.background = 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)';
+    tooltip.style.color = '#f1f5f9';
+    tooltip.style.padding = '12px 16px';
+    tooltip.style.borderRadius = '8px';
     tooltip.style.fontSize = '14px';
-    tooltip.style.maxWidth = '220px';
+    tooltip.style.lineHeight = '1.6';
+    tooltip.style.maxWidth = '280px';
     tooltip.style.zIndex = '9999';
     tooltip.style.display = 'none';
     tooltip.style.pointerEvents = 'auto';
-    tooltip.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+    tooltip.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1)';
+    tooltip.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    tooltip.style.backdropFilter = 'blur(10px)';
 
+    // Стили для ссылок внутри тултипа
+    const links = tooltip.querySelectorAll('a');
+    links.forEach(link => {
+      link.style.color = '#60a5fa';
+      link.style.textDecoration = 'underline';
+      link.style.transition = 'color 0.2s ease';
+      
+      link.addEventListener('mouseenter', () => {
+        link.style.color = '#93c5fd';
+      });
+      
+      link.addEventListener('mouseleave', () => {
+        link.style.color = '#60a5fa';
+      });
+    });
+
+    // Стрелка
     const arrow = document.createElement('div');
     arrow.setAttribute('data-popper-arrow', '');
     arrow.style.position = 'absolute';
-    arrow.style.width = '8px';
-    arrow.style.height = '8px';
-    arrow.style.background = '#111';
+    arrow.style.width = '10px';
+    arrow.style.height = '10px';
+    arrow.style.background = '#1e293b';
     arrow.style.transform = 'rotate(45deg)';
+    arrow.style.boxShadow = '0 0 0 1px rgba(255, 255, 255, 0.1)';
     tooltip.appendChild(arrow);
 
     return tooltip;
@@ -328,7 +381,7 @@
         if (!isHoveringTooltip) {
           tooltip.style.display = 'none';
         }
-      }, 100);
+      }, 150);
     }
 
     target.addEventListener('mouseenter', show);

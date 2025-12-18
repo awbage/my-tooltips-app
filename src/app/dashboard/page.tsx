@@ -44,6 +44,11 @@ export default function DashboardPage() {
   const [newTooltipSelectors, setNewTooltipSelectors] = useState<{ [pageId: string]: string }>({})
   const [newTooltipContents, setNewTooltipContents] = useState<{ [pageId: string]: string }>({})
   const [newTooltipPlacements, setNewTooltipPlacements] = useState<{ [pageId: string]: Placement }>({})
+
+  const [errors, setErrors] = useState<{ [pageId: string]: { selector?: string; content?: string } }>({})
+
+  const [isAddPressed, setIsAddPressed] = useState<{ [pageId: string]: boolean }>({})
+  const [isSavePressed, setIsSavePressed] = useState(false)
   
   const supabase = createClient()
   const router = useRouter()
@@ -153,7 +158,7 @@ export default function DashboardPage() {
       .eq('id', selectedProject.id)
     
     if (!error) {
-      setSaveStatus('✓ Saved successfully!')
+      setSaveStatus('✓ Saved!')
       setTimeout(() => setSaveStatus(''), 3000)
       
       const updatedProjects = projects.map(p => 
@@ -228,7 +233,19 @@ export default function DashboardPage() {
   const addTooltip = (pageId: string) => {
     const selector = (newTooltipSelectors[pageId] || '').trim()
     const content = (newTooltipContents[pageId] || '').trim()
-    if (!selector || !content) return
+
+    let hasError = false
+    const newErrors = { ...errors }
+    if (!selector) {
+      newErrors[pageId] = { ...newErrors[pageId], selector: 'This field is mandatory' }
+      hasError = true
+    }
+    if (!content) {
+      newErrors[pageId] = { ...newErrors[pageId], content: 'This field is mandatory' }
+      hasError = true
+    }
+    setErrors(newErrors)
+    if (hasError) return
 
     const updated = pages.map(p => {
       if (p.id !== pageId) return p
@@ -245,8 +262,8 @@ export default function DashboardPage() {
     setNewTooltipSelectors({ ...newTooltipSelectors, [pageId]: '' })
     setNewTooltipContents({ ...newTooltipContents, [pageId]: '' })
     setNewTooltipPlacements({ ...newTooltipPlacements, [pageId]: 'top' })
+    setErrors({ ...errors, [pageId]: {} })
 
-    // выбираем только что созданный тултип для редактирования
     const newlyCreated = updated.find(p => p.id === pageId)?.tooltips.slice(-1)[0]
     if (newlyCreated) {
       setSelectedPageId(pageId)
@@ -285,6 +302,14 @@ export default function DashboardPage() {
     setPages(updated)
   }
 
+  const handleCopyScript = () => {
+    if (!selectedProject) return
+    const script = `<script src="${window.location.origin}/sdk.js?id=${selectedProject.id}"></script>`
+    navigator.clipboard.writeText(script)
+    setSaveStatus('Copied to clipboard!')
+    setTimeout(() => setSaveStatus(''), 2000)
+  }
+
   const selectedPage = selectedPageId ? pages.find(p => p.id === selectedPageId) : null
   const selectedTooltip = selectedPage && selectedTooltipId
     ? selectedPage.tooltips.find(t => t.id === selectedTooltipId) || null
@@ -317,17 +342,6 @@ export default function DashboardPage() {
 
           <div style={styles.layout}>
             <div style={styles.editorPanel}>
-              <div style={styles.editorHeader}>
-                {saveStatus && (
-                  <div style={{
-                    ...styles.saveStatus,
-                    ...(saveStatus.includes('✓') ? styles.saveStatusSuccess : styles.saveStatusError)
-                  }}>
-                    {saveStatus}
-                  </div>
-                )}
-              </div>
-              
               <div style={styles.editorSection}>
                 <div style={styles.websiteSection}>
                   <label style={styles.label}>Website URL</label>
@@ -406,7 +420,6 @@ export default function DashboardPage() {
                             </button>
                           </div>
 
-                          {/* тултипы «выпадают» из карточки страницы */}
                           {page.tooltips.length > 0 && (
                             <div style={styles.pageTooltipsInline}>
                               {page.tooltips.map(tooltip => (
@@ -444,7 +457,6 @@ export default function DashboardPage() {
                     <div style={styles.pageEditorContainer}>
                       {selectedPage ? (
                         <div style={styles.pageEditor}>
-                          {/* Сверху только форма добавления тултипа */}
                           <div style={styles.newTooltipCard}>
                             <div style={styles.tooltipFormRow}>
                               <div style={styles.fieldGroup}>
@@ -452,10 +464,20 @@ export default function DashboardPage() {
                                 <input
                                   type="text"
                                   value={newTooltipSelectors[selectedPage.id] || ''}
-                                  onChange={(e) => setNewTooltipSelectors({ ...newTooltipSelectors, [selectedPage.id]: e.target.value })}
+                                  onChange={(e) => {
+                                    setNewTooltipSelectors({ ...newTooltipSelectors, [selectedPage.id]: e.target.value })
+                                    if (e.target.value.trim()) {
+                                      setErrors(prev => ({ ...prev, [selectedPage.id]: { ...prev[selectedPage.id], selector: undefined } }))
+                                    }
+                                  }}
                                   placeholder=".pricing-button"
                                   style={styles.fieldInput}
                                 />
+                                {errors[selectedPage.id]?.selector && (
+                                  <p style={{ color: 'red', fontSize: '12px', marginTop: '4px' }}>
+                                    {errors[selectedPage.id].selector}
+                                  </p>
+                                )}
                               </div>
                               <div style={styles.fieldGroup}>
                                 <label style={styles.fieldLabel}>Placement</label>
@@ -478,18 +500,36 @@ export default function DashboardPage() {
                               <label style={styles.fieldLabel}>Content</label>
                               <textarea
                                 value={newTooltipContents[selectedPage.id] || ''}
-                                onChange={(e) => setNewTooltipContents({ ...newTooltipContents, [selectedPage.id]: e.target.value })}
+                                onChange={(e) => {
+                                  setNewTooltipContents({ ...newTooltipContents, [selectedPage.id]: e.target.value })
+                                  if (e.target.value.trim()) {
+                                    setErrors(prev => ({ ...prev, [selectedPage.id]: { ...prev[selectedPage.id], content: undefined } }))
+                                  }
+                                }}
                                 placeholder="Explain what happens when user clicks this button…"
                                 style={styles.tooltipTextarea}
                               />
+                              {errors[selectedPage.id]?.content && (
+                                <p style={{ color: 'red', fontSize: '12px', marginTop: '4px' }}>
+                                  {errors[selectedPage.id].content}
+                                </p>
+                              )}
                             </div>
 
-                            <button style={styles.addTooltipButton} onClick={() => addTooltip(selectedPage.id)}>
+                            <button 
+                              style={{
+                                ...styles.addTooltipButton,
+                                ...(isAddPressed[selectedPage.id] ? { transform: 'scale(0.98)', opacity: 0.9 } : {})
+                              }} 
+                              onClick={() => addTooltip(selectedPage.id)}
+                              onMouseDown={() => setIsAddPressed({ ...isAddPressed, [selectedPage.id]: true })}
+                              onMouseUp={() => setIsAddPressed({ ...isAddPressed, [selectedPage.id]: false })}
+                              onMouseLeave={() => setIsAddPressed({ ...isAddPressed, [selectedPage.id]: false })}
+                            >
                               Add tooltip
                             </button>
                           </div>
 
-                          {/* Editor только справа, без списка тултипов под ним */}
                           {selectedTooltip ? (
                             <div style={styles.tooltipItem}>
                               <div style={styles.tooltipRow}>
@@ -577,28 +617,70 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <button onClick={saveTooltips} style={styles.saveButton}>
-                  Save configuration
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '16px', marginTop: '8px' }}>
+                  {saveStatus && (
+                    <div style={{
+                      ...styles.saveStatus,
+                      ...(saveStatus.includes('✓') || saveStatus.includes('Copied') ? styles.saveStatusSuccess : styles.saveStatusError)
+                    }}>
+                      {saveStatus}
+                    </div>
+                  )}
+                  <button 
+                    onClick={saveTooltips} 
+                    style={{
+                      ...styles.saveButton,
+                      ...(isSavePressed ? { transform: 'scale(0.98)', opacity: 0.9 } : {})
+                    }}
+                    onMouseDown={() => setIsSavePressed(true)}
+                    onMouseUp={() => setIsSavePressed(false)}
+                    onMouseLeave={() => setIsSavePressed(false)}
+                  >
+                    Save configuration
+                  </button>
+                </div>
               </div>
 
               <div style={styles.apiInfo}>
-                <h3 style={styles.apiTitle}>API Integration</h3>
+                <h3 style={styles.apiTitle}>Easy Integration</h3>
                 {selectedProject ? (
                   <>
                     <p style={styles.apiDescription}>
-                      Use this endpoint to fetch tooltips in your application:
+                      Add this script to the &lt;head&gt; of your website:
                     </p>
-                    <code style={styles.codeBlock}>
-                      GET {window.location.origin}/api/project?id={selectedProject.id}
-                    </code>
-                  
-                    <details style={styles.exampleDetails}>
-                      <summary style={styles.exampleSummary}>Show example response</summary>
-                      <pre style={styles.exampleCode}>
-                        {JSON.stringify(selectedProject.config ?? { pages }, null, 2)}
-                      </pre>
-                    </details>
+                    <div style={{
+                      position: 'relative',
+                      background: '#1a202c',
+                      borderRadius: '10px',
+                      padding: '16px 20px',
+                      fontFamily: 'monospace',
+                      fontSize: '14px',
+                      color: '#a6e22e',
+                      overflowX: 'auto',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '16px'
+                    }}>
+                      <span>{`<script src="${window.location.origin}/sdk.js?id=${selectedProject.id}"></script>`}</span>
+                      <button
+                        onClick={handleCopyScript}
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          color: '#a6e22e',
+                          fontSize: '18px',
+                          cursor: 'pointer',
+                          padding: '4px 8px',
+                          borderRadius: '6px',
+                          transition: 'background 0.2s'
+                        }}
+                        onMouseOver={(e) => e.currentTarget.style.background = '#2d3748'}
+                        onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
+                      >
+                        📋
+                      </button>
+                    </div>
                   </>
                 ) : (
                   <p style={styles.apiDescription}>
@@ -645,7 +727,7 @@ const styles = {
     boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
   },
   headerRow: {
-    marginBottom: '24px',
+    marginBottom: '12px',
   },
   title: {
     fontSize: '32px',
@@ -664,35 +746,15 @@ const styles = {
   editorPanel: {
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '30px',
-  },
-  editorHeader: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    alignItems: 'flex-start',
-    paddingBottom: '8px',
-  },
-  saveStatus: {
-    padding: '8px 16px',
-    borderRadius: '6px',
-    fontSize: '14px',
-    fontWeight: '500' as const,
-  },
-  saveStatusSuccess: {
-    background: '#d4edda',
-    color: '#155724',
-  },
-  saveStatusError: {
-    background: '#f8d7da',
-    color: '#721c24',
+    gap: '12px',
   },
   editorSection: {
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '24px',
+    gap: '12px',
   },
   websiteSection: {
-    marginBottom: '24px',
+    marginBottom: '8px',
   },
   label: {
     fontSize: '15px',
@@ -719,7 +781,7 @@ const styles = {
   pagesSection: {
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '16px',
+    gap: '6px',
   },
   pagesHeader: {
     marginBottom: '8px',
@@ -762,8 +824,8 @@ const styles = {
     maxHeight: '500px',
     overflowY: 'auto' as const,
     paddingRight: '4px',
-    overflowX: 'visible' as const,        // ← добавлено
-    overflow: 'visible' as const,         // ← добавлено, чтобы не обрезало сверху
+    overflowX: 'visible' as const,
+    overflow: 'visible' as const,
   },
   pageItem: {
     padding: '12px 14px',
@@ -774,7 +836,7 @@ const styles = {
     transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
     boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
     position: 'relative' as const,
-    overflow: 'visible' as const,         // ← добавлено критически важно!
+    overflow: 'visible' as const,
   },
   pageItemSelected: {
     borderColor: colors.primary,
@@ -937,6 +999,7 @@ const styles = {
     resize: 'vertical' as const,
     boxSizing: 'border-box' as const,
     transition: 'border-color 0.2s',
+    whiteSpace: 'pre-wrap' as const,
   },
   addTooltipButton: {
     width: '100%',
@@ -1002,8 +1065,21 @@ const styles = {
     border: 'none',
     borderRadius: '10px',
     cursor: 'pointer',
-    alignSelf: 'flex-start' as const,
     transition: 'transform 0.2s, box-shadow 0.2s',
+  },
+  saveStatus: {
+    padding: '8px 16px',
+    borderRadius: '6px',
+    fontSize: '14px',
+    fontWeight: '500' as const,
+  },
+  saveStatusSuccess: {
+    background: '#d4edda',
+    color: '#155724',
+  },
+  saveStatusError: {
+    background: '#f8d7da',
+    color: '#721c24',
   },
   apiInfo: {
     padding: '28px',
@@ -1022,35 +1098,5 @@ const styles = {
     fontSize: '15px',
     color: colors.textLight,
     margin: '0 0 20px 0',
-  },
-  codeBlock: {
-    display: 'block' as const,
-    padding: '16px 20px',
-    background: '#1a202c',
-    color: colors.success,
-    borderRadius: '8px',
-    fontFamily: 'monospace' as const,
-    fontSize: '14px',
-    overflowX: 'auto' as const,
-  },
-  exampleDetails: {
-    marginTop: '20px',
-  },
-  exampleSummary: {
-    fontSize: '15px',
-    color: colors.primary,
-    cursor: 'pointer' as const,
-    fontWeight: '500' as const,
-  },
-  exampleCode: {
-    marginTop: '16px',
-    padding: '20px',
-    background: '#1a202c',
-    color: colors.success,
-    borderRadius: '8px',
-    fontFamily: 'monospace' as const,
-    fontSize: '13px',
-    overflowX: 'auto' as const,
-    lineHeight: '1.6',
   },
 }
