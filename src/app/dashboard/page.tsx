@@ -642,7 +642,7 @@ export default function DashboardPage() {
               </div>
 
               <div style={styles.apiInfo}>
-                <h3 style={styles.apiTitle}>Easy Integration</h3>
+                <h3 style={styles.apiTitle}>Integration</h3>
                 {selectedProject ? (
                   <>
                     <p style={styles.apiDescription}>

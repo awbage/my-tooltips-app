@@ -1,36 +1,85 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <title>Fake SaaS Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>My SaaS — Создай кампанию</title>
   <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
     body {
-      font-family: Inter, Arial;
+      font-family: Inter, system-ui, Arial, sans-serif;
       background: #f6f7f9;
-      margin: 0;
+      min-height: 100vh;
+      color: #1f2937;
     }
     header {
-      background: #fff;
-      padding: 16px 24px;
-      border-bottom: 1px solid #ddd;
+      background: #ffffff;
+      padding: 16px 20px;
+      border-bottom: 1px solid #e5e7eb;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header strong {
+      font-size: 20px;
+      font-weight: 600;
     }
     main {
-      padding: 40px;
+      padding: 24px 20px;
+      max-width: 480px;
+      margin: 0 auto;
     }
     .card {
-      background: #fff;
-      padding: 24px;
-      border-radius: 8px;
-      max-width: 400px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 32px 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    h2 {
+      font-size: 24px;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      margin-bottom: 24px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
     }
     button {
-      padding: 10px 16px;
+      width: 100%;
+      padding: 16px;
+      font-size: 17px;
+      font-weight: 600;
       background: #4f46e5;
-      color: #fff;
+      color: white;
       border: none;
-      border-radius: 6px;
+      border-radius: 10px;
       cursor: pointer;
+      transition: background 0.2s;
     }
+    button:hover {
+      background: #4338ca;
+    }
+
+    /* Мобильная адаптация — всё уже включено */
+    @media (max-width: 500px) {
+      main { padding: 20px 16px; }
+      .card { padding: 28px 20px; border-radius: 20px; }
+      h2 { font-size: 22px; }
+      input, button { font-size: 16px; }
+    }
+
+    /* Чтобы на iPhone не сжималось при фокусе на поле */
+    input { font-size: 16px !important; }
   </style>
 </head>
 <body>
@@ -41,10 +90,9 @@
 
 <main>
   <div class="card">
-    <h2>Create campaign</h2>
-    <input placeholder="Campaign name" />
-    <br><br>
-    <button class="primary-action">Create</button>
+    <h2>Создать кампанию</h2>
+    <input placeholder="Название кампании" />
+    <button class="primary-action">Создать</button>
   </div>
 </main>
 
