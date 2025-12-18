@@ -19,80 +19,401 @@
       position: sticky;
       top: 0;
       z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
     header strong {
       font-size: 20px;
       font-weight: 600;
     }
+    .header-actions {
+      display: flex;
+      gap: 12px;
+    }
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-icon:hover {
+      background: #f9fafb;
+      border-color: #d1d5db;
+    }
     main {
       padding: 24px 20px;
-      max-width: 480px;
+      max-width: 800px;
       margin: 0 auto;
+    }
+    .page-header {
+      margin-bottom: 24px;
+    }
+    .page-header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .page-header p {
+      color: #6b7280;
+      font-size: 15px;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
     }
     .card {
       background: #ffffff;
       border-radius: 16px;
-      padding: 32px 24px;
+      padding: 24px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.08);
     }
-    h2 {
-      font-size: 24px;
-      margin-bottom: 24px;
+    .card h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
       font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    input {
+    .card-icon {
+      width: 32px;
+      height: 32px;
+      background: #eef2ff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #374151;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
       width: 100%;
-      padding: 14px 16px;
-      font-size: 16px;
+      padding: 12px 14px;
+      font-size: 15px;
       border: 1px solid #d1d5db;
-      border-radius: 10px;
-      margin-bottom: 24px;
+      border-radius: 8px;
       outline: none;
       transition: border-color 0.2s;
+      font-family: inherit;
     }
-    input:focus {
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
       border-color: #4f46e5;
       box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
     }
-    button {
-      width: 100%;
-      padding: 16px;
-      font-size: 17px;
+    .input-hint {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 6px;
+    }
+    .btn {
+      padding: 12px 20px;
+      font-size: 15px;
       font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
       background: #4f46e5;
       color: white;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: background 0.2s;
+      width: 100%;
+      justify-content: center;
     }
-    button:hover {
+    .btn-primary:hover {
       background: #4338ca;
     }
-
-    /* Мобильная адаптация — всё уже включено */
-    @media (max-width: 500px) {
-      main { padding: 20px 16px; }
-      .card { padding: 28px 20px; border-radius: 20px; }
-      h2 { font-size: 22px; }
-      input, button { font-size: 16px; }
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+    .actions-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .actions-row .btn {
+      flex: 1;
+    }
+    .settings-section {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 20px;
+      margin-top: 20px;
+    }
+    .settings-section h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .checkbox-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    .checkbox-group label {
+      font-size: 14px;
+      cursor: pointer;
+      margin: 0;
+    }
+    .info-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eff6ff;
+      color: #1e40af;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 12px;
     }
 
-    /* Чтобы на iPhone не сжималось при фокусе на поле */
-    input { font-size: 16px !important; }
+    @media (min-width: 640px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 500px) {
+      main { padding: 20px 16px; }
+      .card { padding: 20px; }
+      .page-header h1 { font-size: 24px; }
+    }
   </style>
 </head>
 <body>
 
 <header>
   <strong>My SaaS</strong>
+  <div class="header-actions">
+    <button class="btn-icon" data-tooltip="help-btn">
+      <span>?</span>
+    </button>
+    <button class="btn-icon" data-tooltip="notifications">
+      <span>🔔</span>
+    </button>
+    <button class="btn-icon" id="user-menu">
+      <span>👤</span>
+    </button>
+  </div>
 </header>
 
 <main>
-  <div class="card">
-    <h2>Создать кампанию</h2>
-    <input placeholder="Название кампании" />
-    <button class="primary-action">Создать</button>
+  <div class="page-header">
+    <h1>Создание новой кампании</h1>
+    <p>Заполните информацию о вашей маркетинговой кампании</p>
+  </div>
+
+  <div class="cards-grid">
+    <!-- Основная информация -->
+    <div class="card">
+      <h2>
+        <span class="card-icon">📝</span>
+        Основная информация
+      </h2>
+      
+      <div class="form-group">
+        <label for="campaign-name">Название кампании</label>
+        <input 
+          type="text" 
+          id="campaign-name" 
+          class="form-input"
+          data-tooltip="campaign-name-input"
+          placeholder="Например: Летняя распродажа 2024"
+        />
+        <div class="input-hint">Это название будет отображаться в отчётах</div>
+      </div>
+
+      <div class="form-group">
+        <label for="campaign-type">Тип кампании</label>
+        <select id="campaign-type" class="form-input select-input">
+          <option value="">Выберите тип</option>
+          <option value="email">Email рассылка</option>
+          <option value="social">Социальные сети</option>
+          <option value="ads">Контекстная реклама</option>
+          <option value="sms">SMS рассылка</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Описание</label>
+        <textarea 
+          id="description" 
+          class="form-input textarea-input"
+          placeholder="Опишите цели и задачи кампании..."
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Настройки аудитории -->
+    <div class="card">
+      <h2>
+        <span class="card-icon">👥</span>
+        Целевая аудитория
+      </h2>
+
+      <div class="form-group">
+        <label for="audience-segment">Сегмент аудитории</label>
+        <select id="audience-segment" class="form-input select-input" data-tooltip="audience-selector">
+          <option value="">Все контакты</option>
+          <option value="active">Активные пользователи</option>
+          <option value="new">Новые подписчики</option>
+          <option value="vip">VIP клиенты</option>
+          <option value="inactive">Неактивные</option>
+        </select>
+      </div>
+
+      <div class="settings-section">
+        <h3>Фильтры</h3>
+        
+        <div class="checkbox-group">
+          <input type="checkbox" id="filter-age" />
+          <label for="filter-age">Фильтр по возрасту</label>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="filter-location" data-tooltip="location-filter" />
+          <label for="filter-location">Фильтр по локации</label>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="filter-engagement" />
+          <label for="filter-engagement">Фильтр по активности</label>
+        </div>
+      </div>
+
+      <div class="info-badge">
+        ℹ️ Будет отправлено ~5,240 контактов
+      </div>
+    </div>
+
+    <!-- Бюджет и расписание -->
+    <div class="card">
+      <h2>
+        <span class="card-icon">💰</span>
+        Бюджет и сроки
+      </h2>
+
+      <div class="form-group">
+        <label for="budget">Бюджет кампании ($)</label>
+        <input 
+          type="number" 
+          id="budget" 
+          class="form-input budget-input"
+          data-tooltip="budget-input"
+          placeholder="1000"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="start-date">Дата начала</label>
+        <input 
+          type="date" 
+          id="start-date" 
+          class="form-input date-input"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="end-date">Дата окончания</label>
+        <input 
+          type="date" 
+          id="end-date" 
+          class="form-input date-input"
+        />
+      </div>
+    </div>
+
+    <!-- Дополнительные настройки -->
+    <div class="card">
+      <h2>
+        <span class="card-icon">⚙️</span>
+        Дополнительные настройки
+      </h2>
+
+      <div class="settings-section" style="border: none; padding: 0; margin: 0;">
+        <div class="checkbox-group">
+          <input type="checkbox" id="auto-optimize" data-tooltip="auto-optimize" />
+          <label for="auto-optimize">Автоматическая оптимизация</label>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="ab-testing" />
+          <label for="ab-testing">A/B тестирование</label>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="send-report" />
+          <label for="send-report">Отправлять отчёты на email</label>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="notifications-enabled" />
+          <label for="notifications-enabled">Push-уведомления</label>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 20px;">
+        <label for="priority">Приоритет</label>
+        <select id="priority" class="form-input select-input">
+          <option value="low">Низкий</option>
+          <option value="medium" selected>Средний</option>
+          <option value="high">Высокий</option>
+          <option value="urgent">Срочный</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Кнопки действий -->
+  <div class="card" style="margin-top: 20px;">
+    <div class="actions-row">
+      <button class="btn btn-secondary" id="save-draft">
+        💾 Сохранить черновик
+      </button>
+      <button class="btn btn-secondary preview-btn" data-tooltip="preview-campaign">
+        👁️ Предпросмотр
+      </button>
+      <button class="btn btn-primary submit-btn" data-tooltip="create-campaign-btn">
+        🚀 Создать кампанию
+      </button>
+    </div>
   </div>
 </main>
 

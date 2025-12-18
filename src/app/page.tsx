@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useEffect, useState } from 'react'
@@ -26,98 +25,128 @@ export default function HomePage() {
   return (
     <>
       <Header />
-      
-      {/* Hero Section */}
+
+      {/* HERO */}
       <section style={styles.hero}>
-        <div style={styles.heroContent}>
+        <div style={styles.heroInner}>
           <h1 style={styles.heroTitle}>
-            Manage Tooltips<br/>Across Your Apps
+            Explain Your Product<br />Right Inside It
           </h1>
+
           <p style={styles.heroSubtitle}>
-            Create, edit, and deploy interactive tooltips for your web applications.
-            No code changes needed. Update in real-time via API.
+            Add contextual tooltips and instructions to your internal tools or websites.
+            No redesigns. No redeploys. Just clarity.
           </p>
+
           {!loadingUser && !user && (
-            <div style={styles.heroButtons}>
+            <div style={styles.heroCTA}>
               <AuthButton />
             </div>
           )}
+
+          {/* 3 screenshots */}
+          <div style={styles.heroScreenshots}>
+            <div style={styles.heroShot}>Screenshot</div>
+            <div style={styles.heroShotMain}>Screenshot</div>
+            <div style={styles.heroShot}>Screenshot</div>
+          </div>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section style={styles.features}>
+      {/* VALUE PROPS */}
+      <section style={styles.value}>
         <div style={styles.container}>
-          <h2 style={styles.sectionTitle}>How It Works</h2>
-          
-          <div style={styles.featuresGrid}>
-            <div style={styles.featureCard}>
-              <div style={styles.featureIcon}>🚀</div>
-              <h3 style={styles.featureTitle}>1. Create Projects</h3>
-              <p style={styles.featureText}>
-                Sign in and create projects for each of your applications or websites.
+          <div style={styles.valueGrid}>
+            <div style={styles.valueCard}>
+              <h3>Reduce onboarding time</h3>
+              <p>
+                Show people what to do exactly where they get stuck —
+                instead of sending docs and videos.
               </p>
             </div>
 
-            <div style={styles.featureCard}>
-              <div style={styles.featureIcon}>✏️</div>
-              <h3 style={styles.featureTitle}>2. Configure Tooltips</h3>
-              <p style={styles.featureText}>
-                Define tooltips with CSS selectors, text content, and placement options.
+            <div style={styles.valueCard}>
+              <h3>No code changes</h3>
+              <p>
+                Add or update tooltips without touching your product code.
+                Changes appear instantly.
               </p>
             </div>
 
-            <div style={styles.featureCard}>
-              <div style={styles.featureIcon}>⚡</div>
-              <h3 style={styles.featureTitle}>3. Integrate API</h3>
-              <p style={styles.featureText}>
-                Use our simple API to fetch and display tooltips in your application.
+            <div style={styles.valueCard}>
+              <h3>Built for internal tools</h3>
+              <p>
+                Perfect for admin panels, back-offices, CRMs,
+                dashboards and custom systems.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Code Example Section */}
+      {/* HOW IT WORKS */}
+      <section style={styles.how}>
+        <div style={styles.container}>
+          <h2 style={styles.sectionTitle}>How it works</h2>
+
+          <div style={styles.steps}>
+            <div style={styles.step}>
+              <span style={styles.stepNumber}>1</span>
+              <p>Add one script to your website</p>
+            </div>
+
+            <div style={styles.step}>
+              <span style={styles.stepNumber}>2</span>
+              <p>Describe elements and tooltips in the dashboard</p>
+            </div>
+
+            <div style={styles.step}>
+              <span style={styles.stepNumber}>3</span>
+              <p>Tooltips appear automatically on the right pages</p>
+            </div>
+          </div>
+
+          <div style={styles.howVisuals}>
+            <div style={styles.placeholderSmall}>Dashboard screenshot</div>
+            <div style={styles.placeholderSmall}>Live tooltip screenshot</div>
+          </div>
+        </div>
+      </section>
+
+      {/* CODE */}
       <section style={styles.codeSection}>
         <div style={styles.container}>
-          <h2 style={styles.sectionTitle}>Simple Integration</h2>
-          <div style={styles.codeBlock}>
-            <pre style={styles.code}>{`// Fetch tooltips for your project
-const response = await fetch(
-  'https://your-app.vercel.app/api/project?id=YOUR_PROJECT_ID'
-);
-const { tooltips } = await response.json();
+          <h2 style={styles.sectionTitle}>One-line installation</h2>
 
-// Apply tooltips to your app
-tooltips.forEach(tooltip => {
-  const element = document.querySelector(tooltip.selector);
-  // Show tooltip with tooltip.text and tooltip.placement
-});`}</pre>
+          <div style={styles.codeBlock}>
+            <pre style={styles.code}>{`<script>
+  window.TOOLTIP_PROJECT_ID = "your-project-id";
+</script>
+<script src="https://your-domain.com/sdk.js"></script>`}</pre>
           </div>
+
+          <p style={styles.codeNote}>
+            Works with any website: HTML, WordPress, Webflow, internal tools.
+          </p>
         </div>
       </section>
 
-      {/* CTA Section */}
+      {/* CTA */}
       {!loadingUser && !user && (
-        <section style={styles.cta} id="login">
-          <div style={styles.ctaContent}>
-            <h2 style={styles.ctaTitle}>Ready to Get Started?</h2>
-            <p style={styles.ctaSubtitle}>
-              Sign up now and start managing your tooltips in minutes.
-            </p>
+        <section style={styles.cta}>
+          <div style={styles.ctaInner}>
+            <h2>Make your product easier to use</h2>
+            <p>Start adding explanations where users actually need them.</p>
             <AuthButton />
           </div>
         </section>
       )}
 
-      {/* Footer */}
+      {/* FOOTER */}
       <footer style={styles.footer}>
-        <div style={styles.container}>
-          <p style={styles.footerText}>
-            © 2024 TooltipHub. Built with Supabase & Next.js
-          </p>
-        </div>
+        <p style={styles.footerText}>
+          © 2024 TooltipHub — contextual help for internal tools
+        </p>
       </footer>
     </>
   )
@@ -125,123 +154,171 @@ tooltips.forEach(tooltip => {
 
 const styles = {
   hero: {
-    minHeight: '80vh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
     background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%)`,
     color: colors.white,
-    padding: '60px 20px',
+    padding: '100px 20px',
+  },
+  heroInner: {
+    maxWidth: '1000px',
+    margin: '0 auto',
     textAlign: 'center' as const,
   },
-  heroContent: {
-    maxWidth: '800px',
-  },
   heroTitle: {
-    fontSize: '56px',
-    fontWeight: 'bold',
-    margin: '0 0 24px 0',
-    lineHeight: '1.2',
+    fontSize: '52px',
+    fontWeight: 700,
+    marginBottom: '24px',
+    lineHeight: 1.15,
   },
   heroSubtitle: {
     fontSize: '20px',
-    lineHeight: '1.6',
-    margin: '0 0 40px 0',
     opacity: 0.9,
+    marginBottom: '32px',
   },
-  heroButtons: {
+  heroCTA: {
+    marginBottom: '48px',
+  },
+
+  heroScreenshots: {
     display: 'flex',
     justifyContent: 'center',
+    gap: '24px',
+    marginTop: '40px',
+    alignItems: 'center',
   },
-  features: {
+  heroShot: {
+    width: '220px',
+    height: '140px',
+    borderRadius: '12px',
+    background: 'rgba(255,255,255,0.2)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    opacity: 0.7,
+  },
+  heroShotMain: {
+    width: '260px',
+    height: '170px',
+    borderRadius: '14px',
+    background: 'rgba(255,255,255,0.35)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0 20px 40px rgba(0,0,0,0.35)',
+  },
+
+  value: {
+    padding: '90px 20px',
+    background: colors.white,
+  },
+  valueGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+    gap: '32px',
+  },
+  valueCard: {
+    background: colors.background,
+    borderRadius: '16px',
+    padding: '28px 26px',
+    boxShadow: '0 10px 30px rgba(0,0,0,0.06)',
+    border: '1px solid rgba(0,0,0,0.05)',
+  },
+
+  how: {
+    padding: '80px 20px',
+    background: colors.background,
+  },
+  steps: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+    gap: '30px',
+    marginBottom: '50px',
+  },
+  step: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '16px',
+    fontSize: '16px',
+  },
+  stepNumber: {
+    width: '32px',
+    height: '32px',
+    borderRadius: '50%',
+    background: colors.primary,
+    color: colors.white,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontWeight: 600,
+  },
+
+  howVisuals: {
+    display: 'grid',
+    gridTemplateColumns: '1fr 1fr',
+    gap: '20px',
+  },
+
+  codeSection: {
     padding: '80px 20px',
     background: colors.white,
   },
-  container: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-  },
-  sectionTitle: {
-    fontSize: '40px',
-    fontWeight: 'bold',
-    textAlign: 'center' as const,
-    marginBottom: '60px',
-    color: colors.text,
-  },
-  featuresGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-    gap: '40px',
-  },
-  featureCard: {
-    textAlign: 'center' as const,
-    padding: '40px 30px',
-    borderRadius: '16px',
-    background: colors.background,
-    transition: 'transform 0.3s',
-  },
-  featureIcon: {
-    fontSize: '48px',
-    marginBottom: '20px',
-  },
-  featureTitle: {
-    fontSize: '24px',
-    fontWeight: 'bold',
-    margin: '0 0 16px 0',
-    color: colors.text,
-  },
-  featureText: {
-    fontSize: '16px',
-    lineHeight: '1.6',
-    color: colors.textLight,
-    margin: 0,
-  },
-  codeSection: {
-    padding: '80px 20px',
-    background: colors.background,
-  },
   codeBlock: {
-    background: '#1a202c',
+    background: '#111',
     borderRadius: '12px',
-    padding: '30px',
-    overflow: 'auto',
+    padding: '24px',
+    marginBottom: '16px',
   },
   code: {
-    color: colors.success,
+    color: '#7CFF9E',
     fontFamily: 'monospace',
     fontSize: '14px',
     margin: 0,
-    lineHeight: '1.6',
   },
+  codeNote: {
+    textAlign: 'center' as const,
+    fontSize: '14px',
+    opacity: 0.7,
+  },
+
   cta: {
     padding: '100px 20px',
     background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%)`,
     color: colors.white,
     textAlign: 'center' as const,
   },
-  ctaContent: {
+  ctaInner: {
     maxWidth: '600px',
     margin: '0 auto',
   },
-  ctaTitle: {
-    fontSize: '40px',
-    fontWeight: 'bold',
-    margin: '0 0 20px 0',
-  },
-  ctaSubtitle: {
-    fontSize: '18px',
-    margin: '0 0 40px 0',
-    opacity: 0.9,
-  },
+
   footer: {
-    padding: '40px 20px',
+    padding: '30px 20px',
     background: colors.text,
-    color: colors.white,
     textAlign: 'center' as const,
   },
   footerText: {
-    margin: 0,
-    fontSize: '14px',
-    opacity: 0.8,
-  }
+    fontSize: '13px',
+    opacity: 0.7,
+    color: colors.white,
+  },
+
+  container: {
+    maxWidth: '1100px',
+    margin: '0 auto',
+  },
+
+  sectionTitle: {
+    fontSize: '36px',
+    textAlign: 'center' as const,
+    marginBottom: '50px',
+  },
+
+  placeholderSmall: {
+    height: '200px',
+    borderRadius: '12px',
+    background: '#ddd',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    opacity: 0.6,
+  },
 }
