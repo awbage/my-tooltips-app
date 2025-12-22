@@ -46,14 +46,73 @@ export default function HomePage() {
 
           {/* 3 screenshots */}
           <div style={styles.heroScreenshots}>
-            <div style={styles.heroShot}>
-              <img src="/ssmid.png" alt="Screenshot" style={{ width: '100%', height: '100%', borderRadius: '14px', objectFit: 'cover' }} />
+            <div
+              style={styles.heroShot}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'scale(1.03)'
+                e.currentTarget.style.boxShadow = '0 18px 40px rgba(0,0,0,0.35)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'scale(1)'
+                e.currentTarget.style.boxShadow = 'none'
+              }}
+            >
+              <img
+                src="/ssmid.png"
+                alt="Screenshot"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: '14px',
+                  objectFit: 'cover',
+                }}
+              />
             </div>
-            <div style={styles.heroShotMain}>
-              <img src="/ssright.png" alt="Screenshot" style={{ width: '100%', height: '100%', borderRadius: '14px', objectFit: 'cover' }} />
+
+            <div
+              style={styles.heroShotMain}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'scale(1.03)'
+                e.currentTarget.style.boxShadow = '0 24px 50px rgba(0,0,0,0.45)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'scale(1)'
+                e.currentTarget.style.boxShadow = '0 20px 40px rgba(0,0,0,0.35)'
+              }}
+            >
+              <img
+                src="/ssright.png"
+                alt="Screenshot"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: '14px',
+                  objectFit: 'cover',
+                }}
+              />
             </div>
-            <div style={styles.heroShot}>
-              <img src="/ssleft.png" alt="Screenshot" style={{ width: '100%', height: '100%', borderRadius: '14px', objectFit: 'cover' }} />
+
+            <div
+              style={styles.heroShot}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'scale(1.03)'
+                e.currentTarget.style.boxShadow = '0 18px 40px rgba(0,0,0,0.35)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'scale(1)'
+                e.currentTarget.style.boxShadow = 'none'
+              }}
+            >
+              <img
+                src="/ssleft.png"
+                alt="Screenshot"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: '14px',
+                  objectFit: 'cover',
+                }}
+              />
             </div>
           </div>
         </div>
@@ -63,7 +122,17 @@ export default function HomePage() {
       <section style={styles.value}>
         <div style={styles.container}>
           <div style={styles.valueGrid}>
-            <div style={styles.valueCard}>
+            <div
+              style={styles.valueCard}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-4px) scale(1.02)'
+                e.currentTarget.style.boxShadow = '0 14px 30px rgba(0,0,0,0.12)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'none'
+                e.currentTarget.style.boxShadow = '0 10px 30px rgba(0,0,0,0.06)'
+              }}
+            >
               <h3>Reduce onboarding time</h3>
               <p>
                 Show people what to do exactly where they get stuck —
@@ -71,7 +140,17 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div style={styles.valueCard}>
+            <div
+              style={styles.valueCard}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-4px) scale(1.02)'
+                e.currentTarget.style.boxShadow = '0 14px 30px rgba(0,0,0,0.12)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'none'
+                e.currentTarget.style.boxShadow = '0 10px 30px rgba(0,0,0,0.06)'
+              }}
+            >
               <h3>No code changes</h3>
               <p>
                 Add or update tooltips without touching your product code.
@@ -79,7 +158,17 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div style={styles.valueCard}>
+            <div
+              style={styles.valueCard}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-4px) scale(1.02)'
+                e.currentTarget.style.boxShadow = '0 14px 30px rgba(0,0,0,0.12)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'none'
+                e.currentTarget.style.boxShadow = '0 10px 30px rgba(0,0,0,0.06)'
+              }}
+            >
               <h3>Built for internal tools</h3>
               <p>
                 Perfect for admin panels, back-offices, CRMs,
@@ -113,11 +202,50 @@ export default function HomePage() {
           </div>
 
           <div style={styles.howVisuals}>
-            <div style={styles.placeholderSmall}>
-            <img src="/ssbotleft.png" alt="Screenshot" style={{ width: '100%', height: '100%', borderRadius: '14px', objectFit: 'cover' }} />
+            <div
+              style={styles.placeholderSmall}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'scale(1.03)'
+                e.currentTarget.style.boxShadow = '0 18px 40px rgba(0,0,0,0.25)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'scale(1)'
+                e.currentTarget.style.boxShadow = 'none'
+              }}
+            >
+              <img
+                src="/ssbotleft.png"
+                alt="Screenshot"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: '14px',
+                  objectFit: 'cover',
+                }}
+              />
             </div>
-            <div style={styles.placeholderSmall}>
-            <img src="/ssbotright.png" alt="Screenshot" style={{ width: '100%', height: '100%', borderRadius: '14px', objectFit: 'cover' }} />
+
+            <div
+              style={styles.placeholderSmall}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'scale(1.03)'
+                e.currentTarget.style.boxShadow = '0 18px 40px rgba(0,0,0,0.25)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'scale(1)'
+                e.currentTarget.style.boxShadow = 'none'
+              }}
+            >
+              <img
+                src="/ssbotright.png"
+                alt="Screenshot"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: '14px',
+                  objectFit: 'cover',
+                }}
+              />
             </div>
           </div>
         </div>
@@ -193,26 +321,29 @@ const styles = {
     alignItems: 'center',
   },
   heroShot: {
-    width: '620px',  // было 320px
+    width: '620px',
     height: '200px',
     borderRadius: '12px',
-    background: 'rgba(255,255,255,0.2)',
+    background: 'transparent',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    opacity: 0.7,
+    opacity: 1,
+    overflow: 'hidden',
+    transition: 'transform 0.2s ease-out, box-shadow 0.2s ease-out',
   },
   heroShotMain: {
-    width: '800px',  // было 380px
+    width: '800px',
     height: '250px',
     borderRadius: '14px',
-    background: 'rgba(255,255,255,0.35)',
+    background: 'transparent',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     boxShadow: '0 20px 40px rgba(0,0,0,0.35)',
+    overflow: 'hidden',
+    transition: 'transform 0.2s ease-out, box-shadow 0.2s ease-out',
   },
-  
 
   value: {
     padding: '90px 20px',
@@ -229,6 +360,7 @@ const styles = {
     padding: '28px 26px',
     boxShadow: '0 10px 30px rgba(0,0,0,0.06)',
     border: '1px solid rgba(0,0,0,0.05)',
+    transition: 'transform 0.18s ease-out, box-shadow 0.18s ease-out',
   },
 
   how: {
@@ -248,15 +380,16 @@ const styles = {
     fontSize: '16px',
   },
   stepNumber: {
-    width: '32px',
-    height: '32px',
+    width: '30px',
+    height: '30px',
     borderRadius: '50%',
     background: colors.primary,
     color: colors.white,
-    display: 'flex',
+    display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
     fontWeight: 600,
+    flexShrink: 0,
   },
 
   howVisuals: {
@@ -327,6 +460,8 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    opacity: 0.6,
+    opacity: 1,
+    overflow: 'hidden',
+    transition: 'transform 0.2s ease-out, box-shadow 0.2s ease-out',
   },
 }
