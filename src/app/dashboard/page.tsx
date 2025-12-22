@@ -662,7 +662,7 @@ export default function DashboardPage() {
                       justifyContent: 'space-between',
                       gap: '16px'
                     }}>
-                      <span>{`<script src="${window.location.origin}/sdk.js?id=${selectedProject.id}"></script>`}</span>
+                      <span>{`<script src="https://sdk-seven.vercel.app/sdk.js?id=${selectedProject.id}"></script>`}</span>
                       <button
                         onClick={handleCopyScript}
                         style={{

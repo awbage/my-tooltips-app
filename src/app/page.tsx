@@ -257,7 +257,7 @@ export default function HomePage() {
           <h2 style={styles.sectionTitle}>One-line installation</h2>
 
           <div style={styles.codeBlock}>
-            <pre style={styles.code}>{`<script src="sdk.js?id=2"></script>`}</pre>
+            <pre style={styles.code}>{`<script src="https://sdk-seven.vercel.app/sdk.js?id={YOUR_ID}"></script>`}</pre>
           </div>
 
           <p style={styles.codeNote}>
