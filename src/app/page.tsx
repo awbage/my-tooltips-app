@@ -113,8 +113,12 @@ export default function HomePage() {
           </div>
 
           <div style={styles.howVisuals}>
-            <div style={styles.placeholderSmall}>Dashboard screenshot</div>
-            <div style={styles.placeholderSmall}>Live tooltip screenshot</div>
+            <div style={styles.placeholderSmall}>
+            <img src="/ssbotleft.png" alt="Screenshot" style={{ width: '100%', height: '100%', borderRadius: '14px', objectFit: 'cover' }} />
+            </div>
+            <div style={styles.placeholderSmall}>
+            <img src="/ssbotright.png" alt="Screenshot" style={{ width: '100%', height: '100%', borderRadius: '14px', objectFit: 'cover' }} />
+            </div>
           </div>
         </div>
       </section>

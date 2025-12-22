@@ -361,7 +361,7 @@ export default function DashboardPage() {
                   <div style={styles.pagesHeader}>
                     <h3 style={styles.sectionHeading}>Pages</h3>
                     <p style={styles.sectionSubheading}>
-                      Define pages of your application (e.g. /pricing, /dashboard)
+                      Specify pages of your application (e.g. /pricing, /dashboard)
                     </p>
                   </div>
 
@@ -460,7 +460,7 @@ export default function DashboardPage() {
                           <div style={styles.newTooltipCard}>
                             <div style={styles.tooltipFormRow}>
                               <div style={styles.fieldGroup}>
-                                <label style={styles.fieldLabel}>CSS selector</label>
+                                <label style={styles.fieldLabel}>Page Element </label>
                                 <input
                                   type="text"
                                   value={newTooltipSelectors[selectedPage.id] || ''}
@@ -545,7 +545,7 @@ export default function DashboardPage() {
                               </div>
 
                               <div style={styles.fieldGroup}>
-                                <label style={styles.fieldLabel}>CSS selector</label>
+                                <label style={styles.fieldLabel}>Page Element</label>
                                 <input
                                   type="text"
                                   value={selectedTooltip.selector}
