@@ -177,17 +177,35 @@
     // 2. Валидный CSS-селектор
     try { const el = document.querySelector(selector); if (el) { console.log(`Tooltip SDK: found via CSS "${selector}"`); return el; } } catch {}
 
-    // 3. Точный текст
-    const exactTextEl = Array.from(document.querySelectorAll('*')).find(
+    // 3. Точный текст - ищем самый маленький элемент с точным совпадением
+    const exactTextElements = Array.from(document.querySelectorAll('*')).filter(
       el => el.offsetParent !== null && el.textContent.trim() === selector.trim()
     );
-    if (exactTextEl) { console.log(`Tooltip SDK: found via exact text "${selector}"`); return exactTextEl; }
+    if (exactTextElements.length > 0) {
+      // Сортируем по размеру (площади) и берем самый маленький
+      const smallestEl = exactTextElements.sort((a, b) => {
+        const aSize = a.offsetWidth * a.offsetHeight;
+        const bSize = b.offsetWidth * b.offsetHeight;
+        return aSize - bSize;
+      })[0];
+      console.log(`Tooltip SDK: found via exact text "${selector}" (smallest match)`);
+      return smallestEl;
+    }
 
-    // 4. Частичное совпадение текста
-    const partialTextEl = Array.from(document.querySelectorAll('*')).find(
+    // 4. Частичное совпадение текста - ищем самый маленький элемент
+    const partialTextElements = Array.from(document.querySelectorAll('*')).filter(
       el => el.offsetParent !== null && el.textContent.includes(selector)
     );
-    if (partialTextEl) { console.log(`Tooltip SDK: found via partial text "${selector}"`); return partialTextEl; }
+    if (partialTextElements.length > 0) {
+      // Сортируем по размеру (площади) и берем самый маленький
+      const smallestEl = partialTextElements.sort((a, b) => {
+        const aSize = a.offsetWidth * a.offsetHeight;
+        const bSize = b.offsetWidth * b.offsetHeight;
+        return aSize - bSize;
+      })[0];
+      console.log(`Tooltip SDK: found via partial text "${selector}" (smallest match)`);
+      return smallestEl;
+    }
 
     return null;
   }
@@ -203,7 +221,12 @@
 
     const youtubeMatch = html.match(/(https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11}))/);
     let videoId = null, hasVideo = false;
-    if (youtubeMatch) { videoId = youtubeMatch[2]; hasVideo = true; html = html.replace(youtubeMatch[0], '[VIDEO_PLACEHOLDER]'); }
+    if (youtubeMatch) { 
+      videoId = youtubeMatch[2]; 
+      hasVideo = true; 
+      // Удаляем URL видео из текста
+      html = html.replace(youtubeMatch[0], '');
+    }
 
     html = html.replace(/(https?:\/\/(?!(?:www\.)?(?:youtube\.com|youtu\.be))[^\s<]+)/g,
       '<a href="$1" target="_blank" rel="noopener noreferrer" style="color: #60a5fa; text-decoration: underline;">$1</a>');
@@ -233,7 +256,7 @@
     if (hasVideo) tooltip.style.maxWidth = isMobile ? '90vw' : '400px';
 
     const textContainer = document.createElement('div');
-    textContainer.innerHTML = html.replace('[VIDEO_PLACEHOLDER]', '');
+    textContainer.innerHTML = html;
     tooltip.appendChild(textContainer);
 
     if (hasVideo && videoId) tooltip.appendChild(createYouTubeEmbed(videoId, isMobile));
@@ -262,16 +285,6 @@
       fontFamily: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
       position: isMobile ? 'fixed' : 'absolute'
     });
-
-    if (!isMobile) {
-      const arrow = document.createElement('div');
-      arrow.setAttribute('data-popper-arrow', '');
-      Object.assign(arrow.style, {
-        position: 'absolute', width: '10px', height: '10px', background: '#1e293b',
-        transform: 'rotate(45deg)', boxShadow: '0 0 0 1px rgba(255,255,255,0.1)'
-      });
-      tooltip.appendChild(arrow);
-    }
 
     return tooltip;
   }

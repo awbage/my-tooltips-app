@@ -34,7 +34,7 @@ export default function HomePage() {
           </h1>
 
           <p style={styles.heroSubtitle}>
-            Add contextual tooltips and instructions to your internal tools or websites.
+            Add contextual tooltips to your websites and internal tools.
             No redesigns. No redeploys. Just clarity.
           </p>
 
@@ -46,9 +46,15 @@ export default function HomePage() {
 
           {/* 3 screenshots */}
           <div style={styles.heroScreenshots}>
-            <div style={styles.heroShot}>Screenshot</div>
-            <div style={styles.heroShotMain}>Screenshot</div>
-            <div style={styles.heroShot}>Screenshot</div>
+            <div style={styles.heroShot}>
+              <img src="/ssmid.png" alt="Screenshot" style={{ width: '100%', height: '100%', borderRadius: '14px', objectFit: 'cover' }} />
+            </div>
+            <div style={styles.heroShotMain}>
+              <img src="/ssright.png" alt="Screenshot" style={{ width: '100%', height: '100%', borderRadius: '14px', objectFit: 'cover' }} />
+            </div>
+            <div style={styles.heroShot}>
+              <img src="/ssleft.png" alt="Screenshot" style={{ width: '100%', height: '100%', borderRadius: '14px', objectFit: 'cover' }} />
+            </div>
           </div>
         </div>
       </section>
@@ -119,10 +125,7 @@ export default function HomePage() {
           <h2 style={styles.sectionTitle}>One-line installation</h2>
 
           <div style={styles.codeBlock}>
-            <pre style={styles.code}>{`<script>
-  window.TOOLTIP_PROJECT_ID = "your-project-id";
-</script>
-<script src="https://your-domain.com/sdk.js"></script>`}</pre>
+            <pre style={styles.code}>{`<script src="sdk.js?id=2"></script>`}</pre>
           </div>
 
           <p style={styles.codeNote}>
@@ -186,8 +189,8 @@ const styles = {
     alignItems: 'center',
   },
   heroShot: {
-    width: '220px',
-    height: '140px',
+    width: '620px',  // было 320px
+    height: '200px',
     borderRadius: '12px',
     background: 'rgba(255,255,255,0.2)',
     display: 'flex',
@@ -196,8 +199,8 @@ const styles = {
     opacity: 0.7,
   },
   heroShotMain: {
-    width: '260px',
-    height: '170px',
+    width: '800px',  // было 380px
+    height: '250px',
     borderRadius: '14px',
     background: 'rgba(255,255,255,0.35)',
     display: 'flex',
@@ -205,6 +208,7 @@ const styles = {
     justifyContent: 'center',
     boxShadow: '0 20px 40px rgba(0,0,0,0.35)',
   },
+  
 
   value: {
     padding: '90px 20px',

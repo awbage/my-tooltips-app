@@ -375,7 +375,7 @@ export default function DashboardPage() {
                           addPage()
                         }
                       }}
-                      placeholder="Add new page (e.g. /pricing)"
+                      placeholder="Add new page (e.g. /pricing or / for home page) "
                       style={styles.newPageInput}
                       onBlur={() => {
                         if (newPagePath.trim()) {
