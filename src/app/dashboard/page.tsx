@@ -375,7 +375,7 @@ export default function DashboardPage() {
                           addPage()
                         }
                       }}
-                      placeholder="Add new page (e.g. /pricing or / for home page) "
+                      placeholder="Add new page (e.g. /pricing or / for home page)"
                       style={styles.newPageInput}
                       onBlur={() => {
                         if (newPagePath.trim()) {
@@ -402,9 +402,9 @@ export default function DashboardPage() {
                           <div style={styles.pageItemContent}>
                             <div style={styles.pageIcon}>📄</div>
                             <div style={styles.pageInfo}>
-                            <div style={styles.pagePath}>
+                              <div style={styles.pagePath}>
                                 {(websiteUrl || '') + (page.path || '')}
-                            </div>
+                              </div>
                               <div style={styles.pageTooltipCount}>
                                 {page.tooltips.length} tooltip{page.tooltips.length !== 1 ? 's' : ''}
                               </div>
@@ -460,7 +460,7 @@ export default function DashboardPage() {
                           <div style={styles.newTooltipCard}>
                             <div style={styles.tooltipFormRow}>
                               <div style={styles.fieldGroup}>
-                                <label style={styles.fieldLabel}>Page Element </label>
+                                <label style={styles.fieldLabel}>Page Element</label>
                                 <input
                                   type="text"
                                   value={newTooltipSelectors[selectedPage.id] || ''}
@@ -474,7 +474,7 @@ export default function DashboardPage() {
                                   style={styles.fieldInput}
                                 />
                                 {errors[selectedPage.id]?.selector && (
-                                  <p style={{ color: 'red', fontSize: '12px', marginTop: '4px' }}>
+                                  <p style={styles.errorText}>
                                     {errors[selectedPage.id].selector}
                                   </p>
                                 )}
@@ -510,7 +510,7 @@ export default function DashboardPage() {
                                 style={styles.tooltipTextarea}
                               />
                               {errors[selectedPage.id]?.content && (
-                                <p style={{ color: 'red', fontSize: '12px', marginTop: '4px' }}>
+                                <p style={styles.errorText}>
                                   {errors[selectedPage.id].content}
                                 </p>
                               )}
@@ -525,6 +525,8 @@ export default function DashboardPage() {
                               onMouseDown={() => setIsAddPressed({ ...isAddPressed, [selectedPage.id]: true })}
                               onMouseUp={() => setIsAddPressed({ ...isAddPressed, [selectedPage.id]: false })}
                               onMouseLeave={() => setIsAddPressed({ ...isAddPressed, [selectedPage.id]: false })}
+                              onTouchStart={() => setIsAddPressed({ ...isAddPressed, [selectedPage.id]: true })}
+                              onTouchEnd={() => setIsAddPressed({ ...isAddPressed, [selectedPage.id]: false })}
                             >
                               Add tooltip
                             </button>
@@ -617,7 +619,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '16px', marginTop: '8px' }}>
+                <div style={styles.saveSection}>
                   {saveStatus && (
                     <div style={{
                       ...styles.saveStatus,
@@ -635,6 +637,8 @@ export default function DashboardPage() {
                     onMouseDown={() => setIsSavePressed(true)}
                     onMouseUp={() => setIsSavePressed(false)}
                     onMouseLeave={() => setIsSavePressed(false)}
+                    onTouchStart={() => setIsSavePressed(true)}
+                    onTouchEnd={() => setIsSavePressed(false)}
                   >
                     Save configuration
                   </button>
@@ -648,35 +652,15 @@ export default function DashboardPage() {
                     <p style={styles.apiDescription}>
                       Add this script to the &lt;head&gt; of your website:
                     </p>
-                    <div style={{
-                      position: 'relative',
-                      background: '#1a202c',
-                      borderRadius: '10px',
-                      padding: '16px 20px',
-                      fontFamily: 'monospace',
-                      fontSize: '14px',
-                      color: '#a6e22e',
-                      overflowX: 'auto',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '16px'
-                    }}>
-                      <span>{`<script src="https://sdk-seven.vercel.app/sdk.js?id=${selectedProject.id}"></script>`}</span>
+                    <div style={styles.scriptContainer}>
+                      <pre style={styles.scriptCode}>
+                        {`<script src="${window.location.origin}/sdk.js?id=${selectedProject.id}"></script>`}
+                      </pre>
                       <button
                         onClick={handleCopyScript}
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: '#a6e22e',
-                          fontSize: '18px',
-                          cursor: 'pointer',
-                          padding: '4px 8px',
-                          borderRadius: '6px',
-                          transition: 'background 0.2s'
-                        }}
-                        onMouseOver={(e) => e.currentTarget.style.background = '#2d3748'}
-                        onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
+                        style={styles.copyButton}
+                        onMouseOver={(e) => (e.currentTarget.style.background = '#2d3748')}
+                        onMouseOut={(e) => (e.currentTarget.style.background = 'transparent')}
                       >
                         📋
                       </button>
@@ -692,6 +676,12 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      <style jsx>{`
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
     </>
   )
 }
@@ -715,7 +705,7 @@ const styles = {
   },
   container: {
     minHeight: 'calc(100vh - 73px)',
-    padding: '40px 20px',
+    padding: '24px 16px',
     background: colors.background,
   },
   mainCard: {
@@ -723,14 +713,14 @@ const styles = {
     margin: '0 auto',
     background: colors.white,
     borderRadius: '16px',
-    padding: '40px',
+    padding: '24px 20px',
     boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
   },
   headerRow: {
-    marginBottom: '12px',
+    marginBottom: '24px',
   },
   title: {
-    fontSize: '32px',
+    fontSize: '28px',
     fontWeight: 'bold' as const,
     margin: '0 0 8px 0',
     color: colors.text,
@@ -746,12 +736,12 @@ const styles = {
   editorPanel: {
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '12px',
+    gap: '32px',
   },
   editorSection: {
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '12px',
+    gap: '24px',
   },
   websiteSection: {
     marginBottom: '8px',
@@ -765,29 +755,28 @@ const styles = {
   },
   websiteInput: {
     width: '100%',
-    padding: '12px 16px',
-    fontSize: '14px',
+    padding: '14px 16px',
+    fontSize: '16px',
     border: `2px solid ${colors.border}`,
-    borderRadius: '8px',
+    borderRadius: '12px',
     outline: 'none',
     boxSizing: 'border-box' as const,
-    transition: 'border-color 0.2s',
   },
   websiteHint: {
     marginTop: '8px',
-    fontSize: '13px',
+    fontSize: '14px',
     color: colors.textMuted,
   },
   pagesSection: {
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '6px',
+    gap: '16px',
   },
   pagesHeader: {
     marginBottom: '8px',
   },
   sectionHeading: {
-    fontSize: '18px',
+    fontSize: '20px',
     fontWeight: 600,
     margin: '0 0 4px 0',
     color: colors.text,
@@ -802,72 +791,67 @@ const styles = {
   },
   newPageInput: {
     width: '100%',
-    padding: '14px 20px',
-    fontSize: '15px',
+    padding: '16px 20px',
+    fontSize: '16px',
     border: `2px solid ${colors.border}`,
     borderRadius: '12px',
     outline: 'none',
     background: colors.background,
-    transition: 'all 0.2s ease',
     boxSizing: 'border-box' as const,
   },
   pagesContainer: {
     display: 'flex',
-    gap: '24px',
-    minHeight: '500px',
+    flexDirection: 'column' as const,
+    gap: '32px',
+    '@media (min-width: 900px)': {
+      flexDirection: 'row' as const,
+    },
   },
   pagesList: {
-    flex: '0 0 320px',
+    flex: '1',
     display: 'flex',
     flexDirection: 'column' as const,
     gap: '12px',
     maxHeight: '500px',
     overflowY: 'auto' as const,
     paddingRight: '4px',
-    overflowX: 'visible' as const,
-    overflow: 'visible' as const,
   },
   pageItem: {
-    padding: '12px 14px',
+    padding: '16px',
     borderRadius: '14px',
     border: `2px solid transparent`,
     background: colors.background,
     cursor: 'pointer',
     transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
     boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-    position: 'relative' as const,
-    overflow: 'visible' as const,
   },
   pageItemSelected: {
     borderColor: colors.primary,
     background: colors.white,
     boxShadow: `0 10px 30px rgba(99, 102, 241, 0.15)`,
-    transform: 'translateY(-1px)',
   },
   pageItemContent: {
     display: 'flex',
     alignItems: 'center',
-    gap: '10px',
-    marginBottom: '8px',
+    gap: '12px',
+    marginBottom: '12px',
   },
   pageIcon: {
-    fontSize: '20px',
+    fontSize: '24px',
   },
   pageInfo: {
     flex: 1,
     minWidth: 0,
   },
   pagePath: {
-    fontSize: '15px',
+    fontSize: '16px',
     fontWeight: '500' as const,
     color: colors.text,
-    marginBottom: '2px',
-    whiteSpace: 'nowrap' as const,
-    textOverflow: 'ellipsis',
-    overflow: 'hidden',
+    marginBottom: '4px',
+    wordBreak: 'break-all' as const,
   },
   pageTooltipCount: {
-    fontSize: '13px',
+    fontSize: '14px',
     color: colors.textMuted,
   },
   pageDeleteButton: {
@@ -875,30 +859,24 @@ const styles = {
     background: 'transparent',
     color: colors.textMuted,
     cursor: 'pointer',
-    fontSize: '18px',
-    lineHeight: 1,
-    padding: '2px 4px',
-    borderRadius: '4px',
-    transition: 'all 0.2s',
+    fontSize: '24px',
+    padding: '4px',
   },
   pageTooltipsInline: {
     display: 'flex',
     flexWrap: 'wrap' as const,
-    gap: '6px',
-    marginTop: '4px',
+    gap: '8px',
   },
   pageTooltipPill: {
     borderRadius: '999px',
     border: `1px solid ${colors.border}`,
-    padding: '4px 10px',
-    fontSize: '12px',
+    padding: '6px 12px',
+    fontSize: '13px',
     background: colors.white,
     display: 'flex',
     alignItems: 'center',
-    gap: '6px',
+    gap: '8px',
     cursor: 'pointer',
-    transition: 'all 0.2s',
-    maxWidth: '100%',
   },
   pageTooltipPillActive: {
     borderColor: colors.primary,
@@ -906,131 +884,134 @@ const styles = {
     color: colors.primary,
   },
   pageTooltipPillSelector: {
-    maxWidth: '150px',
     whiteSpace: 'nowrap' as const,
     overflow: 'hidden',
     textOverflow: 'ellipsis',
+    maxWidth: '160px',
   },
   pageTooltipPillPlacement: {
-    padding: '2px 6px',
+    padding: '4px 8px',
     borderRadius: '999px',
     background: colors.background,
     fontSize: '11px',
     textTransform: 'uppercase' as const,
   },
   pageEditorContainer: {
-    flex: 1,
+    flex: '1',
     minWidth: 0,
   },
   pageEditor: {
-    height: '100%',
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '20px',
+    gap: '32px',
   },
   pageEditorEmpty: {
     display: 'flex',
     flexDirection: 'column' as const,
     alignItems: 'center',
     justifyContent: 'center',
-    height: '100%',
+    padding: '60px 20px',
     textAlign: 'center' as const,
     color: colors.textMuted,
+    background: colors.background,
+    borderRadius: '12px',
   },
   pageEditorEmptyIcon: {
-    fontSize: '48px',
-    marginBottom: '16px',
+    fontSize: '64px',
+    marginBottom: '20px',
   },
   pageEditorEmptyText: {
-    fontSize: '16px',
+    fontSize: '18px',
     margin: 0,
   },
   newTooltipCard: {
     padding: '24px',
-    borderRadius: '12px',
+    borderRadius: '16px',
     background: colors.background,
     border: `1px solid ${colors.border}`,
     boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
   },
   tooltipFormRow: {
     display: 'flex',
-    gap: '16px',
+    flexDirection: 'column' as const,
+    gap: '20px',
     marginBottom: '20px',
+    '@media (min-width: 600px)': {
+      flexDirection: 'row' as const,
+    },
   },
   fieldGroup: {
     flex: 1,
-    minWidth: '200px',
   },
   fieldLabel: {
-    fontSize: '14px',
+    fontSize: '15px',
     fontWeight: '500' as const,
     color: colors.text,
-    marginBottom: '6px',
+    marginBottom: '8px',
     display: 'block' as const,
   },
   fieldInput: {
     width: '100%',
-    padding: '12px 16px',
-    fontSize: '14px',
-    borderRadius: '8px',
+    padding: '14px 16px',
+    fontSize: '16px',
+    borderRadius: '12px',
     border: `2px solid ${colors.border}`,
     outline: 'none',
     boxSizing: 'border-box' as const,
-    transition: 'border-color 0.2s',
   },
   fieldSelect: {
     width: '100%',
-    padding: '12px 16px',
-    fontSize: '14px',
-    borderRadius: '8px',
+    padding: '14px 16px',
+    fontSize: '16px',
+    borderRadius: '12px',
     border: `2px solid ${colors.border}`,
     outline: 'none',
     background: colors.white,
-    transition: 'border-color 0.2s',
   },
   tooltipTextarea: {
     width: '100%',
-    minHeight: '100px',
-    padding: '12px 16px',
-    fontSize: '14px',
-    borderRadius: '8px',
+    minHeight: '120px',
+    padding: '14px 16px',
+    fontSize: '16px',
+    borderRadius: '12px',
     border: `2px solid ${colors.border}`,
     outline: 'none',
     resize: 'vertical' as const,
     boxSizing: 'border-box' as const,
-    transition: 'border-color 0.2s',
-    whiteSpace: 'pre-wrap' as const,
+  },
+  errorText: {
+    color: 'red',
+    fontSize: '13px',
+    marginTop: '6px',
   },
   addTooltipButton: {
     width: '100%',
-    padding: '14px',
-    fontSize: '15px',
+    padding: '16px',
+    fontSize: '16px',
     fontWeight: '600' as const,
-    borderRadius: '10px',
+    borderRadius: '12px',
     border: 'none',
     cursor: 'pointer',
     background: colors.primary,
     color: colors.white,
-    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
   },
   tooltipItem: {
-    padding: '20px',
-    borderRadius: '12px',
+    padding: '24px',
+    borderRadius: '16px',
     border: `1px solid ${colors.border}`,
     background: colors.white,
-    boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
-    transition: 'all 0.2s',
+    boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
   },
   tooltipRow: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '16px',
+    marginBottom: '20px',
   },
   tooltipTag: {
-    padding: '6px 12px',
+    padding: '8px 16px',
     borderRadius: '999px',
-    fontSize: '12px',
+    fontSize: '13px',
     fontWeight: '600' as const,
     background: '#edf2ff',
     color: colors.primary,
@@ -1039,10 +1020,9 @@ const styles = {
     border: 'none',
     background: 'transparent',
     color: colors.danger,
-    fontSize: '14px',
+    fontSize: '15px',
     cursor: 'pointer',
     fontWeight: '500' as const,
-    transition: 'color 0.2s',
   },
   pagesEmpty: {
     padding: '40px 20px',
@@ -1053,8 +1033,19 @@ const styles = {
   },
   pagesEmptyText: {
     margin: 0,
-    fontSize: '15px',
+    fontSize: '16px',
     color: colors.textMuted,
+  },
+  saveSection: {
+    display: 'flex',
+    flexDirection: 'column-reverse' as const,
+    alignItems: 'stretch',
+    gap: '16px',
+    '@media (min-width: 500px)': {
+      flexDirection: 'row' as const,
+      alignItems: 'center',
+      justifyContent: 'flex-end',
+    },
   },
   saveButton: {
     padding: '16px 32px',
@@ -1063,15 +1054,15 @@ const styles = {
     color: colors.white,
     background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%)`,
     border: 'none',
-    borderRadius: '10px',
+    borderRadius: '12px',
     cursor: 'pointer',
-    transition: 'transform 0.2s, box-shadow 0.2s',
   },
   saveStatus: {
-    padding: '8px 16px',
-    borderRadius: '6px',
-    fontSize: '14px',
+    padding: '12px 20px',
+    borderRadius: '8px',
+    fontSize: '15px',
     fontWeight: '500' as const,
+    textAlign: 'center' as const,
   },
   saveStatusSuccess: {
     background: '#d4edda',
@@ -1084,9 +1075,9 @@ const styles = {
   apiInfo: {
     padding: '28px',
     background: colors.background,
-    borderRadius: '12px',
+    borderRadius: '16px',
     border: `1px solid ${colors.border}`,
-    boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
+    boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
   },
   apiTitle: {
     fontSize: '20px',
@@ -1098,5 +1089,37 @@ const styles = {
     fontSize: '15px',
     color: colors.textLight,
     margin: '0 0 20px 0',
+  },
+  scriptContainer: {
+    position: 'relative' as const,
+    background: '#1a202c',
+    borderRadius: '12px',
+    padding: '16px 20px',
+    fontFamily: 'monospace',
+    fontSize: '14px',
+    color: '#a6e22e',
+    overflow: 'hidden',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '12px',
+    flexWrap: 'wrap' as const,
+  },
+  scriptCode: {
+    margin: 0,
+    whiteSpace: 'pre-wrap' as const,
+    wordBreak: 'break-all' as const,
+    flex: 1,
+    minWidth: 0,
+  },
+  copyButton: {
+    background: 'transparent',
+    border: 'none',
+    color: '#a6e22e',
+    fontSize: '24px',
+    cursor: 'pointer',
+    padding: '8px',
+    borderRadius: '8px',
+    flexShrink: 0,
   },
 }
