@@ -24,6 +24,41 @@ export default function HomePage() {
 
   return (
     <>
+      {/* MOBILE FIXES – SAFE, CSS ONLY */}
+      <style jsx global>{`
+        html, body {
+          overflow-x: hidden;
+        }
+
+        @media (max-width: 768px) {
+          .hero-screenshots {
+            flex-direction: column !important;
+            align-items: center !important;
+            gap: 16px !important;
+          }
+
+          .hero-shot,
+          .hero-shot-main {
+            width: 100% !important;
+            max-width: 360px !important;
+            height: auto !important;
+          }
+
+          .hero-shot img,
+          .hero-shot-main img {
+            height: auto !important;
+          }
+
+          .how-visuals {
+            grid-template-columns: 1fr !important;
+          }
+
+          h1 {
+            font-size: 34px !important;
+          }
+        }
+      `}</style>
+
       <Header />
 
       {/* HERO */}
@@ -45,9 +80,13 @@ export default function HomePage() {
           )}
 
           {/* 3 screenshots */}
-          <div style={styles.heroScreenshots}>
+          <div
+            style={styles.heroScreenshots}
+            className="hero-screenshots"
+          >
             <div
               style={styles.heroShot}
+              className="hero-shot"
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'scale(1.03)'
                 e.currentTarget.style.boxShadow = '0 18px 40px rgba(0,0,0,0.35)'
@@ -71,6 +110,7 @@ export default function HomePage() {
 
             <div
               style={styles.heroShotMain}
+              className="hero-shot-main"
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'scale(1.03)'
                 e.currentTarget.style.boxShadow = '0 24px 50px rgba(0,0,0,0.45)'
@@ -94,6 +134,7 @@ export default function HomePage() {
 
             <div
               style={styles.heroShot}
+              className="hero-shot"
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'scale(1.03)'
                 e.currentTarget.style.boxShadow = '0 18px 40px rgba(0,0,0,0.35)'
@@ -122,17 +163,7 @@ export default function HomePage() {
       <section style={styles.value}>
         <div style={styles.container}>
           <div style={styles.valueGrid}>
-            <div
-              style={styles.valueCard}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-4px) scale(1.02)'
-                e.currentTarget.style.boxShadow = '0 14px 30px rgba(0,0,0,0.12)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'none'
-                e.currentTarget.style.boxShadow = '0 10px 30px rgba(0,0,0,0.06)'
-              }}
-            >
+            <div style={styles.valueCard}>
               <h3>Reduce onboarding time</h3>
               <p>
                 Show people what to do exactly where they get stuck —
@@ -140,17 +171,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div
-              style={styles.valueCard}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-4px) scale(1.02)'
-                e.currentTarget.style.boxShadow = '0 14px 30px rgba(0,0,0,0.12)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'none'
-                e.currentTarget.style.boxShadow = '0 10px 30px rgba(0,0,0,0.06)'
-              }}
-            >
+            <div style={styles.valueCard}>
               <h3>No code changes</h3>
               <p>
                 Add or update tooltips without touching your product code.
@@ -158,17 +179,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div
-              style={styles.valueCard}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-4px) scale(1.02)'
-                e.currentTarget.style.boxShadow = '0 14px 30px rgba(0,0,0,0.12)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'none'
-                e.currentTarget.style.boxShadow = '0 10px 30px rgba(0,0,0,0.06)'
-              }}
-            >
+            <div style={styles.valueCard}>
               <h3>Built for internal tools</h3>
               <p>
                 Perfect for admin panels, back-offices, CRMs,
@@ -201,18 +212,11 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div style={styles.howVisuals}>
-            <div
-              style={styles.placeholderSmall}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'scale(1.03)'
-                e.currentTarget.style.boxShadow = '0 18px 40px rgba(0,0,0,0.25)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'scale(1)'
-                e.currentTarget.style.boxShadow = 'none'
-              }}
-            >
+          <div
+            style={styles.howVisuals}
+            className="how-visuals"
+          >
+            <div style={styles.placeholderSmall}>
               <img
                 src="/ssbotleft.png"
                 alt="Screenshot"
@@ -225,17 +229,7 @@ export default function HomePage() {
               />
             </div>
 
-            <div
-              style={styles.placeholderSmall}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'scale(1.03)'
-                e.currentTarget.style.boxShadow = '0 18px 40px rgba(0,0,0,0.25)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'scale(1)'
-                e.currentTarget.style.boxShadow = 'none'
-              }}
-            >
+            <div style={styles.placeholderSmall}>
               <img
                 src="/ssbotright.png"
                 alt="Screenshot"
@@ -280,7 +274,7 @@ export default function HomePage() {
       {/* FOOTER */}
       <footer style={styles.footer}>
         <p style={styles.footerText}>
-          © 2024 TooltipHub — contextual help for internal tools
+          © 2025 iClarus: contextual help for internal tools and public websites
         </p>
       </footer>
     </>

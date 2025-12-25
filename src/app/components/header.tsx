@@ -31,7 +31,7 @@ export default function Header() {
       <div style={styles.container}>
         <div style={styles.logo} onClick={() => router.push('/')}>
           <span style={styles.logoIcon}>⚡</span>
-          <span style={styles.logoText}>Eli5.tools</span>
+          <span style={styles.logoText}>iClarus.dev</span>
         </div>
         
         <nav style={styles.nav}>
