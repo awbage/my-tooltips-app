@@ -49,7 +49,18 @@ export default function DashboardPage() {
 
   const [isAddPressed, setIsAddPressed] = useState<{ [pageId: string]: boolean }>({})
   const [isSavePressed, setIsSavePressed] = useState(false)
-  const [isMobile, setIsMobile] = useState(false)
+  const [isMobile, setIsMobile] = useState(true) 
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768)  
+    }
+    
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
   
   const supabase = createClient()
   const router = useRouter()
