@@ -472,9 +472,12 @@ export default function DashboardPage() {
                       {selectedPage ? (
                         <div style={styles.pageEditor}>
                           <div style={styles.newTooltipCard}>
-                            <div style={styles.tooltipFormRow}>
-                              <div style={styles.fieldGroup}>
-                                <label style={styles.fieldLabel}>Page Element </label>
+                            <div style={{
+                              ...styles.tooltipFormRow,
+                              ...(isMobile ? { flexDirection: 'column', gap: '12px' } : {})
+                            }}>
+                              <div style={{ ...styles.fieldGroup, flex: '1 1 100%', minWidth: 0 }}>
+                                <label style={styles.fieldLabel}>Page Element</label>
                                 <input
                                   type="text"
                                   value={newTooltipSelectors[selectedPage.id] || ''}
@@ -493,7 +496,8 @@ export default function DashboardPage() {
                                   </p>
                                 )}
                               </div>
-                              <div style={styles.fieldGroup}>
+                              
+                              <div style={{ ...styles.fieldGroup, flex: '1 1 100%', minWidth: 0 }}>
                                 <label style={styles.fieldLabel}>Placement</label>
                                 <select
                                   value={newTooltipPlacements[selectedPage.id] || 'top'}
@@ -509,8 +513,8 @@ export default function DashboardPage() {
                                 </select>
                               </div>
                             </div>
-
-                            <div style={styles.fieldGroup}>
+                                
+                            <div style={{ ...styles.fieldGroup, flex: '1 1 100%', minWidth: 0 }}>
                               <label style={styles.fieldLabel}>Content</label>
                               <textarea
                                 value={newTooltipContents[selectedPage.id] || ''}
@@ -529,7 +533,7 @@ export default function DashboardPage() {
                                 </p>
                               )}
                             </div>
-
+                            
                             <button 
                               style={{
                                 ...styles.addTooltipButton,
@@ -543,6 +547,7 @@ export default function DashboardPage() {
                               Add tooltip
                             </button>
                           </div>
+                            
 
                           {selectedTooltip ? (
                             <div style={styles.tooltipItem}>
@@ -972,11 +977,13 @@ const styles = {
     display: 'flex',
     gap: '16px',
     marginBottom: '20px',
+    flexWrap: 'wrap',  
   },
   fieldGroup: {
-    flex: 1,
-    minWidth: '200px',
+    flex: '1 1 100%',      
+    minWidth: 0,             
   },
+
   fieldLabel: {
     fontSize: '14px',
     fontWeight: '500' as const,
