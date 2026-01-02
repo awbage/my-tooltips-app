@@ -472,10 +472,14 @@ export default function DashboardPage() {
                       {selectedPage ? (
                         <div style={styles.pageEditor}>
                           <div style={styles.newTooltipCard}>
-                            <div style={{
-                              ...styles.tooltipFormRow,
-                              ...(isMobile ? { flexDirection: 'column', gap: '12px' } : {})
-                            }}>
+                          <div style={{
+                            display: 'flex',
+                            flexDirection: isMobile ? 'column' as const : 'row' as const,
+                            gap: '12px',
+                            marginBottom: '20px',
+                            flexWrap: 'wrap' as const,
+                          }}>
+
                               <div style={{ ...styles.fieldGroup, flex: '1 1 100%', minWidth: 0 }}>
                                 <label style={styles.fieldLabel}>Page Element</label>
                                 <input
