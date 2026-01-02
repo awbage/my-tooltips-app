@@ -40,6 +40,14 @@ export default function DashboardPage() {
   const [newPagePath, setNewPagePath] = useState('')
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null)
   const [selectedTooltipId, setSelectedTooltipId] = useState<string | null>(null)
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768)
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   const [newTooltipSelectors, setNewTooltipSelectors] = useState<{ [pageId: string]: string }>({})
   const [newTooltipContents, setNewTooltipContents] = useState<{ [pageId: string]: string }>({})
@@ -385,7 +393,13 @@ export default function DashboardPage() {
                     />
                   </div>
 
-                  <div style={styles.pagesContainer}>
+                  <div
+                    style={{
+                      ...styles.pagesContainer,
+                      ...(isMobile && { flexDirection: 'column', gap: '16px' }),
+                    }}
+                  >
+
                     <div style={styles.pagesList}>
                       {pages.map(page => (
                         <div
@@ -607,12 +621,14 @@ export default function DashboardPage() {
                             </div>
                           )}
                         </div>
-                      ) : pages.length > 0 ? (
+                      ) : pages.length > 0 && !isMobile ? (
                         <div style={styles.pageEditorEmpty}>
                           <div style={styles.pageEditorEmptyIcon}>✨</div>
-                          <p style={styles.pageEditorEmptyText}>Click a page on the left to edit its tooltips</p>
+                          <p style={styles.pageEditorEmptyText}>
+                            Click a page on the left to edit its tooltips
+                          </p>
                         </div>
-                      ) : null}
+                      ) : null}                   
                     </div>
                   </div>
                 </div>
