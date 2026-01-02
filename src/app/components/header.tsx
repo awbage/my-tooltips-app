@@ -8,12 +8,22 @@ import { colors } from '../styles/shared'
 
 export default function Header() {
   const [user, setUser] = useState<User | null>(null)
+  const [isMobile, setIsMobile] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+
   const router = useRouter()
   const supabase = createClient()
 
   useEffect(() => {
     checkUser()
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
   }, [])
+
+  function handleResize() {
+    setIsMobile(window.innerWidth <= 768)
+  }
 
   async function checkUser() {
     const { data: { user } } = await supabase.auth.getUser()
@@ -23,7 +33,29 @@ export default function Header() {
   async function signOut() {
     await supabase.auth.signOut()
     setUser(null)
+    setMenuOpen(false)
     router.push('/')
+  }
+
+  function NavContent() {
+    return user ? (
+      <>
+        <button onClick={() => { router.push('/dashboard'); setMenuOpen(false) }} style={styles.navLink}>
+          Dashboard
+        </button>
+        <span style={styles.userEmail}>{user.email}</span>
+        <button onClick={signOut} style={styles.signOutButton}>
+          Sign Out
+        </button>
+      </>
+    ) : (
+      <button
+        onClick={() => { router.push('/#login'); setMenuOpen(false) }}
+        style={styles.loginButton}
+      >
+        Sign In
+      </button>
+    )
   }
 
   return (
@@ -33,30 +65,29 @@ export default function Header() {
           <span style={styles.logoIcon}>⚡</span>
           <span style={styles.logoText}>iClarus.dev</span>
         </div>
-        
-        <nav style={styles.nav}>
-          {user ? (
-            <>
-              <button 
-                onClick={() => router.push('/dashboard')} 
-                style={styles.navLink}
-              >
-                Dashboard
-              </button>
-              <span style={styles.userEmail}>{user.email}</span>
-              <button onClick={signOut} style={styles.signOutButton}>
-                Sign Out
-              </button>
-            </>
-          ) : (
-            <button 
-              onClick={() => router.push('/#login')} 
-              style={styles.loginButton}
+
+        {!isMobile && (
+          <nav style={styles.nav}>
+            <NavContent />
+          </nav>
+        )}
+
+        {isMobile && (
+          <>
+            <button
+              onClick={() => setMenuOpen(!menuOpen)}
+              style={styles.burger}
             >
-              Sign In
+              ☰
             </button>
-          )}
-        </nav>
+
+            {menuOpen && (
+              <div style={styles.mobileMenu}>
+                <NavContent />
+              </div>
+            )}
+          </>
+        )}
       </div>
     </header>
   )
@@ -74,10 +105,11 @@ const styles = {
   container: {
     maxWidth: '1200px',
     margin: '0 auto',
-    padding: '20px 40px',
+    padding: '16px 20px',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
+    position: 'relative' as const,
   },
   logo: {
     display: 'flex',
@@ -128,5 +160,25 @@ const styles = {
     border: 'none',
     borderRadius: '8px',
     cursor: 'pointer',
-  }
+  },
+  burger: {
+    fontSize: '26px',
+    background: 'none',
+    border: 'none',
+    cursor: 'pointer',
+  },
+  mobileMenu: {
+    position: 'absolute' as const,
+    top: '100%',
+    right: 0,
+    background: colors.white,
+    border: `1px solid ${colors.border}`,
+    borderRadius: '12px',
+    padding: '16px',
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: '12px',
+    minWidth: '200px',
+    boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
+  },
 }
