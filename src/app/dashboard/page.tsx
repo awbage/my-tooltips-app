@@ -49,6 +49,7 @@ export default function DashboardPage() {
 
   const [isAddPressed, setIsAddPressed] = useState<{ [pageId: string]: boolean }>({})
   const [isSavePressed, setIsSavePressed] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
   
   const supabase = createClient()
   const router = useRouter()
@@ -84,6 +85,15 @@ export default function DashboardPage() {
 
   useEffect(() => {
     checkUser()
+    
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 900)
+    }
+    
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    
+    return () => window.removeEventListener('resize', checkMobile)
   }, [])
 
   useEffect(() => {
@@ -331,36 +341,36 @@ export default function DashboardPage() {
     <>
       <Header />
       
-      <div style={styles.container}>
-        <div style={styles.mainCard}>
-          <div style={styles.headerRow}>
+      <div style={isMobile ? mobileStyles.container : styles.container}>
+        <div style={isMobile ? mobileStyles.mainCard : styles.mainCard}>
+          <div style={isMobile ? mobileStyles.headerRow : styles.headerRow}>
             <div>
-              <h1 style={styles.title}>My Tooltips</h1>
-              <p style={styles.subtitle}>Configure tooltips for your website</p>
+              <h1 style={isMobile ? mobileStyles.title : styles.title}>My Tooltips</h1>
+              <p style={isMobile ? mobileStyles.subtitle : styles.subtitle}>Configure tooltips for your website</p>
             </div>
           </div>
 
           <div style={styles.layout}>
             <div style={styles.editorPanel}>
               <div style={styles.editorSection}>
-                <div style={styles.websiteSection}>
+                <div style={isMobile ? mobileStyles.websiteSection : styles.websiteSection}>
                   <label style={styles.label}>Website URL</label>
                   <input
                     type="text"
                     value={websiteUrl}
                     onChange={(e) => setWebsiteUrl(e.target.value)}
                     placeholder="https://www.example.com"
-                    style={styles.websiteInput}
+                    style={isMobile ? mobileStyles.websiteInput : styles.websiteInput}
                   />
-                  <p style={styles.websiteHint}>
+                  <p style={isMobile ? mobileStyles.websiteHint : styles.websiteHint}>
                     One website per project. Use full domain.
                   </p>
                 </div>
 
                 <div style={styles.pagesSection}>
-                  <div style={styles.pagesHeader}>
-                    <h3 style={styles.sectionHeading}>Pages</h3>
-                    <p style={styles.sectionSubheading}>
+                  <div style={isMobile ? mobileStyles.pagesHeader : styles.pagesHeader}>
+                    <h3 style={isMobile ? mobileStyles.sectionHeading : styles.sectionHeading}>Pages</h3>
+                    <p style={isMobile ? mobileStyles.sectionSubheading : styles.sectionSubheading}>
                       Specify pages of your application (e.g. /pricing, /dashboard)
                     </p>
                   </div>
@@ -376,7 +386,7 @@ export default function DashboardPage() {
                         }
                       }}
                       placeholder="Add new page (e.g. /pricing or / for home page)"
-                      style={styles.newPageInput}
+                      style={isMobile ? mobileStyles.newPageInput : styles.newPageInput}
                       onBlur={() => {
                         if (newPagePath.trim()) {
                           setTimeout(addPage, 100)
@@ -385,32 +395,32 @@ export default function DashboardPage() {
                     />
                   </div>
 
-                  <div style={styles.pagesContainer}>
-                    <div style={styles.pagesList}>
+                  <div style={isMobile ? mobileStyles.pagesContainer : styles.pagesContainer}>
+                    <div style={isMobile ? mobileStyles.pagesList : styles.pagesList}>
                       {pages.map(page => (
                         <div
                           key={page.id}
                           style={{
-                            ...styles.pageItem,
-                            ...(selectedPageId === page.id ? styles.pageItemSelected : {}),
+                            ...(isMobile ? mobileStyles.pageItem : styles.pageItem),
+                            ...(selectedPageId === page.id ? (isMobile ? mobileStyles.pageItemSelected : styles.pageItemSelected) : {}),
                           }}
                           onClick={() => {
                             setSelectedPageId(page.id)
                             setSelectedTooltipId(null)
                           }}
                         >
-                          <div style={styles.pageItemContent}>
-                            <div style={styles.pageIcon}>📄</div>
+                          <div style={isMobile ? mobileStyles.pageItemContent : styles.pageItemContent}>
+                            <div style={isMobile ? mobileStyles.pageIcon : styles.pageIcon}>📄</div>
                             <div style={styles.pageInfo}>
-                              <div style={styles.pagePath}>
+                              <div style={isMobile ? mobileStyles.pagePath : styles.pagePath}>
                                 {(websiteUrl || '') + (page.path || '')}
                               </div>
-                              <div style={styles.pageTooltipCount}>
+                              <div style={isMobile ? mobileStyles.pageTooltipCount : styles.pageTooltipCount}>
                                 {page.tooltips.length} tooltip{page.tooltips.length !== 1 ? 's' : ''}
                               </div>
                             </div>
                             <button
-                              style={styles.pageDeleteButton}
+                              style={isMobile ? mobileStyles.pageDeleteButton : styles.pageDeleteButton}
                               onClick={(e) => {
                                 e.stopPropagation()
                                 removePage(page.id)
@@ -421,7 +431,7 @@ export default function DashboardPage() {
                           </div>
 
                           {page.tooltips.length > 0 && (
-                            <div style={styles.pageTooltipsInline}>
+                            <div style={isMobile ? mobileStyles.pageTooltipsInline : styles.pageTooltipsInline}>
                               {page.tooltips.map(tooltip => (
                                 <button
                                   key={tooltip.id}
@@ -432,12 +442,12 @@ export default function DashboardPage() {
                                     setSelectedTooltipId(tooltip.id)
                                   }}
                                   style={{
-                                    ...styles.pageTooltipPill,
-                                    ...(selectedTooltipId === tooltip.id ? styles.pageTooltipPillActive : {})
+                                    ...(isMobile ? mobileStyles.pageTooltipPill : styles.pageTooltipPill),
+                                    ...(selectedTooltipId === tooltip.id ? (isMobile ? mobileStyles.pageTooltipPillActive : styles.pageTooltipPillActive) : {})
                                   }}
                                 >
-                                  <span style={styles.pageTooltipPillSelector}>{tooltip.selector || 'Untitled tooltip'}</span>
-                                  <span style={styles.pageTooltipPillPlacement}>{tooltip.placement}</span>
+                                  <span style={isMobile ? mobileStyles.pageTooltipPillSelector : styles.pageTooltipPillSelector}>{tooltip.selector || 'Untitled tooltip'}</span>
+                                  <span style={isMobile ? mobileStyles.pageTooltipPillPlacement : styles.pageTooltipPillPlacement}>{tooltip.placement}</span>
                                 </button>
                               ))}
                             </div>
@@ -446,21 +456,21 @@ export default function DashboardPage() {
                       ))}
 
                       {pages.length === 0 && (
-                        <div style={styles.pagesEmpty}>
-                          <p style={styles.pagesEmptyText}>
+                        <div style={isMobile ? mobileStyles.pagesEmpty : styles.pagesEmpty}>
+                          <p style={isMobile ? mobileStyles.pagesEmptyText : styles.pagesEmptyText}>
                             No pages yet. Type a path above to get started.
                           </p>
                         </div>
                       )}
                     </div>
 
-                    <div style={styles.pageEditorContainer}>
+                    <div style={isMobile ? mobileStyles.pageEditorContainer : styles.pageEditorContainer}>
                       {selectedPage ? (
                         <div style={styles.pageEditor}>
-                          <div style={styles.newTooltipCard}>
-                            <div style={styles.tooltipFormRow}>
-                              <div style={styles.fieldGroup}>
-                                <label style={styles.fieldLabel}>Page Element</label>
+                          <div style={isMobile ? mobileStyles.newTooltipCard : styles.newTooltipCard}>
+                            <div style={isMobile ? mobileStyles.tooltipFormRow : styles.tooltipFormRow}>
+                              <div style={isMobile ? mobileStyles.fieldGroup : styles.fieldGroup}>
+                                <label style={isMobile ? mobileStyles.fieldLabel : styles.fieldLabel}>Page Element</label>
                                 <input
                                   type="text"
                                   value={newTooltipSelectors[selectedPage.id] || ''}
@@ -471,7 +481,7 @@ export default function DashboardPage() {
                                     }
                                   }}
                                   placeholder=".pricing-button"
-                                  style={styles.fieldInput}
+                                  style={isMobile ? mobileStyles.fieldInput : styles.fieldInput}
                                 />
                                 {errors[selectedPage.id]?.selector && (
                                   <p style={styles.errorText}>
@@ -479,14 +489,14 @@ export default function DashboardPage() {
                                   </p>
                                 )}
                               </div>
-                              <div style={styles.fieldGroup}>
-                                <label style={styles.fieldLabel}>Placement</label>
+                              <div style={isMobile ? mobileStyles.fieldGroup : styles.fieldGroup}>
+                                <label style={isMobile ? mobileStyles.fieldLabel : styles.fieldLabel}>Placement</label>
                                 <select
                                   value={newTooltipPlacements[selectedPage.id] || 'top'}
                                   onChange={(e) =>
                                     setNewTooltipPlacements({ ...newTooltipPlacements, [selectedPage.id]: e.target.value as Placement })
                                   }
-                                  style={styles.fieldSelect}
+                                  style={isMobile ? mobileStyles.fieldSelect : styles.fieldSelect}
                                 >
                                   <option value="top">Top</option>
                                   <option value="right">Right</option>
@@ -497,7 +507,7 @@ export default function DashboardPage() {
                             </div>
 
                             <div style={styles.fieldGroup}>
-                              <label style={styles.fieldLabel}>Content</label>
+                              <label style={isMobile ? mobileStyles.fieldLabel : styles.fieldLabel}>Content</label>
                               <textarea
                                 value={newTooltipContents[selectedPage.id] || ''}
                                 onChange={(e) => {
@@ -507,7 +517,7 @@ export default function DashboardPage() {
                                   }
                                 }}
                                 placeholder="Explain what happens when user clicks this button…"
-                                style={styles.tooltipTextarea}
+                                style={isMobile ? mobileStyles.tooltipTextarea : styles.tooltipTextarea}
                               />
                               {errors[selectedPage.id]?.content && (
                                 <p style={styles.errorText}>
@@ -518,7 +528,7 @@ export default function DashboardPage() {
 
                             <button 
                               style={{
-                                ...styles.addTooltipButton,
+                                ...(isMobile ? mobileStyles.addTooltipButton : styles.addTooltipButton),
                                 ...(isAddPressed[selectedPage.id] ? { transform: 'scale(0.98)', opacity: 0.9 } : {})
                               }} 
                               onClick={() => addTooltip(selectedPage.id)}
@@ -533,13 +543,13 @@ export default function DashboardPage() {
                           </div>
 
                           {selectedTooltip ? (
-                            <div style={styles.tooltipItem}>
-                              <div style={styles.tooltipRow}>
-                                <div style={styles.tooltipTag}>
+                            <div style={isMobile ? mobileStyles.tooltipItem : styles.tooltipItem}>
+                              <div style={isMobile ? mobileStyles.tooltipRow : styles.tooltipRow}>
+                                <div style={isMobile ? mobileStyles.tooltipTag : styles.tooltipTag}>
                                   {selectedTooltip.placement.toUpperCase()}
                                 </div>
                                 <button
-                                  style={styles.tooltipDeleteButton}
+                                  style={isMobile ? mobileStyles.tooltipDeleteButton : styles.tooltipDeleteButton}
                                   onClick={() => removeTooltip(selectedPage.id, selectedTooltip.id)}
                                 >
                                   Remove
@@ -547,7 +557,7 @@ export default function DashboardPage() {
                               </div>
 
                               <div style={styles.fieldGroup}>
-                                <label style={styles.fieldLabel}>Page Element</label>
+                                <label style={isMobile ? mobileStyles.fieldLabel : styles.fieldLabel}>Page Element</label>
                                 <input
                                   type="text"
                                   value={selectedTooltip.selector}
@@ -559,12 +569,12 @@ export default function DashboardPage() {
                                       e.target.value
                                     )
                                   }
-                                  style={styles.fieldInput}
+                                  style={isMobile ? mobileStyles.fieldInput : styles.fieldInput}
                                 />
                               </div>
 
                               <div style={styles.fieldGroup}>
-                                <label style={styles.fieldLabel}>Content</label>
+                                <label style={isMobile ? mobileStyles.fieldLabel : styles.fieldLabel}>Content</label>
                                 <textarea
                                   value={selectedTooltip.content}
                                   onChange={(e) =>
@@ -575,12 +585,12 @@ export default function DashboardPage() {
                                       e.target.value
                                     )
                                   }
-                                  style={styles.tooltipTextarea}
+                                  style={isMobile ? mobileStyles.tooltipTextarea : styles.tooltipTextarea}
                                 />
                               </div>
 
                               <div style={styles.fieldGroup}>
-                                <label style={styles.fieldLabel}>Placement</label>
+                                <label style={isMobile ? mobileStyles.fieldLabel : styles.fieldLabel}>Placement</label>
                                 <select
                                   value={selectedTooltip.placement}
                                   onChange={(e) =>
@@ -591,7 +601,7 @@ export default function DashboardPage() {
                                       e.target.value
                                     )
                                   }
-                                  style={styles.fieldSelect}
+                                  style={isMobile ? mobileStyles.fieldSelect : styles.fieldSelect}
                                 >
                                   <option value="top">Top</option>
                                   <option value="right">Right</option>
@@ -601,29 +611,29 @@ export default function DashboardPage() {
                               </div>
                             </div>
                           ) : (
-                            <div style={styles.pageEditorEmpty}>
-                              <div style={styles.pageEditorEmptyIcon}>🎯</div>
-                              <p style={styles.pageEditorEmptyText}>
+                            <div style={isMobile ? mobileStyles.pageEditorEmpty : styles.pageEditorEmpty}>
+                              <div style={isMobile ? mobileStyles.pageEditorEmptyIcon : styles.pageEditorEmptyIcon}>🎯</div>
+                              <p style={isMobile ? mobileStyles.pageEditorEmptyText : styles.pageEditorEmptyText}>
                                 Select a tooltip on the left or create a new one.
                               </p>
                             </div>
                           )}
                         </div>
                       ) : pages.length > 0 ? (
-                        <div style={styles.pageEditorEmpty}>
-                          <div style={styles.pageEditorEmptyIcon}>✨</div>
-                          <p style={styles.pageEditorEmptyText}>Click a page on the left to edit its tooltips</p>
+                        <div style={isMobile ? mobileStyles.pageEditorEmpty : styles.pageEditorEmpty}>
+                          <div style={isMobile ? mobileStyles.pageEditorEmptyIcon : styles.pageEditorEmptyIcon}>✨</div>
+                          <p style={isMobile ? mobileStyles.pageEditorEmptyText : styles.pageEditorEmptyText}>Click a page on the left to edit its tooltips</p>
                         </div>
                       ) : null}
                     </div>
                   </div>
                 </div>
 
-                <div style={styles.saveSection}>
+                <div style={isMobile ? mobileStyles.saveSection : styles.saveSection}>
                   {saveStatus && (
                     <div style={{
-                      ...styles.saveStatus,
-                      ...(saveStatus.includes('✓') || saveStatus.includes('Copied') ? styles.saveStatusSuccess : styles.saveStatusError)
+                      ...(isMobile ? mobileStyles.saveStatus : styles.saveStatus),
+                      ...(saveStatus.includes('✓') || saveStatus.includes('Copied') ? (isMobile ? mobileStyles.saveStatusSuccess : styles.saveStatusSuccess) : (isMobile ? mobileStyles.saveStatusError : styles.saveStatusError))
                     }}>
                       {saveStatus}
                     </div>
@@ -631,7 +641,7 @@ export default function DashboardPage() {
                   <button 
                     onClick={saveTooltips} 
                     style={{
-                      ...styles.saveButton,
+                      ...(isMobile ? mobileStyles.saveButton : styles.saveButton),
                       ...(isSavePressed ? { transform: 'scale(0.98)', opacity: 0.9 } : {})
                     }}
                     onMouseDown={() => setIsSavePressed(true)}
@@ -645,20 +655,20 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div style={styles.apiInfo}>
-                <h3 style={styles.apiTitle}>Integration</h3>
+              <div style={isMobile ? mobileStyles.apiInfo : styles.apiInfo}>
+                <h3 style={isMobile ? mobileStyles.apiTitle : styles.apiTitle}>Integration</h3>
                 {selectedProject ? (
                   <>
-                    <p style={styles.apiDescription}>
+                    <p style={isMobile ? mobileStyles.apiDescription : styles.apiDescription}>
                       Add this script to the &lt;head&gt; of your website:
                     </p>
-                    <div style={styles.scriptContainer}>
-                      <pre style={styles.scriptCode}>
+                    <div style={isMobile ? mobileStyles.scriptContainer : styles.scriptContainer}>
+                      <pre style={isMobile ? mobileStyles.scriptCode : styles.scriptCode}>
                         {`<script src="${window.location.origin}/sdk.js?id=${selectedProject.id}"></script>`}
                       </pre>
                       <button
                         onClick={handleCopyScript}
-                        style={styles.copyButton}
+                        style={isMobile ? mobileStyles.copyButton : styles.copyButton}
                         onMouseOver={(e) => (e.currentTarget.style.background = '#2d3748')}
                         onMouseOut={(e) => (e.currentTarget.style.background = 'transparent')}
                       >
@@ -667,7 +677,7 @@ export default function DashboardPage() {
                     </div>
                   </>
                 ) : (
-                  <p style={styles.apiDescription}>
+                  <p style={isMobile ? mobileStyles.apiDescription : styles.apiDescription}>
                     Connect your database to generate a project ID and API endpoint.
                   </p>
                 )}
@@ -686,6 +696,7 @@ export default function DashboardPage() {
   )
 }
 
+// Desktop styles (старый дизайн)
 const styles = {
   loadingContainer: {
     minHeight: '80vh',
@@ -703,6 +714,440 @@ const styles = {
     borderRadius: '50%',
     animation: 'spin 1s linear infinite',
   },
+  container: {
+    minHeight: 'calc(100vh - 73px)',
+    padding: '40px 20px',
+    background: colors.background,
+  },
+  mainCard: {
+    maxWidth: '1400px',
+    margin: '0 auto',
+    background: colors.white,
+    borderRadius: '16px',
+    padding: '40px',
+    boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
+  },
+  headerRow: {
+    marginBottom: '12px',
+  },
+  title: {
+    fontSize: '32px',
+    fontWeight: 'bold' as const,
+    margin: '0 0 8px 0',
+    color: colors.text,
+  },
+  subtitle: {
+    fontSize: '16px',
+    color: colors.textLight,
+    margin: 0,
+  },
+  layout: {
+    minHeight: '600px',
+  },
+  editorPanel: {
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: '12px',
+  },
+  editorSection: {
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: '12px',
+  },
+  websiteSection: {
+    marginBottom: '8px',
+  },
+  label: {
+    fontSize: '15px',
+    fontWeight: '600' as const,
+    color: colors.text,
+    display: 'block' as const,
+    marginBottom: '8px',
+  },
+  websiteInput: {
+    width: '100%',
+    padding: '12px 16px',
+    fontSize: '14px',
+    border: `2px solid ${colors.border}`,
+    borderRadius: '8px',
+    outline: 'none',
+    boxSizing: 'border-box' as const,
+    transition: 'border-color 0.2s',
+  },
+  websiteHint: {
+    marginTop: '8px',
+    fontSize: '13px',
+    color: colors.textMuted,
+  },
+  pagesSection: {
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: '6px',
+  },
+  pagesHeader: {
+    marginBottom: '8px',
+  },
+  sectionHeading: {
+    fontSize: '18px',
+    fontWeight: 600,
+    margin: '0 0 4px 0',
+    color: colors.text,
+  },
+  sectionSubheading: {
+    fontSize: '14px',
+    color: colors.textLight,
+    margin: 0,
+  },
+  newPageInputContainer: {
+    position: 'relative' as const,
+  },
+  newPageInput: {
+    width: '100%',
+    padding: '14px 20px',
+    fontSize: '15px',
+    border: `2px solid ${colors.border}`,
+    borderRadius: '12px',
+    outline: 'none',
+    background: colors.background,
+    transition: 'all 0.2s ease',
+    boxSizing: 'border-box' as const,
+  },
+  pagesContainer: {
+    display: 'flex',
+    gap: '24px',
+    minHeight: '500px',
+  },
+  pagesList: {
+    flex: '0 0 320px',
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: '12px',
+    maxHeight: '500px',
+    overflowY: 'auto' as const,
+    paddingRight: '4px',
+    overflowX: 'visible' as const,
+    overflow: 'visible' as const,
+  },
+  pageItem: {
+    padding: '12px 14px',
+    borderRadius: '14px',
+    border: `2px solid transparent`,
+    background: colors.background,
+    cursor: 'pointer',
+    transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+    boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+    position: 'relative' as const,
+    overflow: 'visible' as const,
+  },
+  pageItemSelected: {
+    borderColor: colors.primary,
+    background: colors.white,
+    boxShadow: `0 10px 30px rgba(99, 102, 241, 0.15)`,
+    transform: 'translateY(-1px)',
+  },
+  pageItemContent: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+    marginBottom: '8px',
+  },
+  pageIcon: {
+    fontSize: '20px',
+  },
+  pageInfo: {
+    flex: 1,
+    minWidth: 0,
+  },
+  pagePath: {
+    fontSize: '15px',
+    fontWeight: '500' as const,
+    color: colors.text,
+    marginBottom: '2px',
+    whiteSpace: 'nowrap' as const,
+    textOverflow: 'ellipsis',
+    overflow: 'hidden',
+  },
+  pageTooltipCount: {
+    fontSize: '13px',
+    color: colors.textMuted,
+  },
+  pageDeleteButton: {
+    border: 'none',
+    background: 'transparent',
+    color: colors.textMuted,
+    cursor: 'pointer',
+    fontSize: '18px',
+    lineHeight: 1,
+    padding: '2px 4px',
+    borderRadius: '4px',
+    transition: 'all 0.2s',
+  },
+  pageTooltipsInline: {
+    display: 'flex',
+    flexWrap: 'wrap' as const,
+    gap: '6px',
+    marginTop: '4px',
+  },
+  pageTooltipPill: {
+    borderRadius: '999px',
+    border: `1px solid ${colors.border}`,
+    padding: '4px 10px',
+    fontSize: '12px',
+    background: colors.white,
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    cursor: 'pointer',
+    transition: 'all 0.2s',
+    maxWidth: '100%',
+  },
+  pageTooltipPillActive: {
+    borderColor: colors.primary,
+    background: colors.primary + '10',
+    color: colors.primary,
+  },
+  pageTooltipPillSelector: {
+    maxWidth: '150px',
+    whiteSpace: 'nowrap' as const,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+  },
+  pageTooltipPillPlacement: {
+    padding: '2px 6px',
+    borderRadius: '999px',
+    background: colors.background,
+    fontSize: '11px',
+    textTransform: 'uppercase' as const,
+  },
+  pageEditorContainer: {
+    flex: 1,
+    minWidth: 0,
+  },
+  pageEditor: {
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: '20px',
+  },
+  pageEditorEmpty: {
+    display: 'flex',
+    flexDirection: 'column' as const,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '100%',
+    textAlign: 'center' as const,
+    color: colors.textMuted,
+  },
+  pageEditorEmptyIcon: {
+    fontSize: '48px',
+    marginBottom: '16px',
+  },
+  pageEditorEmptyText: {
+    fontSize: '16px',
+    margin: 0,
+  },
+  newTooltipCard: {
+    padding: '24px',
+    borderRadius: '12px',
+    background: colors.background,
+    border: `1px solid ${colors.border}`,
+    boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
+  },
+  tooltipFormRow: {
+    display: 'flex',
+    gap: '16px',
+    marginBottom: '20px',
+  },
+  fieldGroup: {
+    flex: 1,
+    minWidth: '200px',
+  },
+  fieldLabel: {
+    fontSize: '14px',
+    fontWeight: '500' as const,
+    color: colors.text,
+    marginBottom: '6px',
+    display: 'block' as const,
+  },
+  fieldInput: {
+    width: '100%',
+    padding: '12px 16px',
+    fontSize: '14px',
+    borderRadius: '8px',
+    border: `2px solid ${colors.border}`,
+    outline: 'none',
+    boxSizing: 'border-box' as const,
+    transition: 'border-color 0.2s',
+  },
+  fieldSelect: {
+    width: '100%',
+    padding: '12px 16px',
+    fontSize: '14px',
+    borderRadius: '8px',
+    border: `2px solid ${colors.border}`,
+    outline: 'none',
+    background: colors.white,
+    transition: 'border-color 0.2s',
+  },
+  tooltipTextarea: {
+    width: '100%',
+    minHeight: '100px',
+    padding: '12px 16px',
+    fontSize: '14px',
+    borderRadius: '8px',
+    border: `2px solid ${colors.border}`,
+    outline: 'none',
+    resize: 'vertical' as const,
+    boxSizing: 'border-box' as const,
+    transition: 'border-color 0.2s',
+    whiteSpace: 'pre-wrap' as const,
+  },
+  addTooltipButton: {
+    width: '100%',
+    padding: '14px',
+    fontSize: '15px',
+    fontWeight: '600' as const,
+    borderRadius: '10px',
+    border: 'none',
+    cursor: 'pointer',
+    background: colors.primary,
+    color: colors.white,
+    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+  },
+  tooltipItem: {
+    padding: '20px',
+    borderRadius: '12px',
+    border: `1px solid ${colors.border}`,
+    background: colors.white,
+    boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
+    transition: 'all 0.2s',
+  },
+  tooltipRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '16px',
+  },
+  tooltipTag: {
+    padding: '6px 12px',
+    borderRadius: '999px',
+    fontSize: '12px',
+    fontWeight: '600' as const,
+    background: '#edf2ff',
+    color: colors.primary,
+  },
+  tooltipDeleteButton: {
+    border: 'none',
+    background: 'transparent',
+    color: colors.danger,
+    fontSize: '14px',
+    cursor: 'pointer',
+    fontWeight: '500' as const,
+    transition: 'color 0.2s',
+  },
+  pagesEmpty: {
+    padding: '40px 20px',
+    background: colors.background,
+    borderRadius: '12px',
+    border: `1px dashed ${colors.border}`,
+    textAlign: 'center' as const,
+  },
+  pagesEmptyText: {
+    margin: 0,
+    fontSize: '15px',
+    color: colors.textMuted,
+  },
+  saveButton: {
+    padding: '16px 32px',
+    fontSize: '16px',
+    fontWeight: '600' as const,
+    color: colors.white,
+    background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%)`,
+    border: 'none',
+    borderRadius: '10px',
+    cursor: 'pointer',
+    transition: 'transform 0.2s, box-shadow 0.2s',
+  },
+  saveStatus: {
+    padding: '8px 16px',
+    borderRadius: '6px',
+    fontSize: '14px',
+    fontWeight: '500' as const,
+  },
+  saveStatusSuccess: {
+    background: '#d4edda',
+    color: '#155724',
+  },
+  saveStatusError: {
+    background: '#f8d7da',
+    color: '#721c24',
+  },
+  apiInfo: {
+    padding: '28px',
+    background: colors.background,
+    borderRadius: '12px',
+    border: `1px solid ${colors.border}`,
+    boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
+  },
+  apiTitle: {
+    fontSize: '20px',
+    fontWeight: 'bold' as const,
+    margin: '0 0 16px 0',
+    color: colors.text,
+  },
+  apiDescription: {
+    fontSize: '15px',
+    color: colors.textLight,
+    margin: '0 0 20px 0',
+  },
+  errorText: {
+    color: 'red',
+    fontSize: '13px',
+    marginTop: '6px',
+  },
+  saveSection: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: '16px',
+    marginTop: '8px',
+  },
+  scriptContainer: {
+    position: 'relative' as const,
+    background: '#1a202c',
+    borderRadius: '10px',
+    padding: '16px 20px',
+    fontFamily: 'monospace',
+    fontSize: '14px',
+    color: '#a6e22e',
+    overflowX: 'auto' as const,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '16px',
+  },
+  scriptCode: {
+    margin: 0,
+    whiteSpace: 'pre-wrap' as const,
+    wordBreak: 'break-all' as const,
+    flex: 1,
+    minWidth: 0,
+  },
+  copyButton: {
+    background: 'transparent',
+    border: 'none',
+    color: '#a6e22e',
+    fontSize: '18px',
+    cursor: 'pointer',
+    padding: '4px 8px',
+    borderRadius: '6px',
+    transition: 'background 0.2s',
+    flexShrink: 0,
+  },
+}
+
+// Mobile styles (новый дизайн)
+const mobileStyles = {
   container: {
     minHeight: 'calc(100vh - 73px)',
     padding: '24px 16px',
@@ -730,27 +1175,7 @@ const styles = {
     color: colors.textLight,
     margin: 0,
   },
-  layout: {
-    minHeight: '600px',
-  },
-  editorPanel: {
-    display: 'flex',
-    flexDirection: 'column' as const,
-    gap: '32px',
-  },
-  editorSection: {
-    display: 'flex',
-    flexDirection: 'column' as const,
-    gap: '24px',
-  },
   websiteSection: {
-    marginBottom: '8px',
-  },
-  label: {
-    fontSize: '15px',
-    fontWeight: '600' as const,
-    color: colors.text,
-    display: 'block' as const,
     marginBottom: '8px',
   },
   websiteInput: {
@@ -767,11 +1192,6 @@ const styles = {
     fontSize: '14px',
     color: colors.textMuted,
   },
-  pagesSection: {
-    display: 'flex',
-    flexDirection: 'column' as const,
-    gap: '16px',
-  },
   pagesHeader: {
     marginBottom: '8px',
   },
@@ -785,9 +1205,6 @@ const styles = {
     fontSize: '14px',
     color: colors.textLight,
     margin: 0,
-  },
-  newPageInputContainer: {
-    position: 'relative' as const,
   },
   newPageInput: {
     width: '100%',
@@ -803,9 +1220,6 @@ const styles = {
     display: 'flex',
     flexDirection: 'column' as const,
     gap: '32px',
-    '@media (min-width: 900px)': {
-      flexDirection: 'row' as const,
-    },
   },
   pagesList: {
     flex: '1',
@@ -838,10 +1252,6 @@ const styles = {
   },
   pageIcon: {
     fontSize: '24px',
-  },
-  pageInfo: {
-    flex: 1,
-    minWidth: 0,
   },
   pagePath: {
     fontSize: '16px',
@@ -900,11 +1310,6 @@ const styles = {
     flex: '1',
     minWidth: 0,
   },
-  pageEditor: {
-    display: 'flex',
-    flexDirection: 'column' as const,
-    gap: '32px',
-  },
   pageEditorEmpty: {
     display: 'flex',
     flexDirection: 'column' as const,
@@ -936,9 +1341,6 @@ const styles = {
     flexDirection: 'column' as const,
     gap: '20px',
     marginBottom: '20px',
-    '@media (min-width: 600px)': {
-      flexDirection: 'row' as const,
-    },
   },
   fieldGroup: {
     flex: 1,
@@ -978,11 +1380,6 @@ const styles = {
     outline: 'none',
     resize: 'vertical' as const,
     boxSizing: 'border-box' as const,
-  },
-  errorText: {
-    color: 'red',
-    fontSize: '13px',
-    marginTop: '6px',
   },
   addTooltipButton: {
     width: '100%',
@@ -1041,11 +1438,6 @@ const styles = {
     flexDirection: 'column-reverse' as const,
     alignItems: 'stretch',
     gap: '16px',
-    '@media (min-width: 500px)': {
-      flexDirection: 'row' as const,
-      alignItems: 'center',
-      justifyContent: 'flex-end',
-    },
   },
   saveButton: {
     padding: '16px 32px',

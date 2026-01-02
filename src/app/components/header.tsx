@@ -9,12 +9,21 @@ import { colors } from '../styles/shared'
 export default function Header() {
   const [user, setUser] = useState<User | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(false)
+
   const router = useRouter()
   const supabase = createClient()
 
   useEffect(() => {
     checkUser()
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
   }, [])
+
+  function handleResize() {
+    setIsDesktop(window.innerWidth >= 768)
+  }
 
   async function checkUser() {
     const { data: { user } } = await supabase.auth.getUser()
@@ -28,14 +37,6 @@ export default function Header() {
     router.push('/')
   }
 
-  const toggleMobileMenu = () => {
-    setMobileMenuOpen(!mobileMenuOpen)
-  }
-
-  const closeMobileMenu = () => {
-    setMobileMenuOpen(false)
-  }
-
   return (
     <>
       <header style={styles.header}>
@@ -45,72 +46,78 @@ export default function Header() {
             <span style={styles.logoText}>iClarus.dev</span>
           </div>
 
-          {/* Desktop Navigation */}
-          <nav style={styles.desktopNav}>
-            {user ? (
-              <>
-                <button 
-                  onClick={() => router.push('/dashboard')} 
-                  style={styles.navLink}
+          {/* DESKTOP */}
+          {isDesktop && (
+            <nav style={styles.desktopNav}>
+              {user ? (
+                <>
+                  <button
+                    onClick={() => router.push('/dashboard')}
+                    style={styles.navLink}
+                  >
+                    Dashboard
+                  </button>
+                  <span style={styles.userEmail}>{user.email}</span>
+                  <button onClick={signOut} style={styles.signOutButton}>
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={() => router.push('/#login')}
+                  style={styles.loginButton}
                 >
-                  Dashboard
+                  Sign In
                 </button>
-                <span style={styles.userEmail}>{user.email}</span>
-                <button onClick={signOut} style={styles.signOutButton}>
-                  Sign Out
-                </button>
-              </>
-            ) : (
-              <button 
-                onClick={() => router.push('/#login')} 
-                style={styles.loginButton}
-              >
-                Sign In
-              </button>
-            )}
-          </nav>
+              )}
+            </nav>
+          )}
 
-          {/* Mobile Hamburger */}
-          <button 
-            style={styles.mobileMenuButton} 
-            onClick={toggleMobileMenu}
-            aria-label="Toggle menu"
-          >
-            <span style={styles.hamburgerLine}></span>
-            <span style={styles.hamburgerLine}></span>
-            <span style={styles.hamburgerLine}></span>
-          </button>
+          {/* MOBILE BURGER */}
+          {!isDesktop && (
+            <button
+              style={styles.mobileMenuButton}
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Toggle menu"
+            >
+              <span style={styles.hamburgerLine} />
+              <span style={styles.hamburgerLine} />
+              <span style={styles.hamburgerLine} />
+            </button>
+          )}
         </div>
       </header>
 
-      {/* Mobile Menu Overlay */}
-      {mobileMenuOpen && (
-        <div style={styles.mobileOverlay} onClick={closeMobileMenu}>
+      {/* MOBILE MENU */}
+      {!isDesktop && mobileMenuOpen && (
+        <div style={styles.mobileOverlay} onClick={() => setMobileMenuOpen(false)}>
           <div style={styles.mobileMenu} onClick={(e) => e.stopPropagation()}>
             {user ? (
               <>
                 <div style={styles.mobileUserSection}>
                   <span style={styles.mobileUserEmail}>{user.email}</span>
                 </div>
-                <button 
+
+                <button
                   onClick={() => {
                     router.push('/dashboard')
-                    closeMobileMenu()
-                  }} 
+                    setMobileMenuOpen(false)
+                  }}
                   style={styles.mobileNavLink}
                 >
                   Dashboard
                 </button>
+
                 <button onClick={signOut} style={styles.mobileSignOutButton}>
                   Sign Out
                 </button>
               </>
             ) : (
-              <button 
+              <button
                 onClick={() => {
                   router.push('/#login')
-                  closeMobileMenu()
-                }} 
+                  setMobileMenuOpen(false)
+                }}
                 style={styles.mobileLoginButton}
               >
                 Sign In
@@ -145,141 +152,110 @@ const styles = {
     alignItems: 'center',
     gap: '12px',
     cursor: 'pointer',
-    fontSize: '20px',
   },
-  logoIcon: {
-    fontSize: '32px',
-  },
+  logoIcon: { fontSize: '32px' },
   logoText: {
     fontSize: '22px',
     fontWeight: 'bold' as const,
     color: colors.text,
   },
+
   desktopNav: {
-    display: 'none',
+    display: 'flex',
     alignItems: 'center',
     gap: '24px',
-    '@media (min-width: 768px)': {
-      display: 'flex' as const,
-    },
   },
   navLink: {
     background: 'none',
     border: 'none',
-    color: colors.text,
     fontSize: '16px',
     cursor: 'pointer',
-    fontWeight: '500' as const,
-    padding: '8px 0',
+    color: colors.text,
   },
   userEmail: {
     fontSize: '14px',
     color: colors.textLight,
-    whiteSpace: 'nowrap',
+    maxWidth: '200px',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
-    maxWidth: '200px',
+    whiteSpace: 'nowrap',
   },
   signOutButton: {
     padding: '8px 16px',
-    fontSize: '14px',
-    color: colors.textLight,
-    background: 'transparent',
-    border: `1px solid ${colors.border}`,
     borderRadius: '8px',
+    border: `1px solid ${colors.border}`,
+    background: 'transparent',
     cursor: 'pointer',
-    transition: 'all 0.2s',
   },
   loginButton: {
     padding: '10px 24px',
-    fontSize: '16px',
+    borderRadius: '10px',
+    border: 'none',
     fontWeight: '600' as const,
     color: colors.white,
-    background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%)`,
-    border: 'none',
-    borderRadius: '10px',
+    background: `linear-gradient(135deg, ${colors.primary}, ${colors.primaryDark})`,
     cursor: 'pointer',
   },
+
   mobileMenuButton: {
-    display: 'block',
     background: 'none',
     border: 'none',
     cursor: 'pointer',
-    padding: '8px',
-    '@media (min-width: 768px)': {
-      display: 'none' as const,
-    },
   },
   hamburgerLine: {
-    display: 'block',
     width: '24px',
     height: '3px',
     background: colors.text,
     margin: '5px 0',
     borderRadius: '2px',
-    transition: 'all 0.3s',
   },
+
   mobileOverlay: {
     position: 'fixed' as const,
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    background: 'rgba(0, 0, 0, 0.5)',
-    zIndex: 2000,
+    inset: 0,
+    background: 'rgba(0,0,0,0.5)',
     display: 'flex',
     justifyContent: 'flex-end',
-    alignItems: 'flex-start',
+    zIndex: 2000,
   },
   mobileMenu: {
-    background: colors.white,
     width: '280px',
-    maxWidth: '80vw',
     height: '100vh',
+    background: colors.white,
     padding: '24px',
-    boxShadow: '-4px 0 20px rgba(0,0,0,0.15)',
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '32px',
+    gap: '24px',
   },
   mobileUserSection: {
-    paddingBottom: '16px',
     borderBottom: `1px solid ${colors.border}`,
+    paddingBottom: '16px',
   },
   mobileUserEmail: {
-    fontSize: '16px',
-    color: colors.textLight,
     wordBreak: 'break-all' as const,
+    color: colors.textLight,
   },
   mobileNavLink: {
     background: 'none',
     border: 'none',
-    color: colors.text,
     fontSize: '18px',
-    fontWeight: '500' as const,
-    cursor: 'pointer',
     textAlign: 'left' as const,
-    padding: '12px 0',
+    cursor: 'pointer',
   },
   mobileSignOutButton: {
-    padding: '14px 20px',
-    fontSize: '16px',
-    color: colors.textLight,
-    background: 'transparent',
-    border: `2px solid ${colors.border}`,
-    borderRadius: '12px',
-    cursor: 'pointer',
     marginTop: 'auto',
+    padding: '14px',
+    borderRadius: '12px',
+    border: `2px solid ${colors.border}`,
+    background: 'transparent',
   },
   mobileLoginButton: {
-    padding: '16px 20px',
+    padding: '16px',
+    borderRadius: '12px',
+    border: 'none',
     fontSize: '18px',
     fontWeight: '600' as const,
     color: colors.white,
-    background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%)`,
-    border: 'none',
-    borderRadius: '12px',
-    cursor: 'pointer',
-    marginTop: '32px',
+    background: `linear-gradient(135deg, ${colors.primary}, ${colors.primaryDark})`,
   },
 }
