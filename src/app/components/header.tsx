@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createClient } from '../lib/supabase'
 import { User } from '@supabase/supabase-js'
 import { useRouter } from 'next/navigation'
@@ -11,6 +11,7 @@ export default function Header() {
   const [isMobile, setIsMobile] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
+  const menuRef = useRef<HTMLDivElement | null>(null)
   const router = useRouter()
   const supabase = createClient()
 
@@ -18,11 +19,22 @@ export default function Header() {
     checkUser()
     handleResize()
     window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
+    document.addEventListener('mousedown', handleClickOutside)
+
+    return () => {
+      window.removeEventListener('resize', handleResize)
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
   }, [])
 
   function handleResize() {
     setIsMobile(window.innerWidth <= 768)
+  }
+
+  function handleClickOutside(e: MouseEvent) {
+    if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      setMenuOpen(false)
+    }
   }
 
   async function checkUser() {
@@ -40,7 +52,13 @@ export default function Header() {
   function NavContent() {
     return user ? (
       <>
-        <button onClick={() => { router.push('/dashboard'); setMenuOpen(false) }} style={styles.navLink}>
+        <button
+          onClick={() => {
+            router.push('/dashboard')
+            setMenuOpen(false)
+          }}
+          style={styles.navLink}
+        >
           Dashboard
         </button>
         <span style={styles.userEmail}>{user.email}</span>
@@ -50,7 +68,10 @@ export default function Header() {
       </>
     ) : (
       <button
-        onClick={() => { router.push('/#login'); setMenuOpen(false) }}
+        onClick={() => {
+          router.push('/#login')
+          setMenuOpen(false)
+        }}
         style={styles.loginButton}
       >
         Sign In
@@ -73,7 +94,7 @@ export default function Header() {
         )}
 
         {isMobile && (
-          <>
+          <div ref={menuRef}>
             <button
               onClick={() => setMenuOpen(!menuOpen)}
               style={styles.burger}
@@ -86,7 +107,7 @@ export default function Header() {
                 <NavContent />
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
     </header>
