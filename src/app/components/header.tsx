@@ -9,21 +9,13 @@ import { colors } from '../styles/shared'
 export default function Header() {
   const [user, setUser] = useState<User | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [isDesktop, setIsDesktop] = useState(false)
 
   const router = useRouter()
   const supabase = createClient()
 
   useEffect(() => {
     checkUser()
-    handleResize()
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
   }, [])
-
-  function handleResize() {
-    setIsDesktop(window.innerWidth >= 768)
-  }
 
   async function checkUser() {
     const { data: { user } } = await supabase.auth.getUser()
@@ -46,50 +38,47 @@ export default function Header() {
             <span style={styles.logoText}>iClarus.dev</span>
           </div>
 
-          {/* DESKTOP */}
-          {isDesktop && (
-            <nav style={styles.desktopNav}>
-              {user ? (
-                <>
-                  <button
-                    onClick={() => router.push('/dashboard')}
-                    style={styles.navLink}
-                  >
-                    Dashboard
-                  </button>
-                  <span style={styles.userEmail}>{user.email}</span>
-                  <button onClick={signOut} style={styles.signOutButton}>
-                    Sign Out
-                  </button>
-                </>
-              ) : (
+          {/* DESKTOP NAV */}
+          <nav className="desktopNav">
+            {user ? (
+              <>
                 <button
-                  onClick={() => router.push('/#login')}
-                  style={styles.loginButton}
+                  onClick={() => router.push('/dashboard')}
+                  style={styles.navLink}
                 >
-                  Sign In
+                  Dashboard
                 </button>
-              )}
-            </nav>
-          )}
+                <span style={styles.userEmail}>{user.email}</span>
+                <button onClick={signOut} style={styles.signOutButton}>
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => router.push('/#login')}
+                style={styles.loginButton}
+              >
+                Sign In
+              </button>
+            )}
+          </nav>
 
           {/* MOBILE BURGER */}
-          {!isDesktop && (
-            <button
-              style={styles.mobileMenuButton}
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Toggle menu"
-            >
-              <span style={styles.hamburgerLine} />
-              <span style={styles.hamburgerLine} />
-              <span style={styles.hamburgerLine} />
-            </button>
-          )}
+          <button
+            className="mobileBurger"
+            style={styles.mobileMenuButton}
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open menu"
+          >
+            <span style={styles.hamburgerLine} />
+            <span style={styles.hamburgerLine} />
+            <span style={styles.hamburgerLine} />
+          </button>
         </div>
       </header>
 
       {/* MOBILE MENU */}
-      {!isDesktop && mobileMenuOpen && (
+      {mobileMenuOpen && (
         <div style={styles.mobileOverlay} onClick={() => setMobileMenuOpen(false)}>
           <div style={styles.mobileMenu} onClick={(e) => e.stopPropagation()}>
             {user ? (
@@ -126,6 +115,29 @@ export default function Header() {
           </div>
         </div>
       )}
+
+      {/* MEDIA QUERIES */}
+      <style jsx>{`
+        .desktopNav {
+          display: none;
+        }
+
+        .mobileBurger {
+          display: block;
+        }
+
+        @media (min-width: 768px) {
+          .desktopNav {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+          }
+
+          .mobileBurger {
+            display: none;
+          }
+        }
+      `}</style>
     </>
   )
 }
@@ -160,11 +172,6 @@ const styles = {
     color: colors.text,
   },
 
-  desktopNav: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '24px',
-  },
   navLink: {
     background: 'none',
     border: 'none',
