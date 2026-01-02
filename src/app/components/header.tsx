@@ -50,32 +50,48 @@ export default function Header() {
   }
 
   function NavContent() {
-    return user ? (
+    return (
       <>
+        {/* Contact Us всегда доступен */}
         <button
           onClick={() => {
-            router.push('/dashboard')
+            router.push('/contact')
             setMenuOpen(false)
           }}
           style={styles.navLink}
         >
-          Dashboard
+          Contact Us
         </button>
-        <span style={styles.userEmail}>{user.email}</span>
-        <button onClick={signOut} style={styles.signOutButton}>
-          Sign Out
-        </button>
+
+        {user ? (
+          <>
+            <button
+              onClick={() => {
+                router.push('/dashboard')
+                setMenuOpen(false)
+              }}
+              style={styles.navLink}
+            >
+              Dashboard
+            </button>
+
+            <span style={styles.userEmail}>{user.email}</span>
+            <button onClick={signOut} style={styles.signOutButton}>
+              Sign Out
+            </button>
+          </>
+        ) : (
+          <button
+            onClick={() => {
+              router.push('/#login')
+              setMenuOpen(false)
+            }}
+            style={styles.loginButton}
+          >
+            Sign In
+          </button>
+        )}
       </>
-    ) : (
-      <button
-        onClick={() => {
-          router.push('/#login')
-          setMenuOpen(false)
-        }}
-        style={styles.loginButton}
-      >
-        Sign In
-      </button>
     )
   }
 
