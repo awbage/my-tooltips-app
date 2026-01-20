@@ -27,6 +27,7 @@ interface Project {
   user_id: string
   website_url: string | null
   config: PageItem[] | null
+  plugin_auth_code?: string | null
 }
 
 export default function DashboardPage() {
@@ -112,14 +113,13 @@ export default function DashboardPage() {
     
     setUser(user)
     await loadProjects(user.id)
-    await loadPluginAuthCode(user.id)
     setLoading(false)
   }
 
   async function loadProjects(userId: string) {
     const { data } = await supabase
       .from('projects')
-      .select('id, user_id, website_url, config')
+      .select('id, user_id, website_url, config, plugin_auth_code')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
     
@@ -152,6 +152,9 @@ export default function DashboardPage() {
     setWebsiteUrl(initial.website_url || '')
     const cfg = normalizeConfig(initial.config)
     setPages(cfg)
+    if (initial.plugin_auth_code) {
+      setPluginAuthCode(initial.plugin_auth_code)
+    }
     setSaveStatus('')
   }
 
@@ -200,6 +203,7 @@ export default function DashboardPage() {
     setWebsiteUrl(project.website_url || '')
     const cfg = normalizeConfig(project.config)
     setPages(cfg)
+    setPluginAuthCode(project.plugin_auth_code || null)
     setNewTooltipSelectors({})
     setNewTooltipContents({})
     setNewTooltipPlacements({})
@@ -330,19 +334,22 @@ export default function DashboardPage() {
   }
 
   async function loadPluginAuthCode(userId: string) {
+    // Берем код из первого проекта пользователя
     const { data, error } = await supabase
-      .from('plugin_auth_codes')
-      .select('auth_code')
+      .from('projects')
+      .select('plugin_auth_code')
       .eq('user_id', userId)
+      .not('plugin_auth_code', 'is', null)
+      .limit(1)
       .maybeSingle()
     
-    if (!error && data) {
-      setPluginAuthCode(data.auth_code)
+    if (!error && data && data.plugin_auth_code) {
+      setPluginAuthCode(data.plugin_auth_code)
     }
   }
 
   async function generatePluginAuthCode() {
-    if (!user) return
+    if (!user || !selectedProject) return
     
     setIsGeneratingCode(true)
     
@@ -357,9 +364,9 @@ export default function DashboardPage() {
       
       // Проверяем уникальность кода
       const { data: existing } = await supabase
-        .from('plugin_auth_codes')
+        .from('projects')
         .select('id')
-        .eq('auth_code', newCode)
+        .eq('plugin_auth_code', newCode)
         .maybeSingle()
       
       if (!existing) {
@@ -376,45 +383,21 @@ export default function DashboardPage() {
       return
     }
     
-    // Проверяем, есть ли уже код у пользователя
-    const { data: existingUserCode } = await supabase
-      .from('plugin_auth_codes')
-      .select('id')
-      .eq('user_id', user.id)
-      .maybeSingle()
+    // Обновляем код в текущем проекте
+    const { error } = await supabase
+      .from('projects')
+      .update({ plugin_auth_code: newCode })
+      .eq('id', selectedProject.id)
     
-    if (existingUserCode) {
-      // Обновляем существующий код
-      const { error } = await supabase
-        .from('plugin_auth_codes')
-        .update({ auth_code: newCode, updated_at: new Date().toISOString() })
-        .eq('user_id', user.id)
-      
-      if (error) {
-        setSaveStatus('✗ Failed to save code')
-        setTimeout(() => setSaveStatus(''), 3000)
-      } else {
-        setPluginAuthCode(newCode)
-        setSaveStatus('✓ Code generated successfully!')
-        setTimeout(() => setSaveStatus(''), 3000)
-      }
+    if (error) {
+      setSaveStatus('✗ Failed to save code')
+      setTimeout(() => setSaveStatus(''), 3000)
     } else {
-      // Создаем новый код
-      const { error } = await supabase
-        .from('plugin_auth_codes')
-        .insert({
-          user_id: user.id,
-          auth_code: newCode,
-        })
-      
-      if (error) {
-        setSaveStatus('✗ Failed to save code')
-        setTimeout(() => setSaveStatus(''), 3000)
-      } else {
-        setPluginAuthCode(newCode)
-        setSaveStatus('✓ Code generated successfully!')
-        setTimeout(() => setSaveStatus(''), 3000)
-      }
+      setPluginAuthCode(newCode)
+      setSaveStatus('✓ Code generated successfully!')
+      setTimeout(() => setSaveStatus(''), 3000)
+      // Обновляем selectedProject в состоянии
+      setSelectedProject({ ...selectedProject, plugin_auth_code: newCode })
     }
     
     setIsGeneratingCode(false)
