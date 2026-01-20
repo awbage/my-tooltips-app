@@ -319,7 +319,7 @@ export default function DashboardPage() {
 
   const handleCopyScript = () => {
     if (!selectedProject) return
-    const script = `<script src="${window.location.origin}/sdk.js?id=${selectedProject.id}"></script>`
+    const script = `<script src="https://sdk-seven.vercel.app/sdk.js?id=${selectedProject.id}"></script>`
     navigator.clipboard.writeText(script)
     setSaveStatus('Copied to clipboard!')
     setTimeout(() => setSaveStatus(''), 2000)
