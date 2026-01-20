@@ -57,6 +57,8 @@ export default function DashboardPage() {
 
   const [isAddPressed, setIsAddPressed] = useState<{ [pageId: string]: boolean }>({})
   const [isSavePressed, setIsSavePressed] = useState(false)
+  const [pluginAuthCode, setPluginAuthCode] = useState<string | null>(null)
+  const [isGeneratingCode, setIsGeneratingCode] = useState(false)
   
   const supabase = createClient()
   const router = useRouter()
@@ -110,6 +112,7 @@ export default function DashboardPage() {
     
     setUser(user)
     await loadProjects(user.id)
+    await loadPluginAuthCode(user.id)
     setLoading(false)
   }
 
@@ -315,6 +318,112 @@ export default function DashboardPage() {
     const script = `<script src="${window.location.origin}/sdk.js?id=${selectedProject.id}"></script>`
     navigator.clipboard.writeText(script)
     setSaveStatus('Copied to clipboard!')
+    setTimeout(() => setSaveStatus(''), 2000)
+  }
+
+  const generateUniqueCode = (): string => {
+    // Генерируем уникальный код: комбинация случайных символов и timestamp
+    const timestamp = Date.now().toString(36)
+    const randomPart = Math.random().toString(36).substring(2, 15)
+    const randomPart2 = Math.random().toString(36).substring(2, 15)
+    return `${timestamp}-${randomPart}-${randomPart2}`.toUpperCase()
+  }
+
+  async function loadPluginAuthCode(userId: string) {
+    const { data, error } = await supabase
+      .from('plugin_auth_codes')
+      .select('auth_code')
+      .eq('user_id', userId)
+      .maybeSingle()
+    
+    if (!error && data) {
+      setPluginAuthCode(data.auth_code)
+    }
+  }
+
+  async function generatePluginAuthCode() {
+    if (!user) return
+    
+    setIsGeneratingCode(true)
+    
+    // Генерируем уникальный код
+    let newCode: string = ''
+    let isUnique = false
+    let attempts = 0
+    const maxAttempts = 10
+    
+    while (!isUnique && attempts < maxAttempts) {
+      newCode = generateUniqueCode()
+      
+      // Проверяем уникальность кода
+      const { data: existing } = await supabase
+        .from('plugin_auth_codes')
+        .select('id')
+        .eq('auth_code', newCode)
+        .maybeSingle()
+      
+      if (!existing) {
+        isUnique = true
+      } else {
+        attempts++
+      }
+    }
+    
+    if (!isUnique || !newCode) {
+      setSaveStatus('✗ Failed to generate unique code. Please try again.')
+      setTimeout(() => setSaveStatus(''), 3000)
+      setIsGeneratingCode(false)
+      return
+    }
+    
+    // Проверяем, есть ли уже код у пользователя
+    const { data: existingUserCode } = await supabase
+      .from('plugin_auth_codes')
+      .select('id')
+      .eq('user_id', user.id)
+      .maybeSingle()
+    
+    if (existingUserCode) {
+      // Обновляем существующий код
+      const { error } = await supabase
+        .from('plugin_auth_codes')
+        .update({ auth_code: newCode, updated_at: new Date().toISOString() })
+        .eq('user_id', user.id)
+      
+      if (error) {
+        setSaveStatus('✗ Failed to save code')
+        setTimeout(() => setSaveStatus(''), 3000)
+      } else {
+        setPluginAuthCode(newCode)
+        setSaveStatus('✓ Code generated successfully!')
+        setTimeout(() => setSaveStatus(''), 3000)
+      }
+    } else {
+      // Создаем новый код
+      const { error } = await supabase
+        .from('plugin_auth_codes')
+        .insert({
+          user_id: user.id,
+          auth_code: newCode,
+        })
+      
+      if (error) {
+        setSaveStatus('✗ Failed to save code')
+        setTimeout(() => setSaveStatus(''), 3000)
+      } else {
+        setPluginAuthCode(newCode)
+        setSaveStatus('✓ Code generated successfully!')
+        setTimeout(() => setSaveStatus(''), 3000)
+      }
+    }
+    
+    setIsGeneratingCode(false)
+  }
+
+  const handleCopyPluginCode = () => {
+    if (!pluginAuthCode) return
+    navigator.clipboard.writeText(pluginAuthCode)
+    setSaveStatus('Code copied to clipboard!')
     setTimeout(() => setSaveStatus(''), 2000)
   }
 
@@ -664,6 +773,66 @@ export default function DashboardPage() {
                     Save configuration
                   </button>
                 </div>
+              </div>
+
+              <div style={styles.apiInfo}>
+                <h3 style={styles.apiTitle}>Chrome Plugin Authorization</h3>
+                <p style={styles.apiDescription}>
+                  Generate a unique authorization code for the Chrome plugin. Use this code to log in to the plugin.
+                </p>
+                
+                {pluginAuthCode ? (
+                  <div style={{
+                    position: 'relative',
+                    background: '#1a202c',
+                    borderRadius: '10px',
+                    padding: '16px 20px',
+                    fontFamily: 'monospace',
+                    fontSize: '14px',
+                    color: '#a6e22e',
+                    overflowX: 'auto',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '16px',
+                    marginBottom: '16px'
+                  }}>
+                    <span style={{ wordBreak: 'break-all' }}>{pluginAuthCode}</span>
+                    <button
+                      onClick={handleCopyPluginCode}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: '#a6e22e',
+                        fontSize: '18px',
+                        cursor: 'pointer',
+                        padding: '4px 8px',
+                        borderRadius: '6px',
+                        transition: 'background 0.2s',
+                        flexShrink: 0
+                      }}
+                      onMouseOver={(e) => e.currentTarget.style.background = '#2d3748'}
+                      onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
+                    >
+                      📋
+                    </button>
+                  </div>
+                ) : (
+                  <p style={{ ...styles.apiDescription, marginBottom: '16px', color: colors.textMuted }}>
+                    No authorization code generated yet. Click the button below to generate one.
+                  </p>
+                )}
+                
+                <button
+                  onClick={generatePluginAuthCode}
+                  disabled={isGeneratingCode}
+                  style={{
+                    ...styles.generateCodeButton,
+                    ...(isGeneratingCode ? { opacity: 0.6, cursor: 'not-allowed' } : {})
+                  }}
+                >
+                  {isGeneratingCode ? 'Generating...' : pluginAuthCode ? 'Regenerate Code' : 'Generate Code'}
+                </button>
               </div>
 
               <div style={styles.apiInfo}>
@@ -1125,5 +1294,17 @@ const styles = {
     fontSize: '15px',
     color: colors.textLight,
     margin: '0 0 20px 0',
+  },
+  generateCodeButton: {
+    padding: '12px 24px',
+    fontSize: '15px',
+    fontWeight: '600' as const,
+    color: colors.white,
+    background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%)`,
+    border: 'none',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    transition: 'transform 0.2s, box-shadow 0.2s',
+    width: '100%',
   },
 }
