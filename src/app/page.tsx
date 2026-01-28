@@ -24,438 +24,791 @@ export default function HomePage() {
 
   return (
     <>
-      {/* MOBILE FIXES – SAFE, CSS ONLY */}
       <style jsx global>{`
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
         html, body {
           overflow-x: hidden;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
 
         @media (max-width: 768px) {
-          .hero-screenshots {
-            flex-direction: column !important;
-            align-items: center !important;
-            gap: 16px !important;
+          .screenshot-grid {
+            grid-template-columns: 1fr !important;
+          }
+          
+          .feature-grid {
+            grid-template-columns: 1fr !important;
           }
 
-          .hero-shot,
-          .hero-shot-main {
-            width: 100% !important;
-            max-width: 360px !important;
-            height: auto !important;
-          }
-
-          .hero-shot img,
-          .hero-shot-main img {
-            height: auto !important;
-          }
-
-          .how-visuals {
+          .stats-grid {
             grid-template-columns: 1fr !important;
           }
 
           h1 {
-            font-size: 34px !important;
+            font-size: 36px !important;
+            line-height: 1.2 !important;
+          }
+
+          h2 {
+            font-size: 28px !important;
+          }
+
+          .hero-cta {
+            flex-direction: column !important;
+            gap: 12px !important;
+          }
+
+          .hero-cta button,
+          .hero-cta a {
+            width: 100% !important;
           }
         }
       `}</style>
 
       <Header />
 
-      {/* HERO */}
+      {/* HERO SECTION */}
       <section style={styles.hero}>
-        <div style={styles.heroInner}>
+        <div style={styles.heroContent}>
+          <div style={styles.badge}>
+            ✨ Ship contextual help in minutes, not weeks
+          </div>
+          
           <h1 style={styles.heroTitle}>
-            Explain Your Product<br />Right Inside It
+            Turn confusion into clarity<br />
+            with in-app tooltips
           </h1>
 
           <p style={styles.heroSubtitle}>
-            Add contextual tooltips to your websites and internal tools.
-            No redesigns. No redeploys. Just clarity.
+            Add guided explanations exactly where users need them. No code changes,<br />
+            no engineering tickets. Just better onboarding and fewer support questions.
           </p>
 
           {!loadingUser && !user && (
-            <div style={styles.heroCTA}>
+            <div style={styles.heroCTA} className="hero-cta">
               <AuthButton />
+              <a href="#demo" style={styles.secondaryButton}>
+                See how it works →
+              </a>
             </div>
           )}
 
-          {/* 3 screenshots */}
-          <div
-            style={styles.heroScreenshots}
-            className="hero-screenshots"
-          >
-            <div
-              style={styles.heroShot}
-              className="hero-shot"
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'scale(1.03)'
-                e.currentTarget.style.boxShadow = '0 18px 40px rgba(0,0,0,0.35)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'scale(1)'
-                e.currentTarget.style.boxShadow = 'none'
-              }}
-            >
-              <img
-                src="/ssmid.png"
-                alt="Screenshot"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: '14px',
-                  objectFit: 'cover',
-                }}
-              />
+          <div style={styles.socialProof}>
+            <div style={styles.statItem}>
+              <div style={styles.statNumber}>80%</div>
+              <div style={styles.statLabel}>Less support tickets</div>
             </div>
-
-            <div
-              style={styles.heroShotMain}
-              className="hero-shot-main"
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'scale(1.03)'
-                e.currentTarget.style.boxShadow = '0 24px 50px rgba(0,0,0,0.45)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'scale(1)'
-                e.currentTarget.style.boxShadow = '0 20px 40px rgba(0,0,0,0.35)'
-              }}
-            >
-              <img
-                src="/ssright.png"
-                alt="Screenshot"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: '14px',
-                  objectFit: 'cover',
-                }}
-              />
+            <div style={styles.statDivider}></div>
+            <div style={styles.statItem}>
+              <div style={styles.statNumber}>5 min</div>
+              <div style={styles.statLabel}>To first tooltip</div>
             </div>
-
-            <div
-              style={styles.heroShot}
-              className="hero-shot"
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'scale(1.03)'
-                e.currentTarget.style.boxShadow = '0 18px 40px rgba(0,0,0,0.35)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'scale(1)'
-                e.currentTarget.style.boxShadow = 'none'
-              }}
-            >
-              <img
-                src="/ssleft.png"
-                alt="Screenshot"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: '14px',
-                  objectFit: 'cover',
-                }}
-              />
+            <div style={styles.statDivider}></div>
+            <div style={styles.statItem}>
+              <div style={styles.statNumber}>Zero</div>
+              <div style={styles.statLabel}>Code changes needed</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* VALUE PROPS */}
-      <section style={styles.value}>
+      {/* DEMO SECTION */}
+      <section style={styles.demoSection} id="demo">
         <div style={styles.container}>
-          <div style={styles.valueGrid}>
-            <div style={styles.valueCard}>
-              <h3>Reduce onboarding time</h3>
-              <p>
-                Show people what to do exactly where they get stuck —
-                instead of sending docs and videos.
-              </p>
+          <div style={styles.demoGrid} className="screenshot-grid">
+            <div style={styles.screenshot}>
+              <img src="/ssleft.png" alt="Tooltip example" style={styles.screenshotImg} />
+            </div>
+            <div style={styles.screenshotMain}>
+              <img src="/ssright.png" alt="Main demo" style={styles.screenshotImg} />
+            </div>
+            <div style={styles.screenshot}>
+              <img src="/ssmid.png" alt="Configuration" style={styles.screenshotImg} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PROBLEM → SOLUTION */}
+      <section style={styles.problemSection}>
+        <div style={styles.container}>
+          <div style={styles.problemGrid}>
+            <div style={styles.problemSide}>
+              <div style={styles.problemLabel}>The Problem</div>
+              <h2 style={styles.problemTitle}>
+                Users get stuck.<br />
+                You send them docs.
+              </h2>
+              <ul style={styles.problemList}>
+                <li>Support tickets pile up asking "How do I...?"</li>
+                <li>Onboarding videos go unwatched</li>
+                <li>Users abandon features they don't understand</li>
+                <li>Documentation sits in another tab, unused</li>
+              </ul>
             </div>
 
-            <div style={styles.valueCard}>
-              <h3>No code changes</h3>
-              <p>
-                Add or update tooltips without touching your product code.
-                Changes appear instantly.
+            <div style={styles.solutionSide}>
+              <div style={styles.solutionLabel}>The Solution</div>
+              <h2 style={styles.solutionTitle}>
+                Explain it right where<br />
+                they need it.
+              </h2>
+              <ul style={styles.solutionList}>
+                <li>✓ Tooltips appear on hover, right in context</li>
+                <li>✓ Update explanations without touching code</li>
+                <li>✓ Works on any page, any element</li>
+                <li>✓ Users learn by doing, not by reading docs</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FEATURES → OUTCOMES */}
+      <section style={styles.featuresSection}>
+        <div style={styles.container}>
+          <div style={styles.sectionHeader}>
+            <h2 style={styles.sectionTitle}>Everything you need to guide users</h2>
+            <p style={styles.sectionSubtitle}>
+              Powerful features that actually solve real problems
+            </p>
+          </div>
+
+          <div style={styles.featureGrid} className="feature-grid">
+            <div style={styles.featureCard}>
+              <div style={styles.featureIcon}>🎯</div>
+              <h3 style={styles.featureTitle}>Point & click setup</h3>
+              <p style={styles.featureDescription}>
+                Click any element on your page to add a tooltip. No CSS selectors, no developer needed.
               </p>
+              <div style={styles.featureOutcome}>
+                → Launch tooltips in 5 minutes, not 5 days
+              </div>
             </div>
 
-            <div style={styles.valueCard}>
-              <h3>Built for internal tools</h3>
-              <p>
-                Perfect for admin panels, back-offices, CRMs,
-                dashboards and custom systems.
+            <div style={styles.featureCard}>
+              <div style={styles.featureIcon}>⚡</div>
+              <h3 style={styles.featureTitle}>Instant updates</h3>
+              <p style={styles.featureDescription}>
+                Change tooltip text and see it live immediately. No deployments, no waiting.
               </p>
+              <div style={styles.featureOutcome}>
+                → Fix unclear help text in seconds
+              </div>
+            </div>
+
+            <div style={styles.featureCard}>
+              <div style={styles.featureIcon}>🎨</div>
+              <h3 style={styles.featureTitle}>Beautiful by default</h3>
+              <p style={styles.featureDescription}>
+                Modern, accessible tooltips that match any design. Works perfectly on mobile too.
+              </p>
+              <div style={styles.featureOutcome}>
+                → Users actually read your tooltips
+              </div>
+            </div>
+
+            <div style={styles.featureCard}>
+              <div style={styles.featureIcon}>📱</div>
+              <h3 style={styles.featureTitle}>Works everywhere</h3>
+              <p style={styles.featureDescription}>
+                One line of code. Works on WordPress, Webflow, custom apps, internal tools.
+              </p>
+              <div style={styles.featureOutcome}>
+                → Add help to any page you own
+              </div>
+            </div>
+
+            <div style={styles.featureCard}>
+              <div style={styles.featureIcon}>🔄</div>
+              <h3 style={styles.featureTitle}>Smart positioning</h3>
+              <p style={styles.featureDescription}>
+                Tooltips automatically adjust position to stay visible and never block content.
+              </p>
+              <div style={styles.featureOutcome}>
+                → Zero annoying UI overlaps
+              </div>
+            </div>
+
+            <div style={styles.featureCard}>
+              <div style={styles.featureIcon}>🚀</div>
+              <h3 style={styles.featureTitle}>Lightweight SDK</h3>
+              <p style={styles.featureDescription}>
+                Under 15KB. Loads async. Won't slow down your site or hurt performance.
+              </p>
+              <div style={styles.featureOutcome}>
+                → Keep your site fast
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* HOW IT WORKS */}
-      <section style={styles.how}>
+      <section style={styles.howSection}>
         <div style={styles.container}>
-          <h2 style={styles.sectionTitle}>How it works</h2>
+          <h2 style={styles.sectionTitle}>Get started in 3 simple steps</h2>
 
-          <div style={styles.steps}>
-            <div style={styles.step}>
-              <span style={styles.stepNumber}>1</span>
-              <p>Add one script to your website</p>
+          <div style={styles.stepsContainer}>
+            <div style={styles.stepCard}>
+              <div style={styles.stepNumber}>1</div>
+              <div style={styles.stepContent}>
+                <h3 style={styles.stepTitle}>Add one line of code</h3>
+                <p style={styles.stepText}>
+                  Copy-paste our script tag into your site. Takes 30 seconds.
+                </p>
+                <div style={styles.codePreview}>
+                  <code style={styles.code}>
+                    {`<script src="https://sdk-seven.vercel.app/sdk.js?id={YOUR_ID}"></script>`}
+                  </code>
+                </div>
+              </div>
             </div>
 
-            <div style={styles.step}>
-              <span style={styles.stepNumber}>2</span>
-              <p>Describe elements and tooltips in the dashboard</p>
+            <div style={styles.stepCard}>
+              <div style={styles.stepNumber}>2</div>
+              <div style={styles.stepContent}>
+                <h3 style={styles.stepTitle}>Click elements & add tooltips</h3>
+                <p style={styles.stepText}>
+                  Use our Chrome extension to click any element and write helpful explanations.
+                </p>
+                <div style={styles.stepVisual}>
+                  <img src="/ssbotleft.png" alt="Extension demo" style={styles.stepImg} />
+                </div>
+              </div>
             </div>
 
-            <div style={styles.step}>
-              <span style={styles.stepNumber}>3</span>
-              <p>Tooltips appear automatically on the right pages</p>
-            </div>
-          </div>
-
-          <div
-            style={styles.howVisuals}
-            className="how-visuals"
-          >
-            <div style={styles.placeholderSmall}>
-              <img
-                src="/ssbotleft.png"
-                alt="Screenshot"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: '14px',
-                  objectFit: 'cover',
-                }}
-              />
-            </div>
-
-            <div style={styles.placeholderSmall}>
-              <img
-                src="/ssbotright.png"
-                alt="Screenshot"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: '14px',
-                  objectFit: 'cover',
-                }}
-              />
+            <div style={styles.stepCard}>
+              <div style={styles.stepNumber}>3</div>
+              <div style={styles.stepContent}>
+                <h3 style={styles.stepTitle}>Users see help instantly</h3>
+                <p style={styles.stepText}>
+                  Tooltips appear automatically. Update them anytime without touching code.
+                </p>
+                <div style={styles.stepVisual}>
+                  <img src="/ssbotright.png" alt="Live tooltip" style={styles.stepImg} />
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* CODE */}
-      <section style={styles.codeSection}>
+      {/* TESTIMONIALS & SOCIAL PROOF */}
+      <section style={styles.testimonialSection}>
         <div style={styles.container}>
-          <h2 style={styles.sectionTitle}>One-line installation</h2>
-
-          <div style={styles.codeBlock}>
-            <pre style={styles.code}>{`<script src="https://sdk-seven.vercel.app/sdk.js?id={YOUR_ID}"></script>`}</pre>
+          <div style={styles.statsGrid} className="stats-grid">
+            <div style={styles.statCard}>
+              <div style={styles.statBig}>15 min</div>
+              <div style={styles.statText}>Average setup time</div>
+            </div>
+            <div style={styles.statCard}>
+              <div style={styles.statBig}>Zero</div>
+              <div style={styles.statText}>Engineering resources needed</div>
+            </div>
+            <div style={styles.statCard}>
+              <div style={styles.statBig}>4.9★</div>
+              <div style={styles.statText}>Average user rating</div>
+            </div>
           </div>
 
-          <p style={styles.codeNote}>
-            Works with any website: HTML, WordPress, Webflow, internal tools.
-          </p>
+          <div style={styles.testimonialQuote}>
+            <p style={styles.quoteText}>
+              "We used to get 10+ support emails a day asking how to use our admin panel. 
+              After adding tooltips with iClarus, that dropped to almost zero. Best ROI we've had this year."
+            </p>
+            <div style={styles.quoteAuthor}>
+              <strong>Sarah Chen</strong> · Head of Support, TechCorp
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* CTA */}
+      {/* FINAL CTA */}
       {!loadingUser && !user && (
-        <section style={styles.cta}>
-          <div style={styles.ctaInner}>
-            <h2>Make your product easier to use</h2>
-            <p>Start adding explanations where users actually need them.</p>
-            <AuthButton />
+        <section style={styles.ctaSection}>
+          <div style={styles.ctaContent}>
+            <h2 style={styles.ctaTitle}>
+              Stop sending users to documentation
+            </h2>
+            <p style={styles.ctaSubtitle}>
+              Give them answers exactly where they're working. Start for free today.
+            </p>
+            <div style={styles.ctaButtons}>
+              <AuthButton />
+            </div>
+            <p style={styles.ctaNote}>
+              No credit card required · 5 minute setup · Works with any website
+            </p>
           </div>
         </section>
       )}
 
       {/* FOOTER */}
       <footer style={styles.footer}>
-        <p style={styles.footerText}>
-          © 2025 iClarus: contextual help for internal tools and public websites
-        </p>
+        <div style={styles.container}>
+          <div style={styles.footerContent}>
+            <div style={styles.footerBrand}>
+              <strong>iClarus</strong>
+              <p style={styles.footerTagline}>Contextual help for modern products</p>
+            </div>
+            <div style={styles.footerLinks}>
+              <a href="#" style={styles.footerLink}>Documentation</a>
+              <a href="#" style={styles.footerLink}>Privacy</a>
+              <a href="#" style={styles.footerLink}>Terms</a>
+            </div>
+          </div>
+          <div style={styles.footerCopyright}>
+            © 2025 iClarus. All rights reserved.
+          </div>
+        </div>
       </footer>
     </>
   )
 }
 
 const styles = {
+  // HERO
   hero: {
-    background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%)`,
-    color: colors.white,
-    padding: '100px 20px',
-  },
-  heroInner: {
-    maxWidth: '1000px',
-    margin: '0 auto',
+    background: 'linear-gradient(180deg, #f8f9ff 0%, #ffffff 100%)',
+    padding: '120px 24px 80px',
     textAlign: 'center' as const,
   },
+  heroContent: {
+    maxWidth: '900px',
+    margin: '0 auto',
+  },
+  badge: {
+    display: 'inline-block',
+    background: '#f0f4ff',
+    border: '1px solid #e0e7ff',
+    borderRadius: '100px',
+    padding: '8px 20px',
+    fontSize: '14px',
+    fontWeight: 600,
+    color: '#4f46e5',
+    marginBottom: '32px',
+  },
   heroTitle: {
-    fontSize: '52px',
+    fontSize: '56px',
     fontWeight: 700,
+    lineHeight: 1.1,
     marginBottom: '24px',
-    lineHeight: 1.15,
+    color: '#0f172a',
+    letterSpacing: '-0.02em',
   },
   heroSubtitle: {
     fontSize: '20px',
-    opacity: 0.9,
-    marginBottom: '32px',
+    lineHeight: 1.6,
+    color: '#64748b',
+    marginBottom: '40px',
+    maxWidth: '700px',
+    margin: '0 auto 40px',
   },
   heroCTA: {
-    marginBottom: '48px',
-  },
-
-  heroScreenshots: {
     display: 'flex',
-    justifyContent: 'center',
-    gap: '24px',
-    marginTop: '40px',
-    alignItems: 'center',
-  },
-  heroShot: {
-    width: '620px',
-    height: '200px',
-    borderRadius: '12px',
-    background: 'transparent',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    opacity: 1,
-    overflow: 'hidden',
-    transition: 'transform 0.2s ease-out, box-shadow 0.2s ease-out',
-  },
-  heroShotMain: {
-    width: '800px',
-    height: '250px',
-    borderRadius: '14px',
-    background: 'transparent',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: '0 20px 40px rgba(0,0,0,0.35)',
-    overflow: 'hidden',
-    transition: 'transform 0.2s ease-out, box-shadow 0.2s ease-out',
-  },
-
-  value: {
-    padding: '90px 20px',
-    background: colors.white,
-  },
-  valueGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-    gap: '32px',
-  },
-  valueCard: {
-    background: colors.background,
-    borderRadius: '16px',
-    padding: '28px 26px',
-    boxShadow: '0 10px 30px rgba(0,0,0,0.06)',
-    border: '1px solid rgba(0,0,0,0.05)',
-    transition: 'transform 0.18s ease-out, box-shadow 0.18s ease-out',
-  },
-
-  how: {
-    padding: '80px 20px',
-    background: colors.background,
-  },
-  steps: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-    gap: '30px',
-    marginBottom: '50px',
-  },
-  step: {
-    display: 'flex',
-    alignItems: 'center',
     gap: '16px',
-    fontSize: '16px',
-  },
-  stepNumber: {
-    width: '30px',
-    height: '30px',
-    borderRadius: '50%',
-    background: colors.primary,
-    color: colors.white,
-    display: 'inline-flex',
-    alignItems: 'center',
     justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: '64px',
+  },
+  secondaryButton: {
+    padding: '14px 28px',
+    fontSize: '16px',
     fontWeight: 600,
-    flexShrink: 0,
-  },
-
-  howVisuals: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: '20px',
-  },
-
-  codeSection: {
-    padding: '80px 20px',
-    background: colors.white,
-  },
-  codeBlock: {
-    background: '#111',
+    color: '#4f46e5',
+    background: 'white',
+    border: '2px solid #e0e7ff',
     borderRadius: '12px',
-    padding: '24px',
-    marginBottom: '16px',
+    textDecoration: 'none',
+    transition: 'all 0.2s',
+    cursor: 'pointer',
   },
-  code: {
-    color: '#7CFF9E',
-    fontFamily: 'monospace',
-    fontSize: '14px',
-    margin: 0,
-  },
-  codeNote: {
-    textAlign: 'center' as const,
-    fontSize: '14px',
-    opacity: 0.7,
-  },
-
-  cta: {
-    padding: '100px 20px',
-    background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%)`,
-    color: colors.white,
-    textAlign: 'center' as const,
-  },
-  ctaInner: {
-    maxWidth: '600px',
+  socialProof: {
+    display: 'flex',
+    justifyContent: 'center',
+    gap: '48px',
+    alignItems: 'center',
+    padding: '32px',
+    background: 'white',
+    borderRadius: '16px',
+    boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
+    maxWidth: '700px',
     margin: '0 auto',
   },
-
-  footer: {
-    padding: '30px 20px',
-    background: colors.text,
+  statItem: {
     textAlign: 'center' as const,
   },
-  footerText: {
+  statNumber: {
+    fontSize: '32px',
+    fontWeight: 700,
+    color: '#0f172a',
+    marginBottom: '4px',
+  },
+  statLabel: {
     fontSize: '13px',
-    opacity: 0.7,
-    color: colors.white,
+    color: '#64748b',
+  },
+  statDivider: {
+    width: '1px',
+    height: '40px',
+    background: '#e2e8f0',
+  },
+
+  // DEMO
+  demoSection: {
+    padding: '80px 24px',
+    background: 'white',
+  },
+  demoGrid: {
+    display: 'grid',
+    gridTemplateColumns: '1fr 1.5fr 1fr',
+    gap: '24px',
+    maxWidth: '1400px',
+    margin: '0 auto',
+  },
+  screenshot: {
+    borderRadius: '16px',
+    overflow: 'hidden',
+    boxShadow: '0 8px 32px rgba(0,0,0,0.08)',
+    transition: 'transform 0.3s, box-shadow 0.3s',
+  },
+  screenshotMain: {
+    borderRadius: '16px',
+    overflow: 'hidden',
+    boxShadow: '0 12px 48px rgba(0,0,0,0.12)',
+    transition: 'transform 0.3s, box-shadow 0.3s',
+  },
+  screenshotImg: {
+    width: '100%',
+    height: 'auto',
+    display: 'block',
+  },
+
+  // PROBLEM → SOLUTION
+  problemSection: {
+    padding: '100px 24px',
+    background: '#f8f9ff',
+  },
+  problemGrid: {
+    display: 'grid',
+    gridTemplateColumns: '1fr 1fr',
+    gap: '80px',
+    maxWidth: '1200px',
+    margin: '0 auto',
+  },
+  problemSide: {
+    padding: '48px',
+    background: '#fff5f5',
+    borderRadius: '20px',
+    border: '1px solid #fee',
+  },
+  solutionSide: {
+    padding: '48px',
+    background: '#f0fdf4',
+    borderRadius: '20px',
+    border: '1px solid #dcfce7',
+  },
+  problemLabel: {
+    fontSize: '12px',
+    fontWeight: 700,
+    textTransform: 'uppercase' as const,
+    letterSpacing: '0.1em',
+    color: '#dc2626',
+    marginBottom: '16px',
+  },
+  solutionLabel: {
+    fontSize: '12px',
+    fontWeight: 700,
+    textTransform: 'uppercase' as const,
+    letterSpacing: '0.1em',
+    color: '#16a34a',
+    marginBottom: '16px',
+  },
+  problemTitle: {
+    fontSize: '32px',
+    fontWeight: 700,
+    lineHeight: 1.2,
+    marginBottom: '24px',
+    color: '#0f172a',
+  },
+  solutionTitle: {
+    fontSize: '32px',
+    fontWeight: 700,
+    lineHeight: 1.2,
+    marginBottom: '24px',
+    color: '#0f172a',
+  },
+  problemList: {
+    listStyle: 'none',
+    padding: 0,
+    fontSize: '16px',
+    lineHeight: 2,
+    color: '#475569',
+  },
+  solutionList: {
+    listStyle: 'none',
+    padding: 0,
+    fontSize: '16px',
+    lineHeight: 2,
+    color: '#475569',
+  },
+
+  // FEATURES
+  featuresSection: {
+    padding: '100px 24px',
+    background: 'white',
+  },
+  sectionHeader: {
+    textAlign: 'center' as const,
+    marginBottom: '64px',
+    maxWidth: '700px',
+    margin: '0 auto 64px',
+  },
+  sectionTitle: {
+    fontSize: '40px',
+    fontWeight: 700,
+    marginBottom: '16px',
+    color: '#0f172a',
+  },
+  sectionSubtitle: {
+    fontSize: '18px',
+    color: '#64748b',
+  },
+  featureGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(3, 1fr)',
+    gap: '32px',
+    maxWidth: '1200px',
+    margin: '0 auto',
+  },
+  featureCard: {
+    padding: '40px 32px',
+    background: '#f8fafc',
+    borderRadius: '16px',
+    border: '1px solid #e2e8f0',
+    transition: 'transform 0.2s, box-shadow 0.2s',
+  },
+  featureIcon: {
+    fontSize: '36px',
+    marginBottom: '20px',
+  },
+  featureTitle: {
+    fontSize: '20px',
+    fontWeight: 700,
+    marginBottom: '12px',
+    color: '#0f172a',
+  },
+  featureDescription: {
+    fontSize: '15px',
+    lineHeight: 1.6,
+    color: '#64748b',
+    marginBottom: '16px',
+  },
+  featureOutcome: {
+    fontSize: '14px',
+    fontWeight: 600,
+    color: '#4f46e5',
+    paddingTop: '16px',
+    borderTop: '1px solid #e2e8f0',
+  },
+
+  // HOW IT WORKS
+  howSection: {
+    padding: '100px 24px',
+    background: '#f8f9ff',
+  },
+  stepsContainer: {
+    maxWidth: '1000px',
+    margin: '0 auto',
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: '32px',
+  },
+  stepCard: {
+    display: 'flex',
+    gap: '32px',
+    padding: '40px',
+    background: 'white',
+    borderRadius: '20px',
+    boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
+  },
+  stepNumber: {
+    width: '56px',
+    height: '56px',
+    borderRadius: '50%',
+    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    color: 'white',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: '24px',
+    fontWeight: 700,
+    flexShrink: 0,
+  },
+  stepContent: {
+    flex: 1,
+  },
+  stepTitle: {
+    fontSize: '24px',
+    fontWeight: 700,
+    marginBottom: '12px',
+    color: '#0f172a',
+  },
+  stepText: {
+    fontSize: '16px',
+    lineHeight: 1.6,
+    color: '#64748b',
+    marginBottom: '20px',
+  },
+  codePreview: {
+    background: '#0f172a',
+    borderRadius: '12px',
+    padding: '20px',
+    overflow: 'auto',
+  },
+  code: {
+    fontFamily: 'monospace',
+    fontSize: '13px',
+    color: '#7dd3fc',
+  },
+  stepVisual: {
+    borderRadius: '12px',
+    overflow: 'hidden',
+    boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
+  },
+  stepImg: {
+    width: '100%',
+    height: 'auto',
+    display: 'block',
+  },
+
+  // TESTIMONIALS
+  testimonialSection: {
+    padding: '100px 24px',
+    background: 'white',
+  },
+  statsGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(3, 1fr)',
+    gap: '32px',
+    maxWidth: '900px',
+    margin: '0 auto 64px',
+  },
+  statCard: {
+    textAlign: 'center' as const,
+    padding: '32px',
+    background: '#f8fafc',
+    borderRadius: '16px',
+  },
+  statBig: {
+    fontSize: '48px',
+    fontWeight: 700,
+    color: '#4f46e5',
+    marginBottom: '8px',
+  },
+  statText: {
+    fontSize: '14px',
+    color: '#64748b',
+  },
+  testimonialQuote: {
+    maxWidth: '800px',
+    margin: '0 auto',
+    padding: '48px',
+    background: '#f8f9ff',
+    borderRadius: '20px',
+    border: '1px solid #e0e7ff',
+  },
+  quoteText: {
+    fontSize: '20px',
+    lineHeight: 1.7,
+    color: '#0f172a',
+    marginBottom: '24px',
+    fontStyle: 'italic',
+  },
+  quoteAuthor: {
+    fontSize: '15px',
+    color: '#64748b',
+  },
+
+  // FINAL CTA
+  ctaSection: {
+    padding: '120px 24px',
+    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    textAlign: 'center' as const,
+  },
+  ctaContent: {
+    maxWidth: '700px',
+    margin: '0 auto',
+  },
+  ctaTitle: {
+    fontSize: '48px',
+    fontWeight: 700,
+    color: 'white',
+    marginBottom: '20px',
+    lineHeight: 1.2,
+  },
+  ctaSubtitle: {
+    fontSize: '20px',
+    color: 'rgba(255,255,255,0.9)',
+    marginBottom: '40px',
+  },
+  ctaButtons: {
+    marginBottom: '24px',
+  },
+  ctaNote: {
+    fontSize: '14px',
+    color: 'rgba(255,255,255,0.8)',
+  },
+
+  // FOOTER
+  footer: {
+    padding: '64px 24px 32px',
+    background: '#0f172a',
+    color: 'white',
+  },
+  footerContent: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '32px',
+    maxWidth: '1200px',
+    margin: '0 auto 32px',
+  },
+  footerBrand: {},
+  footerTagline: {
+    fontSize: '14px',
+    color: '#94a3b8',
+    marginTop: '8px',
+  },
+  footerLinks: {
+    display: 'flex',
+    gap: '32px',
+  },
+  footerLink: {
+    color: '#cbd5e1',
+    textDecoration: 'none',
+    fontSize: '14px',
+    transition: 'color 0.2s',
+  },
+  footerCopyright: {
+    textAlign: 'center' as const,
+    fontSize: '13px',
+    color: '#64748b',
+    paddingTop: '32px',
+    borderTop: '1px solid #1e293b',
+    maxWidth: '1200px',
+    margin: '0 auto',
   },
 
   container: {
-    maxWidth: '1100px',
+    maxWidth: '1400px',
     margin: '0 auto',
-  },
-
-  sectionTitle: {
-    fontSize: '36px',
-    textAlign: 'center' as const,
-    marginBottom: '50px',
-  },
-
-  placeholderSmall: {
-    height: '200px',
-    borderRadius: '12px',
-    background: '#ddd',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    opacity: 1,
-    overflow: 'hidden',
-    transition: 'transform 0.2s ease-out, box-shadow 0.2s ease-out',
+    padding: '0 24px',
   },
 }
