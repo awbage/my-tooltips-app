@@ -275,7 +275,7 @@ export default function HomePage() {
               <div style={styles.stepContent}>
                 <h3 style={styles.stepTitle}>Click elements & add tooltips</h3>
                 <p style={styles.stepText}>
-                  Use our Chrome extension to click any element and write helpful explanations.
+                  Use our Chrome extension to click any element and write helpful explanations or use our admin panel (advanced).
                 </p>
                 <div style={styles.stepVisual}>
                   <img src="/ssbotleft.png" alt="Extension demo" style={styles.stepImg} />
@@ -412,10 +412,12 @@ const styles = {
   },
   heroCTA: {
     display: 'flex',
-    gap: '16px',
+    flexDirection: 'column' as const,
+    gap: '12px',
     justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: '64px',
+    alignItems: 'stretch',
+    maxWidth: '420px',
+    margin: '0 auto 64px',
   },
   secondaryButton: {
     padding: '14px 28px',
@@ -575,6 +577,7 @@ const styles = {
     fontWeight: 700,
     marginBottom: '16px',
     color: '#0f172a',
+    textAlign: 'center' as const,
   },
   sectionSubtitle: {
     fontSize: '18px',
