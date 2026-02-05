@@ -42,6 +42,15 @@ export default function Header() {
     setUser(user)
   }
 
+  async function signInWithGoogle() {
+    await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+      },
+    })
+  }
+
   async function signOut() {
     await supabase.auth.signOut()
     setUser(null)
@@ -82,8 +91,8 @@ export default function Header() {
           </>
         ) : (
           <button
-            onClick={() => {
-              router.push('/#login')
+            onClick={async () => {
+              await signInWithGoogle()
               setMenuOpen(false)
             }}
             style={styles.loginButton}

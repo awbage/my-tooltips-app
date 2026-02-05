@@ -5,7 +5,6 @@ import { createClient } from '../lib/supabase'
 import { User } from '@supabase/supabase-js'
 import { useRouter } from 'next/navigation'
 import Header from '../components/header'
-import { colors } from '../styles/shared'
 
 type Placement = 'top' | 'right' | 'bottom' | 'left'
 
@@ -36,28 +35,16 @@ export default function DashboardPage() {
   const [projects, setProjects] = useState<Project[]>([])
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
   const [saveStatus, setSaveStatus] = useState('')
-  const [websiteUrl, setWebsiteUrl] = useState('')
   const [pages, setPages] = useState<PageItem[]>([])
   const [newPagePath, setNewPagePath] = useState('')
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null)
   const [selectedTooltipId, setSelectedTooltipId] = useState<string | null>(null)
-  const [isMobile, setIsMobile] = useState(false)
-
-  useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth <= 768)
-    handleResize()
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
 
   const [newTooltipSelectors, setNewTooltipSelectors] = useState<{ [pageId: string]: string }>({})
   const [newTooltipContents, setNewTooltipContents] = useState<{ [pageId: string]: string }>({})
   const [newTooltipPlacements, setNewTooltipPlacements] = useState<{ [pageId: string]: Placement }>({})
 
   const [errors, setErrors] = useState<{ [pageId: string]: { selector?: string; content?: string } }>({})
-
-  const [isAddPressed, setIsAddPressed] = useState<{ [pageId: string]: boolean }>({})
-  const [isSavePressed, setIsSavePressed] = useState(false)
   const [pluginAuthCode, setPluginAuthCode] = useState<string | null>(null)
   const [isGeneratingCode, setIsGeneratingCode] = useState(false)
   
@@ -137,7 +124,6 @@ export default function DashboardPage() {
       if (!error && created) {
         setProjects([created])
         setSelectedProject(created)
-        setWebsiteUrl(created.website_url || '')
         const cfg = normalizeConfig(created.config)
         setPages(cfg)
       }
@@ -149,7 +135,6 @@ export default function DashboardPage() {
 
     const initial = data[0]
     setSelectedProject(initial)
-    setWebsiteUrl(initial.website_url || '')
     const cfg = normalizeConfig(initial.config)
     setPages(cfg)
     if (initial.plugin_auth_code) {
@@ -166,41 +151,29 @@ export default function DashboardPage() {
     const { error } = await supabase
       .from('projects')
       .update({
-        website_url: websiteUrl.trim(),
         config,
       })
       .eq('id', selectedProject.id)
     
     if (!error) {
-      setSaveStatus('✓ Saved!')
-      setTimeout(() => setSaveStatus(''), 3000)
+      setSaveStatus('saved')
+      setTimeout(() => setSaveStatus(''), 2000)
       
       const updatedProjects = projects.map(p => 
         p.id === selectedProject.id 
-          ? { ...p, website_url: websiteUrl.trim(), config }
+          ? { ...p, config }
           : p
       )
       setProjects(updatedProjects)
-      setSelectedProject({ ...selectedProject, website_url: websiteUrl.trim(), config })
+      setSelectedProject({ ...selectedProject, config })
     } else {
-      setSaveStatus('✗ Failed to save configuration')
+      setSaveStatus('error')
       setTimeout(() => setSaveStatus(''), 3000)
-    }
-  }
-
-  async function deleteProject(projectId: number) {
-    if (!confirm('Delete this project? This action cannot be undone.')) return
-    
-    await supabase.from('projects').delete().eq('id', Number(projectId))
-    setProjects(projects.filter(p => p.id !== projectId))
-    if (selectedProject && selectedProject.id === projectId) {
-      setSelectedProject(null)
     }
   }
 
   function selectProject(project: Project) {
     setSelectedProject(project)
-    setWebsiteUrl(project.website_url || '')
     const cfg = normalizeConfig(project.config)
     setPages(cfg)
     setPluginAuthCode(project.plugin_auth_code || null)
@@ -233,7 +206,7 @@ export default function DashboardPage() {
   }
 
   const removePage = (pageId: string) => {
-    if (!confirm('Delete this page and all its tooltips? This action cannot be undone.')) {
+    if (!confirm('Delete this page and all its tooltips?')) {
       return
     }
   
@@ -252,11 +225,11 @@ export default function DashboardPage() {
     let hasError = false
     const newErrors = { ...errors }
     if (!selector) {
-      newErrors[pageId] = { ...newErrors[pageId], selector: 'This field is mandatory' }
+      newErrors[pageId] = { ...newErrors[pageId], selector: 'Required' }
       hasError = true
     }
     if (!content) {
-      newErrors[pageId] = { ...newErrors[pageId], content: 'This field is mandatory' }
+      newErrors[pageId] = { ...newErrors[pageId], content: 'Required' }
       hasError = true
     }
     setErrors(newErrors)
@@ -321,31 +294,15 @@ export default function DashboardPage() {
     if (!selectedProject) return
     const script = `<script src="https://sdk-seven.vercel.app/sdk.js?id=${selectedProject.id}"></script>`
     navigator.clipboard.writeText(script)
-    setSaveStatus('Copied to clipboard!')
+    setSaveStatus('copied')
     setTimeout(() => setSaveStatus(''), 2000)
   }
 
   const generateUniqueCode = (): string => {
-    // Генерируем уникальный код: комбинация случайных символов и timestamp
     const timestamp = Date.now().toString(36)
     const randomPart = Math.random().toString(36).substring(2, 15)
     const randomPart2 = Math.random().toString(36).substring(2, 15)
     return `${timestamp}-${randomPart}-${randomPart2}`.toUpperCase()
-  }
-
-  async function loadPluginAuthCode(userId: string) {
-    // Берем код из первого проекта пользователя
-    const { data, error } = await supabase
-      .from('projects')
-      .select('plugin_auth_code')
-      .eq('user_id', userId)
-      .not('plugin_auth_code', 'is', null)
-      .limit(1)
-      .maybeSingle()
-    
-    if (!error && data && data.plugin_auth_code) {
-      setPluginAuthCode(data.plugin_auth_code)
-    }
   }
 
   async function generatePluginAuthCode() {
@@ -353,7 +310,6 @@ export default function DashboardPage() {
     
     setIsGeneratingCode(true)
     
-    // Генерируем уникальный код
     let newCode: string = ''
     let isUnique = false
     let attempts = 0
@@ -362,7 +318,6 @@ export default function DashboardPage() {
     while (!isUnique && attempts < maxAttempts) {
       newCode = generateUniqueCode()
       
-      // Проверяем уникальность кода
       const { data: existing } = await supabase
         .from('projects')
         .select('id')
@@ -377,26 +332,24 @@ export default function DashboardPage() {
     }
     
     if (!isUnique || !newCode) {
-      setSaveStatus('✗ Failed to generate unique code. Please try again.')
+      setSaveStatus('error')
       setTimeout(() => setSaveStatus(''), 3000)
       setIsGeneratingCode(false)
       return
     }
     
-    // Обновляем код в текущем проекте
     const { error } = await supabase
       .from('projects')
       .update({ plugin_auth_code: newCode })
       .eq('id', selectedProject.id)
     
     if (error) {
-      setSaveStatus('✗ Failed to save code')
+      setSaveStatus('error')
       setTimeout(() => setSaveStatus(''), 3000)
     } else {
       setPluginAuthCode(newCode)
-      setSaveStatus('✓ Code generated successfully!')
-      setTimeout(() => setSaveStatus(''), 3000)
-      // Обновляем selectedProject в состоянии
+      setSaveStatus('saved')
+      setTimeout(() => setSaveStatus(''), 2000)
       setSelectedProject({ ...selectedProject, plugin_auth_code: newCode })
     }
     
@@ -406,7 +359,7 @@ export default function DashboardPage() {
   const handleCopyPluginCode = () => {
     if (!pluginAuthCode) return
     navigator.clipboard.writeText(pluginAuthCode)
-    setSaveStatus('Code copied to clipboard!')
+    setSaveStatus('copied')
     setTimeout(() => setSaveStatus(''), 2000)
   }
 
@@ -419,9 +372,8 @@ export default function DashboardPage() {
     return (
       <>
         <Header />
-        <div style={styles.loadingContainer}>
-          <div style={styles.spinner}></div>
-          <p>Loading dashboard...</p>
+        <div style={s.loader}>
+          <div style={s.spinner} />
         </div>
       </>
     )
@@ -431,440 +383,325 @@ export default function DashboardPage() {
     <>
       <Header />
       
-      <div style={styles.container}>
-        <div style={styles.mainCard}>
-          <div style={styles.headerRow}>
+      <div style={s.page}>
+        {/* Top Cards */}
+        <div style={s.topCards}>
+          {/* Plugin Auth */}
+          <div style={s.card}>
+            <div style={s.cardHeader}>
+              <div style={s.cardIcon}>🔑</div>
+              <div>
+                <h3 style={s.cardTitle}>Chrome Plugin Authorization</h3>
+                <p style={s.cardDesc}>Use this code to authenticate your Chrome extension</p>
+              </div>
+            </div>
+            
+            {pluginAuthCode ? (
+              <div style={s.codeBlock}>
+                <code style={s.code}>{pluginAuthCode}</code>
+                <button onClick={handleCopyPluginCode} style={s.copyBtn}>
+                  📋 Copy
+                </button>
+              </div>
+            ) : (
+              <p style={s.noCode}>No authorization code generated yet</p>
+            )}
+            
+            <button
+              onClick={generatePluginAuthCode}
+              disabled={isGeneratingCode}
+              style={{...s.btn, ...s.btnSecondary, ...(isGeneratingCode && s.btnDisabled)}}
+            >
+              {isGeneratingCode ? 'Generating...' : pluginAuthCode ? 'Regenerate Code' : 'Generate Code'}
+            </button>
+          </div>
+
+          {/* Integration */}
+          <div style={s.card}>
+            <div style={s.cardHeader}>
+              <div style={s.cardIcon}>⚡</div>
+              <div>
+                <h3 style={s.cardTitle}>Website Integration</h3>
+                <p style={s.cardDesc}>Add this script to your website's &lt;head&gt;</p>
+              </div>
+            </div>
+            
+            {selectedProject && (
+              <div style={s.codeBlock}>
+                <code style={s.code}>{`<script src="https://sdk-seven.vercel.app/sdk.js?id=${selectedProject.id}"></script>`}</code>
+                <button onClick={handleCopyScript} style={s.copyBtn}>
+                  📋 Copy
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Main Dashboard */}
+        <div style={s.dashboard}>
+          <div style={s.dashboardHeader}>
             <div>
-              <h1 style={styles.title}>My Tooltips</h1>
-              <p style={styles.subtitle}>Configure tooltips for your website</p>
+              <h1 style={s.mainTitle}>Tooltip Manager</h1>
+              <p style={s.mainDesc}>Create and manage tooltips for your pages</p>
+            </div>
+            <div style={s.headerActions}>
+              {saveStatus && (
+                <div style={{
+                  ...s.status,
+                  ...(saveStatus === 'saved' && s.statusSuccess),
+                  ...(saveStatus === 'error' && s.statusError),
+                  ...(saveStatus === 'copied' && s.statusInfo),
+                }}>
+                  {saveStatus === 'saved' && '✓ Saved'}
+                  {saveStatus === 'error' && '✗ Error'}
+                  {saveStatus === 'copied' && '✓ Copied'}
+                </div>
+              )}
+              <button onClick={saveTooltips} style={{...s.btn, ...s.btnPrimary}}>
+                💾 Save Changes
+              </button>
             </div>
           </div>
 
-          <div style={styles.layout}>
-            <div style={styles.editorPanel}>
-              <div style={styles.editorSection}>
-                <div style={styles.websiteSection}>
-                  <label style={styles.label}>Website URL</label>
-                  <input
-                    type="text"
-                    value={websiteUrl}
-                    onChange={(e) => setWebsiteUrl(e.target.value)}
-                    placeholder="https://www.example.com"
-                    style={styles.websiteInput}
-                  />
-                  <p style={styles.websiteHint}>
-                    One website per project. Use full domain.
-                  </p>
-                </div>
-
-                <div style={styles.pagesSection}>
-                  <div style={styles.pagesHeader}>
-                    <h3 style={styles.sectionHeading}>Pages</h3>
-                    <p style={styles.sectionSubheading}>
-                      Specify pages of your application (e.g. /pricing, /dashboard)
-                    </p>
-                  </div>
-
-                  <div style={styles.newPageInputContainer}>
-                    <input
-                      type="text"
-                      value={newPagePath}
-                      onChange={(e) => setNewPagePath(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && newPagePath.trim()) {
-                          addPage()
-                        }
-                      }}
-                      placeholder="Add new page (e.g. /pricing or / for home page) "
-                      style={styles.newPageInput}
-                      onBlur={() => {
-                        if (newPagePath.trim()) {
-                          setTimeout(addPage, 100)
-                        }
-                      }}
-                    />
-                  </div>
-
-                  <div
-                    style={{
-                      ...styles.pagesContainer,
-                      ...(isMobile && { flexDirection: 'column', gap: '16px' }),
-                    }}
-                  >
-
-                    <div style={styles.pagesList}>
-                      {pages.map(page => (
-                        <div
-                          key={page.id}
-                          style={{
-                            ...styles.pageItem,
-                            ...(selectedPageId === page.id ? styles.pageItemSelected : {}),
-                          }}
-                          onClick={() => {
-                            setSelectedPageId(page.id)
-                            setSelectedTooltipId(null)
-                          }}
-                        >
-                          <div style={styles.pageItemContent}>
-                            <div style={styles.pageIcon}>📄</div>
-                            <div style={styles.pageInfo}>
-                            <div style={styles.pagePath}>
-                                {(websiteUrl || '') + (page.path || '')}
-                            </div>
-                              <div style={styles.pageTooltipCount}>
-                                {page.tooltips.length} tooltip{page.tooltips.length !== 1 ? 's' : ''}
-                              </div>
-                            </div>
-                            <button
-                              style={styles.pageDeleteButton}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                removePage(page.id)
-                              }}
-                            >
-                              ×
-                            </button>
-                          </div>
-
-                          {page.tooltips.length > 0 && (
-                            <div style={styles.pageTooltipsInline}>
-                              {page.tooltips.map(tooltip => (
-                                <button
-                                  key={tooltip.id}
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    setSelectedPageId(page.id)
-                                    setSelectedTooltipId(tooltip.id)
-                                  }}
-                                  style={{
-                                    ...styles.pageTooltipPill,
-                                    ...(selectedTooltipId === tooltip.id ? styles.pageTooltipPillActive : {})
-                                  }}
-                                >
-                                  <span style={styles.pageTooltipPillSelector}>{tooltip.selector || 'Untitled tooltip'}</span>
-                                  <span style={styles.pageTooltipPillPlacement}>{tooltip.placement}</span>
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      ))}
-
-                      {pages.length === 0 && (
-                        <div style={styles.pagesEmpty}>
-                          <p style={styles.pagesEmptyText}>
-                            No pages yet. Type a path above to get started.
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    <div style={styles.pageEditorContainer}>
-                      {selectedPage ? (
-                        <div style={styles.pageEditor}>
-                          <div style={styles.newTooltipCard}>
-                          <div style={{
-                            display: 'flex',
-                            flexDirection: isMobile ? 'column' as const : 'row' as const,
-                            gap: '12px',
-                            marginBottom: '20px',
-                            flexWrap: 'wrap' as const,
-                          }}>
-
-                              <div style={{ ...styles.fieldGroup, flex: '1 1 100%', minWidth: 0 }}>
-                                <label style={styles.fieldLabel}>Page Element</label>
-                                <input
-                                  type="text"
-                                  value={newTooltipSelectors[selectedPage.id] || ''}
-                                  onChange={(e) => {
-                                    setNewTooltipSelectors({ ...newTooltipSelectors, [selectedPage.id]: e.target.value })
-                                    if (e.target.value.trim()) {
-                                      setErrors(prev => ({ ...prev, [selectedPage.id]: { ...prev[selectedPage.id], selector: undefined } }))
-                                    }
-                                  }}
-                                  placeholder=".pricing-button"
-                                  style={styles.fieldInput}
-                                />
-                                {errors[selectedPage.id]?.selector && (
-                                  <p style={{ color: 'red', fontSize: '12px', marginTop: '4px' }}>
-                                    {errors[selectedPage.id].selector}
-                                  </p>
-                                )}
-                              </div>
-                              
-                              <div style={{ ...styles.fieldGroup, flex: '1 1 100%', minWidth: 0 }}>
-                                <label style={styles.fieldLabel}>Placement</label>
-                                <select
-                                  value={newTooltipPlacements[selectedPage.id] || 'top'}
-                                  onChange={(e) =>
-                                    setNewTooltipPlacements({ ...newTooltipPlacements, [selectedPage.id]: e.target.value as Placement })
-                                  }
-                                  style={styles.fieldSelect}
-                                >
-                                  <option value="top">Top</option>
-                                  <option value="right">Right</option>
-                                  <option value="bottom">Bottom</option>
-                                  <option value="left">Left</option>
-                                </select>
-                              </div>
-                            </div>
-                                
-                            <div style={{ ...styles.fieldGroup, flex: '1 1 100%', minWidth: 0 }}>
-                              <label style={styles.fieldLabel}>Content</label>
-                              <textarea
-                                value={newTooltipContents[selectedPage.id] || ''}
-                                onChange={(e) => {
-                                  setNewTooltipContents({ ...newTooltipContents, [selectedPage.id]: e.target.value })
-                                  if (e.target.value.trim()) {
-                                    setErrors(prev => ({ ...prev, [selectedPage.id]: { ...prev[selectedPage.id], content: undefined } }))
-                                  }
-                                }}
-                                placeholder="Explain what happens when user clicks this button…"
-                                style={styles.tooltipTextarea}
-                              />
-                              {errors[selectedPage.id]?.content && (
-                                <p style={{ color: 'red', fontSize: '12px', marginTop: '4px' }}>
-                                  {errors[selectedPage.id].content}
-                                </p>
-                              )}
-                            </div>
-                            
-                            <button 
-                              style={{
-                                ...styles.addTooltipButton,
-                                ...(isAddPressed[selectedPage.id] ? { transform: 'scale(0.98)', opacity: 0.9 } : {})
-                              }} 
-                              onClick={() => addTooltip(selectedPage.id)}
-                              onMouseDown={() => setIsAddPressed({ ...isAddPressed, [selectedPage.id]: true })}
-                              onMouseUp={() => setIsAddPressed({ ...isAddPressed, [selectedPage.id]: false })}
-                              onMouseLeave={() => setIsAddPressed({ ...isAddPressed, [selectedPage.id]: false })}
-                            >
-                              Add tooltip
-                            </button>
-                          </div>
-                            
-
-                          {selectedTooltip ? (
-                            <div style={styles.tooltipItem}>
-                              <div style={styles.tooltipRow}>
-                                <div style={styles.tooltipTag}>
-                                  {selectedTooltip.placement.toUpperCase()}
-                                </div>
-                                <button
-                                  style={styles.tooltipDeleteButton}
-                                  onClick={() => removeTooltip(selectedPage.id, selectedTooltip.id)}
-                                >
-                                  Remove
-                                </button>
-                              </div>
-
-                              <div style={styles.fieldGroup}>
-                                <label style={styles.fieldLabel}>Page Element</label>
-                                <input
-                                  type="text"
-                                  value={selectedTooltip.selector}
-                                  onChange={(e) =>
-                                    updateTooltipField(
-                                      selectedPage.id,
-                                      selectedTooltip.id,
-                                      'selector',
-                                      e.target.value
-                                    )
-                                  }
-                                  style={styles.fieldInput}
-                                />
-                              </div>
-
-                              <div style={styles.fieldGroup}>
-                                <label style={styles.fieldLabel}>Content</label>
-                                <textarea
-                                  value={selectedTooltip.content}
-                                  onChange={(e) =>
-                                    updateTooltipField(
-                                      selectedPage.id,
-                                      selectedTooltip.id,
-                                      'content',
-                                      e.target.value
-                                    )
-                                  }
-                                  style={styles.tooltipTextarea}
-                                />
-                              </div>
-
-                              <div style={styles.fieldGroup}>
-                                <label style={styles.fieldLabel}>Placement</label>
-                                <select
-                                  value={selectedTooltip.placement}
-                                  onChange={(e) =>
-                                    updateTooltipField(
-                                      selectedPage.id,
-                                      selectedTooltip.id,
-                                      'placement',
-                                      e.target.value
-                                    )
-                                  }
-                                  style={styles.fieldSelect}
-                                >
-                                  <option value="top">Top</option>
-                                  <option value="right">Right</option>
-                                  <option value="bottom">Bottom</option>
-                                  <option value="left">Left</option>
-                                </select>
-                              </div>
-                            </div>
-                          ) : (
-                            <div style={styles.pageEditorEmpty}>
-                              <div style={styles.pageEditorEmptyIcon}>🎯</div>
-                              <p style={styles.pageEditorEmptyText}>
-                                Select a tooltip on the left or create a new one.
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      ) : pages.length > 0 && !isMobile ? (
-                        <div style={styles.pageEditorEmpty}>
-                          <div style={styles.pageEditorEmptyIcon}>✨</div>
-                          <p style={styles.pageEditorEmptyText}>
-                            Click a page on the left to edit its tooltips
-                          </p>
-                        </div>
-                      ) : null}                   
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '16px', marginTop: '8px' }}>
-                  {saveStatus && (
-                    <div style={{
-                      ...styles.saveStatus,
-                      ...(saveStatus.includes('✓') || saveStatus.includes('Copied') ? styles.saveStatusSuccess : styles.saveStatusError)
-                    }}>
-                      {saveStatus}
-                    </div>
-                  )}
-                  <button 
-                    onClick={saveTooltips} 
-                    style={{
-                      ...styles.saveButton,
-                      ...(isSavePressed ? { transform: 'scale(0.98)', opacity: 0.9 } : {})
-                    }}
-                    onMouseDown={() => setIsSavePressed(true)}
-                    onMouseUp={() => setIsSavePressed(false)}
-                    onMouseLeave={() => setIsSavePressed(false)}
-                  >
-                    Save configuration
-                  </button>
-                </div>
+          <div style={s.content}>
+            {/* Sidebar - Pages List */}
+            <div style={s.sidebar}>
+              <div style={s.sidebarHeader}>
+                <h3 style={s.sidebarTitle}>Pages</h3>
+                <span style={s.badge}>{pages.length}</span>
               </div>
 
-              <div style={styles.apiInfo}>
-                <h3 style={styles.apiTitle}>Chrome Plugin Authorization</h3>
-                <p style={styles.apiDescription}>
-                  Generate a unique authorization code for the Chrome plugin. Use this code to log in to the plugin.
-                </p>
-                
-                {pluginAuthCode ? (
-                  <div style={{
-                    position: 'relative',
-                    background: '#1a202c',
-                    borderRadius: '10px',
-                    padding: '16px 20px',
-                    fontFamily: 'monospace',
-                    fontSize: '14px',
-                    color: '#a6e22e',
-                    overflowX: 'auto',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '16px',
-                    marginBottom: '16px'
-                  }}>
-                    <span style={{ wordBreak: 'break-all' }}>{pluginAuthCode}</span>
-                    <button
-                      onClick={handleCopyPluginCode}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: '#a6e22e',
-                        fontSize: '18px',
-                        cursor: 'pointer',
-                        padding: '4px 8px',
-                        borderRadius: '6px',
-                        transition: 'background 0.2s',
-                        flexShrink: 0
-                      }}
-                      onMouseOver={(e) => e.currentTarget.style.background = '#2d3748'}
-                      onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
-                    >
-                      📋
-                    </button>
-                  </div>
-                ) : (
-                  <p style={{ ...styles.apiDescription, marginBottom: '16px', color: colors.textMuted }}>
-                    No authorization code generated yet. Click the button below to generate one.
-                  </p>
-                )}
-                
-                <button
-                  onClick={generatePluginAuthCode}
-                  disabled={isGeneratingCode}
-                  style={{
-                    ...styles.generateCodeButton,
-                    ...(isGeneratingCode ? { opacity: 0.6, cursor: 'not-allowed' } : {})
+              <div style={s.addPageBox}>
+                <input
+                  type="text"
+                  value={newPagePath}
+                  onChange={(e) => setNewPagePath(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && newPagePath.trim()) {
+                      addPage()
+                    }
                   }}
+                  placeholder="/new-page"
+                  style={s.addPageInput}
+                />
+                <button 
+                  onClick={addPage}
+                  disabled={!newPagePath.trim()}
+                  style={{...s.btn, ...s.btnSmall, ...(newPagePath.trim() && s.btnPrimary)}}
                 >
-                  {isGeneratingCode ? 'Generating...' : pluginAuthCode ? 'Regenerate Code' : 'Generate Code'}
+                  + Add
                 </button>
               </div>
 
-              <div style={styles.apiInfo}>
-                <h3 style={styles.apiTitle}>Integration</h3>
-                {selectedProject ? (
-                  <>
-                    <p style={styles.apiDescription}>
-                      Add this script to the &lt;head&gt; of your website:
-                    </p>
-                    <div style={{
-                      position: 'relative',
-                      background: '#1a202c',
-                      borderRadius: '10px',
-                      padding: '16px 20px',
-                      fontFamily: 'monospace',
-                      fontSize: '14px',
-                      color: '#a6e22e',
-                      overflowX: 'auto',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '16px'
-                    }}>
-                      <span>{`<script src="https://sdk-seven.vercel.app/sdk.js?id=${selectedProject.id}"></script>`}</span>
+              <div style={s.pagesList}>
+                {pages.map(page => (
+                  <div
+                    key={page.id}
+                    onClick={() => {
+                      setSelectedPageId(page.id)
+                      setSelectedTooltipId(null)
+                    }}
+                    style={{
+                      ...s.pageCard,
+                      ...(selectedPageId === page.id && s.pageCardActive)
+                    }}
+                  >
+                    <div style={s.pageCardTop}>
+                      <span style={s.pagePath}>{page.path}</span>
                       <button
-                        onClick={handleCopyScript}
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: '#a6e22e',
-                          fontSize: '18px',
-                          cursor: 'pointer',
-                          padding: '4px 8px',
-                          borderRadius: '6px',
-                          transition: 'background 0.2s'
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          removePage(page.id)
                         }}
-                        onMouseOver={(e) => e.currentTarget.style.background = '#2d3748'}
-                        onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
+                        style={s.deleteBtn}
                       >
-                        📋
+                        ×
                       </button>
                     </div>
-                  </>
-                ) : (
-                  <p style={styles.apiDescription}>
-                    Connect your database to generate a project ID and API endpoint.
-                  </p>
+                    <div style={s.pageCardBottom}>
+                      <span style={s.tooltipCount}>
+                        {page.tooltips.length} tooltip{page.tooltips.length !== 1 ? 's' : ''}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+
+                {pages.length === 0 && (
+                  <div style={s.emptyState}>
+                    <div style={s.emptyIcon}>📄</div>
+                    <p style={s.emptyText}>No pages yet</p>
+                    <p style={s.emptyHint}>Add a page to get started</p>
+                  </div>
                 )}
               </div>
+            </div>
+
+            {/* Main Area - Tooltips */}
+            <div style={s.main}>
+              {selectedPage ? (
+                <>
+                  <div style={s.mainHeader}>
+                    <h2 style={s.pageTitle}>{selectedPage.path}</h2>
+                    <span style={s.badge}>{selectedPage.tooltips.length} tooltips</span>
+                  </div>
+
+                  {/* Add New Tooltip */}
+                  <div style={s.addTooltipCard}>
+                    <h4 style={s.addTooltipTitle}>Add New Tooltip</h4>
+                    
+                    <div style={s.formRow}>
+                      <div style={s.formGroup}>
+                        <label style={s.label}>CSS Selector</label>
+                        <input
+                          type="text"
+                          value={newTooltipSelectors[selectedPage.id] || ''}
+                          onChange={(e) => {
+                            setNewTooltipSelectors({ ...newTooltipSelectors, [selectedPage.id]: e.target.value })
+                            if (e.target.value.trim()) {
+                              setErrors(prev => ({ ...prev, [selectedPage.id]: { ...prev[selectedPage.id], selector: undefined } }))
+                            }
+                          }}
+                          placeholder=".button-class or #element-id"
+                          style={s.input}
+                        />
+                        {errors[selectedPage.id]?.selector && (
+                          <span style={s.errorText}>{errors[selectedPage.id].selector}</span>
+                        )}
+                      </div>
+
+                      <div style={s.formGroup}>
+                        <label style={s.label}>Position</label>
+                        <select
+                          value={newTooltipPlacements[selectedPage.id] || 'top'}
+                          onChange={(e) =>
+                            setNewTooltipPlacements({ ...newTooltipPlacements, [selectedPage.id]: e.target.value as Placement })
+                          }
+                          style={s.select}
+                        >
+                          <option value="top">Top</option>
+                          <option value="right">Right</option>
+                          <option value="bottom">Bottom</option>
+                          <option value="left">Left</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div style={s.formGroup}>
+                      <label style={s.label}>Tooltip Content</label>
+                      <textarea
+                        value={newTooltipContents[selectedPage.id] || ''}
+                        onChange={(e) => {
+                          setNewTooltipContents({ ...newTooltipContents, [selectedPage.id]: e.target.value })
+                          if (e.target.value.trim()) {
+                            setErrors(prev => ({ ...prev, [selectedPage.id]: { ...prev[selectedPage.id], content: undefined } }))
+                          }
+                        }}
+                        placeholder="Enter the tooltip message..."
+                        style={s.textarea}
+                      />
+                      {errors[selectedPage.id]?.content && (
+                        <span style={s.errorText}>{errors[selectedPage.id].content}</span>
+                      )}
+                    </div>
+
+                    <button 
+                      onClick={() => addTooltip(selectedPage.id)}
+                      style={{...s.btn, ...s.btnPrimary, width: '100%'}}
+                    >
+                      + Add Tooltip
+                    </button>
+                  </div>
+
+                  {/* Tooltips List */}
+                  {selectedPage.tooltips.length > 0 && (
+                    <div style={s.tooltipsList}>
+                      <h4 style={s.tooltipsListTitle}>Existing Tooltips</h4>
+                      {selectedPage.tooltips.map(tooltip => (
+                        <div
+                          key={tooltip.id}
+                          onClick={() => setSelectedTooltipId(tooltip.id)}
+                          style={{
+                            ...s.tooltipCard,
+                            ...(selectedTooltipId === tooltip.id && s.tooltipCardActive)
+                          }}
+                        >
+                          {selectedTooltipId === tooltip.id ? (
+                            // Edit Mode
+                            <>
+                              <div style={s.tooltipCardHeader}>
+                                <span style={s.placementTag}>{tooltip.placement}</span>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    removeTooltip(selectedPage.id, tooltip.id)
+                                  }}
+                                  style={s.removeBtn}
+                                >
+                                  🗑 Remove
+                                </button>
+                              </div>
+
+                              <div style={s.formGroup}>
+                                <label style={s.label}>CSS Selector</label>
+                                <input
+                                  type="text"
+                                  value={tooltip.selector}
+                                  onChange={(e) =>
+                                    updateTooltipField(selectedPage.id, tooltip.id, 'selector', e.target.value)
+                                  }
+                                  style={s.input}
+                                />
+                              </div>
+
+                              <div style={s.formGroup}>
+                                <label style={s.label}>Content</label>
+                                <textarea
+                                  value={tooltip.content}
+                                  onChange={(e) =>
+                                    updateTooltipField(selectedPage.id, tooltip.id, 'content', e.target.value)
+                                  }
+                                  style={s.textarea}
+                                />
+                              </div>
+
+                              <div style={s.formGroup}>
+                                <label style={s.label}>Position</label>
+                                <select
+                                  value={tooltip.placement}
+                                  onChange={(e) =>
+                                    updateTooltipField(selectedPage.id, tooltip.id, 'placement', e.target.value)
+                                  }
+                                  style={s.select}
+                                >
+                                  <option value="top">Top</option>
+                                  <option value="right">Right</option>
+                                  <option value="bottom">Bottom</option>
+                                  <option value="left">Left</option>
+                                </select>
+                              </div>
+                            </>
+                          ) : (
+                            // View Mode
+                            <>
+                              <div style={s.tooltipCardHeader}>
+                                <span style={s.placementTag}>{tooltip.placement}</span>
+                                <span style={s.selectorPreview}>{tooltip.selector}</span>
+                              </div>
+                              <p style={s.contentPreview}>{tooltip.content}</p>
+                            </>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div style={s.emptyState}>
+                  <div style={s.emptyIcon}>👈</div>
+                  <p style={s.emptyText}>Select a page</p>
+                  <p style={s.emptyHint}>Choose a page from the sidebar to manage its tooltips</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -873,421 +710,403 @@ export default function DashboardPage() {
   )
 }
 
-const styles = {
-  loadingContainer: {
+// Styles
+const s = {
+  loader: {
     minHeight: '80vh',
     display: 'flex',
-    flexDirection: 'column' as const,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: '20px',
   },
   spinner: {
-    width: '50px',
-    height: '50px',
-    border: `4px solid ${colors.border}`,
-    borderTop: `4px solid ${colors.primary}`,
+    width: '40px',
+    height: '40px',
+    border: '4px solid #e5e7eb',
+    borderTop: '4px solid #6366f1',
     borderRadius: '50%',
     animation: 'spin 1s linear infinite',
   },
-  container: {
+  page: {
     minHeight: 'calc(100vh - 73px)',
-    padding: '40px 20px',
-    background: colors.background,
+    background: '#f9fafb',
+    padding: '24px',
   },
-  mainCard: {
-    maxWidth: '1400px',
-    margin: '0 auto',
-    background: colors.white,
-    borderRadius: '16px',
-    padding: '40px',
-    boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
+  topCards: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))',
+    gap: '20px',
+    marginBottom: '24px',
   },
-  headerRow: {
-    marginBottom: '12px',
+  card: {
+    background: 'white',
+    borderRadius: '12px',
+    padding: '24px',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
   },
-  title: {
+  cardHeader: {
+    display: 'flex',
+    gap: '16px',
+    marginBottom: '20px',
+  },
+  cardIcon: {
     fontSize: '32px',
-    fontWeight: 'bold' as const,
-    margin: '0 0 8px 0',
-    color: colors.text,
+    flexShrink: 0,
   },
-  subtitle: {
-    fontSize: '16px',
-    color: colors.textLight,
+  cardTitle: {
+    fontSize: '18px',
+    fontWeight: '600',
+    margin: '0 0 4px 0',
+    color: '#111827',
+  },
+  cardDesc: {
+    fontSize: '14px',
+    color: '#6b7280',
     margin: 0,
   },
-  layout: {
+  codeBlock: {
+    background: '#1f2937',
+    borderRadius: '8px',
+    padding: '16px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+    marginBottom: '16px',
+  },
+  code: {
+    flex: 1,
+    fontFamily: 'monospace',
+    fontSize: '13px',
+    color: '#10b981',
+    overflow: 'auto',
+  },
+  copyBtn: {
+    background: '#374151',
+    border: 'none',
+    color: 'white',
+    padding: '8px 12px',
+    borderRadius: '6px',
+    cursor: 'pointer',
+    fontSize: '13px',
+    transition: 'background 0.2s',
+    flexShrink: 0,
+  },
+  noCode: {
+    color: '#9ca3af',
+    fontSize: '14px',
+    marginBottom: '16px',
+  },
+  btn: {
+    border: 'none',
+    padding: '10px 20px',
+    borderRadius: '8px',
+    fontSize: '14px',
+    fontWeight: '500',
+    cursor: 'pointer',
+    transition: 'all 0.2s',
+  },
+  btnPrimary: {
+    background: '#6366f1',
+    color: 'white',
+  },
+  btnSecondary: {
+    background: '#f3f4f6',
+    color: '#374151',
+  },
+  btnSmall: {
+    padding: '8px 16px',
+    fontSize: '13px',
+  },
+  btnDisabled: {
+    opacity: 0.5,
+    cursor: 'not-allowed',
+  },
+  dashboard: {
+    background: 'white',
+    borderRadius: '12px',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+    overflow: 'hidden',
+  },
+  dashboardHeader: {
+    padding: '24px 32px',
+    borderBottom: '1px solid #e5e7eb',
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  mainTitle: {
+    fontSize: '24px',
+    fontWeight: '700',
+    margin: '0 0 4px 0',
+    color: '#111827',
+  },
+  mainDesc: {
+    fontSize: '14px',
+    color: '#6b7280',
+    margin: 0,
+  },
+  headerActions: {
+    display: 'flex',
+    gap: '12px',
+    alignItems: 'center',
+  },
+  status: {
+    padding: '8px 16px',
+    borderRadius: '6px',
+    fontSize: '13px',
+    fontWeight: '500',
+  },
+  statusSuccess: {
+    background: '#d1fae5',
+    color: '#065f46',
+  },
+  statusError: {
+    background: '#fee2e2',
+    color: '#991b1b',
+  },
+  statusInfo: {
+    background: '#dbeafe',
+    color: '#1e40af',
+  },
+  content: {
+    display: 'flex',
     minHeight: '600px',
   },
-  editorPanel: {
+  sidebar: {
+    width: '300px',
+    borderRight: '1px solid #e5e7eb',
+    padding: '20px',
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '12px',
+    gap: '16px',
   },
-  editorSection: {
+  sidebarHeader: {
     display: 'flex',
-    flexDirection: 'column' as const,
-    gap: '12px',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
-  websiteSection: {
-    marginBottom: '8px',
-  },
-  label: {
-    fontSize: '15px',
-    fontWeight: '600' as const,
-    color: colors.text,
-    display: 'block' as const,
-    marginBottom: '8px',
-  },
-  websiteInput: {
-    width: '100%',
-    padding: '12px 16px',
-    fontSize: '14px',
-    border: `2px solid ${colors.border}`,
-    borderRadius: '8px',
-    outline: 'none',
-    boxSizing: 'border-box' as const,
-    transition: 'border-color 0.2s',
-  },
-  websiteHint: {
-    marginTop: '8px',
-    fontSize: '13px',
-    color: colors.textMuted,
-  },
-  pagesSection: {
-    display: 'flex',
-    flexDirection: 'column' as const,
-    gap: '6px',
-  },
-  pagesHeader: {
-    marginBottom: '8px',
-  },
-  sectionHeading: {
-    fontSize: '18px',
-    fontWeight: 600,
-    margin: '0 0 4px 0',
-    color: colors.text,
-  },
-  sectionSubheading: {
-    fontSize: '14px',
-    color: colors.textLight,
+  sidebarTitle: {
+    fontSize: '16px',
+    fontWeight: '600',
     margin: 0,
+    color: '#111827',
   },
-  newPageInputContainer: {
-    position: 'relative' as const,
-  },
-  newPageInput: {
-    width: '100%',
-    padding: '14px 20px',
-    fontSize: '15px',
-    border: `2px solid ${colors.border}`,
+  badge: {
+    background: '#e5e7eb',
+    color: '#374151',
+    padding: '4px 10px',
     borderRadius: '12px',
-    outline: 'none',
-    background: colors.background,
-    transition: 'all 0.2s ease',
-    boxSizing: 'border-box' as const,
+    fontSize: '12px',
+    fontWeight: '600',
   },
-  pagesContainer: {
+  addPageBox: {
     display: 'flex',
-    gap: '24px',
-    minHeight: '500px',
+    gap: '8px',
+  },
+  addPageInput: {
+    flex: 1,
+    padding: '8px 12px',
+    border: '2px solid #e5e7eb',
+    borderRadius: '8px',
+    fontSize: '14px',
+    outline: 'none',
   },
   pagesList: {
-    flex: '0 0 320px',
+    flex: 1,
+    overflowY: 'auto' as const,
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: '8px',
+  },
+  pageCard: {
+    padding: '12px',
+    borderRadius: '8px',
+    border: '2px solid #e5e7eb',
+    cursor: 'pointer',
+    transition: 'all 0.2s',
+  },
+  pageCardActive: {
+    borderColor: '#6366f1',
+    background: '#eef2ff',
+  },
+  pageCardTop: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '8px',
+  },
+  pagePath: {
+    fontSize: '14px',
+    fontWeight: '500',
+    color: '#111827',
+  },
+  deleteBtn: {
+    background: 'transparent',
+    border: 'none',
+    color: '#9ca3af',
+    fontSize: '20px',
+    cursor: 'pointer',
+    padding: '0 4px',
+    lineHeight: 1,
+  },
+  pageCardBottom: {
+    display: 'flex',
+  },
+  tooltipCount: {
+    fontSize: '12px',
+    color: '#6b7280',
+  },
+  main: {
+    flex: 1,
+    padding: '24px 32px',
+    overflowY: 'auto' as const,
+  },
+  mainHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '24px',
+  },
+  pageTitle: {
+    fontSize: '20px',
+    fontWeight: '600',
+    margin: 0,
+    color: '#111827',
+  },
+  addTooltipCard: {
+    background: '#f9fafb',
+    border: '2px solid #e5e7eb',
+    borderRadius: '12px',
+    padding: '20px',
+    marginBottom: '24px',
+  },
+  addTooltipTitle: {
+    fontSize: '15px',
+    fontWeight: '600',
+    margin: '0 0 16px 0',
+    color: '#111827',
+  },
+  formRow: {
+    display: 'grid',
+    gridTemplateColumns: '2fr 1fr',
+    gap: '16px',
+    marginBottom: '16px',
+  },
+  formGroup: {
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: '6px',
+  },
+  label: {
+    fontSize: '13px',
+    fontWeight: '500',
+    color: '#374151',
+  },
+  input: {
+    padding: '10px 12px',
+    border: '2px solid #e5e7eb',
+    borderRadius: '8px',
+    fontSize: '14px',
+    outline: 'none',
+  },
+  select: {
+    padding: '10px 12px',
+    border: '2px solid #e5e7eb',
+    borderRadius: '8px',
+    fontSize: '14px',
+    outline: 'none',
+    background: 'white',
+  },
+  textarea: {
+    padding: '10px 12px',
+    border: '2px solid #e5e7eb',
+    borderRadius: '8px',
+    fontSize: '14px',
+    outline: 'none',
+    minHeight: '80px',
+    resize: 'vertical' as const,
+    fontFamily: 'inherit',
+  },
+  errorText: {
+    color: '#dc2626',
+    fontSize: '12px',
+  },
+  tooltipsList: {
     display: 'flex',
     flexDirection: 'column' as const,
     gap: '12px',
-    maxHeight: '500px',
-    overflowY: 'auto' as const,
-    paddingRight: '4px',
-    overflowX: 'visible' as const,
-    overflow: 'visible' as const,
   },
-  pageItem: {
-    padding: '12px 14px',
-    borderRadius: '14px',
-    border: `2px solid transparent`,
-    background: colors.background,
-    cursor: 'pointer',
-    transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-    position: 'relative' as const,
-    overflow: 'visible' as const,
-  },
-  pageItemSelected: {
-    borderColor: colors.primary,
-    background: colors.white,
-    boxShadow: `0 10px 30px rgba(99, 102, 241, 0.15)`,
-    transform: 'translateY(-1px)',
-  },
-  pageItemContent: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    marginBottom: '8px',
-  },
-  pageIcon: {
-    fontSize: '20px',
-  },
-  pageInfo: {
-    flex: 1,
-    minWidth: 0,
-  },
-  pagePath: {
+  tooltipsListTitle: {
     fontSize: '15px',
-    fontWeight: '500' as const,
-    color: colors.text,
-    marginBottom: '2px',
-    whiteSpace: 'nowrap' as const,
-    textOverflow: 'ellipsis',
-    overflow: 'hidden',
+    fontWeight: '600',
+    margin: '0 0 8px 0',
+    color: '#111827',
   },
-  pageTooltipCount: {
-    fontSize: '13px',
-    color: colors.textMuted,
-  },
-  pageDeleteButton: {
-    border: 'none',
-    background: 'transparent',
-    color: colors.textMuted,
+  tooltipCard: {
+    padding: '16px',
+    border: '2px solid #e5e7eb',
+    borderRadius: '10px',
     cursor: 'pointer',
-    fontSize: '18px',
-    lineHeight: 1,
-    padding: '2px 4px',
-    borderRadius: '4px',
     transition: 'all 0.2s',
   },
-  pageTooltipsInline: {
-    display: 'flex',
-    flexWrap: 'wrap' as const,
-    gap: '6px',
-    marginTop: '4px',
+  tooltipCardActive: {
+    borderColor: '#6366f1',
+    background: '#f9fafb',
   },
-  pageTooltipPill: {
-    borderRadius: '999px',
-    border: `1px solid ${colors.border}`,
-    padding: '4px 10px',
-    fontSize: '12px',
-    background: colors.white,
+  tooltipCardHeader: {
     display: 'flex',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: '6px',
-    cursor: 'pointer',
-    transition: 'all 0.2s',
-    maxWidth: '100%',
+    marginBottom: '12px',
   },
-  pageTooltipPillActive: {
-    borderColor: colors.primary,
-    background: colors.primary + '10',
-    color: colors.primary,
-  },
-  pageTooltipPillSelector: {
-    maxWidth: '150px',
-    whiteSpace: 'nowrap' as const,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-  pageTooltipPillPlacement: {
-    padding: '2px 6px',
-    borderRadius: '999px',
-    background: colors.background,
+  placementTag: {
+    background: '#dbeafe',
+    color: '#1e40af',
+    padding: '4px 10px',
+    borderRadius: '6px',
     fontSize: '11px',
+    fontWeight: '600',
     textTransform: 'uppercase' as const,
   },
-  pageEditorContainer: {
-    flex: 1,
-    minWidth: 0,
+  selectorPreview: {
+    fontSize: '13px',
+    color: '#6b7280',
+    fontFamily: 'monospace',
   },
-  pageEditor: {
-    height: '100%',
-    display: 'flex',
-    flexDirection: 'column' as const,
-    gap: '20px',
+  contentPreview: {
+    fontSize: '14px',
+    color: '#374151',
+    margin: 0,
+    lineHeight: 1.5,
   },
-  pageEditorEmpty: {
+  removeBtn: {
+    background: 'transparent',
+    border: 'none',
+    color: '#dc2626',
+    fontSize: '13px',
+    cursor: 'pointer',
+    fontWeight: '500',
+  },
+  emptyState: {
     display: 'flex',
     flexDirection: 'column' as const,
     alignItems: 'center',
     justifyContent: 'center',
-    height: '100%',
+    padding: '60px 20px',
     textAlign: 'center' as const,
-    color: colors.textMuted,
   },
-  pageEditorEmptyIcon: {
+  emptyIcon: {
     fontSize: '48px',
     marginBottom: '16px',
   },
-  pageEditorEmptyText: {
+  emptyText: {
     fontSize: '16px',
+    fontWeight: '500',
+    color: '#374151',
+    margin: '0 0 8px 0',
+  },
+  emptyHint: {
+    fontSize: '14px',
+    color: '#9ca3af',
     margin: 0,
-  },
-  newTooltipCard: {
-    padding: '24px',
-    borderRadius: '12px',
-    background: colors.background,
-    border: `1px solid ${colors.border}`,
-    boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
-  },
-  tooltipFormRow: {
-    display: 'flex',
-    gap: '16px',
-    marginBottom: '20px',
-    flexWrap: 'wrap',  
-  },
-  fieldGroup: {
-    flex: '1 1 100%',      
-    minWidth: 0,             
-  },
-
-  fieldLabel: {
-    fontSize: '14px',
-    fontWeight: '500' as const,
-    color: colors.text,
-    marginBottom: '6px',
-    display: 'block' as const,
-  },
-  fieldInput: {
-    width: '100%',
-    padding: '12px 16px',
-    fontSize: '14px',
-    borderRadius: '8px',
-    border: `2px solid ${colors.border}`,
-    outline: 'none',
-    boxSizing: 'border-box' as const,
-    transition: 'border-color 0.2s',
-  },
-  fieldSelect: {
-    width: '100%',
-    padding: '12px 16px',
-    fontSize: '14px',
-    borderRadius: '8px',
-    border: `2px solid ${colors.border}`,
-    outline: 'none',
-    background: colors.white,
-    transition: 'border-color 0.2s',
-  },
-  tooltipTextarea: {
-    width: '100%',
-    minHeight: '100px',
-    padding: '12px 16px',
-    fontSize: '14px',
-    borderRadius: '8px',
-    border: `2px solid ${colors.border}`,
-    outline: 'none',
-    resize: 'vertical' as const,
-    boxSizing: 'border-box' as const,
-    transition: 'border-color 0.2s',
-    whiteSpace: 'pre-wrap' as const,
-  },
-  addTooltipButton: {
-    width: '100%',
-    padding: '14px',
-    fontSize: '15px',
-    fontWeight: '600' as const,
-    borderRadius: '10px',
-    border: 'none',
-    cursor: 'pointer',
-    background: colors.primary,
-    color: colors.white,
-    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-  },
-  tooltipItem: {
-    padding: '20px',
-    borderRadius: '12px',
-    border: `1px solid ${colors.border}`,
-    background: colors.white,
-    boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
-    transition: 'all 0.2s',
-  },
-  tooltipRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '16px',
-  },
-  tooltipTag: {
-    padding: '6px 12px',
-    borderRadius: '999px',
-    fontSize: '12px',
-    fontWeight: '600' as const,
-    background: '#edf2ff',
-    color: colors.primary,
-  },
-  tooltipDeleteButton: {
-    border: 'none',
-    background: 'transparent',
-    color: colors.danger,
-    fontSize: '14px',
-    cursor: 'pointer',
-    fontWeight: '500' as const,
-    transition: 'color 0.2s',
-  },
-  pagesEmpty: {
-    padding: '40px 20px',
-    background: colors.background,
-    borderRadius: '12px',
-    border: `1px dashed ${colors.border}`,
-    textAlign: 'center' as const,
-  },
-  pagesEmptyText: {
-    margin: 0,
-    fontSize: '15px',
-    color: colors.textMuted,
-  },
-  saveButton: {
-    padding: '16px 32px',
-    fontSize: '16px',
-    fontWeight: '600' as const,
-    color: colors.white,
-    background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%)`,
-    border: 'none',
-    borderRadius: '10px',
-    cursor: 'pointer',
-    transition: 'transform 0.2s, box-shadow 0.2s',
-  },
-  saveStatus: {
-    padding: '8px 16px',
-    borderRadius: '6px',
-    fontSize: '14px',
-    fontWeight: '500' as const,
-  },
-  saveStatusSuccess: {
-    background: '#d4edda',
-    color: '#155724',
-  },
-  saveStatusError: {
-    background: '#f8d7da',
-    color: '#721c24',
-  },
-  apiInfo: {
-    padding: '28px',
-    background: colors.background,
-    borderRadius: '12px',
-    border: `1px solid ${colors.border}`,
-    boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
-  },
-  apiTitle: {
-    fontSize: '20px',
-    fontWeight: 'bold' as const,
-    margin: '0 0 16px 0',
-    color: colors.text,
-  },
-  apiDescription: {
-    fontSize: '15px',
-    color: colors.textLight,
-    margin: '0 0 20px 0',
-  },
-  generateCodeButton: {
-    padding: '12px 24px',
-    fontSize: '15px',
-    fontWeight: '600' as const,
-    color: colors.white,
-    background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%)`,
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    transition: 'transform 0.2s, box-shadow 0.2s',
-    width: '100%',
   },
 }
