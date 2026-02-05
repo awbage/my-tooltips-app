@@ -19,6 +19,7 @@ interface PageItem {
   id: string
   path: string
   tooltips: TooltipItem[]
+  [key: string]: unknown
 }
 
 interface Project {
@@ -39,6 +40,7 @@ export default function DashboardPage() {
   const [newPagePath, setNewPagePath] = useState('')
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null)
   const [selectedTooltipId, setSelectedTooltipId] = useState<string | null>(null)
+  const [selectedListKey, setSelectedListKey] = useState<string | null>(null)
 
   const [newTooltipSelectors, setNewTooltipSelectors] = useState<{ [pageId: string]: string }>({})
   const [newTooltipContents, setNewTooltipContents] = useState<{ [pageId: string]: string }>({})
@@ -52,6 +54,22 @@ export default function DashboardPage() {
   const router = useRouter()
 
   const generateId = () => Math.random().toString(36).slice(2, 10)
+
+  /** Все списки компонентов на странице (tooltips и любые другие массивы с объектами с id) */
+  const getComponentLists = (page: PageItem): { key: string; label: string; items: Record<string, unknown>[] }[] => {
+    const result: { key: string; label: string; items: Record<string, unknown>[] }[] = []
+    for (const [key, value] of Object.entries(page)) {
+      if (key === 'id' || key === 'path') continue
+      if (Array.isArray(value) && value.every((item): item is Record<string, unknown> => typeof item === 'object' && item !== null && 'id' in item)) {
+        result.push({
+          key,
+          label: key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, ' '),
+          items: value,
+        })
+      }
+    }
+    return result
+  }
 
   const normalizeConfig = (raw: any): PageItem[] => {
     if (Array.isArray(raw)) {
@@ -182,6 +200,7 @@ export default function DashboardPage() {
     setNewTooltipPlacements({})
     setSelectedPageId(null)
     setSelectedTooltipId(null)
+    setSelectedListKey(null)
     setSaveStatus('')
   }
 
@@ -260,13 +279,20 @@ export default function DashboardPage() {
   }
 
   const removeTooltip = (pageId: string, tooltipId: string) => {
+    removeComponentItem(pageId, 'tooltips', tooltipId)
+  }
+
+  const removeComponentItem = (pageId: string, listKey: string, itemId: string) => {
     const updated = pages.map(p => {
       if (p.id !== pageId) return p
-      return { ...p, tooltips: p.tooltips.filter(t => t.id !== tooltipId) }
+      const list = p[listKey]
+      if (!Array.isArray(list)) return p
+      return { ...p, [listKey]: list.filter((item: { id: string }) => item.id !== itemId) }
     })
     setPages(updated)
-    if (selectedTooltipId === tooltipId) {
+    if (selectedListKey === listKey && selectedTooltipId === itemId) {
       setSelectedTooltipId(null)
+      setSelectedListKey(null)
     }
   }
 
@@ -276,14 +302,25 @@ export default function DashboardPage() {
     field: 'selector' | 'content' | 'placement',
     value: string
   ) => {
+    updateComponentField(pageId, 'tooltips', tooltipId, field, value)
+  }
+
+  /** Обновление любого поля любого компонента (тултип или другой тип с бэка) */
+  const updateComponentField = (
+    pageId: string,
+    listKey: string,
+    itemId: string,
+    field: string,
+    value: string | number | boolean
+  ) => {
     const updated = pages.map(p => {
       if (p.id !== pageId) return p
+      const list = p[listKey]
+      if (!Array.isArray(list)) return p
       return {
         ...p,
-        tooltips: p.tooltips.map(t =>
-          t.id === tooltipId
-            ? { ...t, [field]: field === 'placement' ? (value as Placement) : value }
-            : t
+        [listKey]: list.map((item: Record<string, unknown>) =>
+          (item as { id: string }).id === itemId ? { ...item, [field]: value } : item
         ),
       }
     })
@@ -364,9 +401,13 @@ export default function DashboardPage() {
   }
 
   const selectedPage = selectedPageId ? pages.find(p => p.id === selectedPageId) : null
-  const selectedTooltip = selectedPage && selectedTooltipId
-    ? selectedPage.tooltips.find(t => t.id === selectedTooltipId) || null
+  const selectedTooltip = selectedPage && selectedTooltipId && selectedListKey
+    ? (selectedPage[selectedListKey] as { id: string }[] | undefined)?.find((t: { id: string }) => t.id === selectedTooltipId) ?? null
     : null
+  const PLACEMENT_VALUES = ['top', 'right', 'bottom', 'left'] as const
+  const isPlacementField = (key: string, value: unknown) =>
+    key === 'placement' || (PLACEMENT_VALUES.includes(value as any) && typeof value === 'string')
+  const isLongTextField = (key: string) => key === 'content' || key === 'text' || key === 'body' || key === 'description'
 
   if (loading) {
     return (
@@ -500,6 +541,7 @@ export default function DashboardPage() {
                     onClick={() => {
                       setSelectedPageId(page.id)
                       setSelectedTooltipId(null)
+                      setSelectedListKey(null)
                     }}
                     style={{
                       ...s.pageCard,
@@ -542,11 +584,13 @@ export default function DashboardPage() {
                 <>
                   <div style={s.mainHeader}>
                     <h2 style={s.pageTitle}>{selectedPage.path}</h2>
-                    <span style={s.badge}>{selectedPage.tooltips.length} tooltips</span>
+                    <span style={s.badge}>
+                      {getComponentLists(selectedPage).reduce((acc, { items }) => acc + items.length, 0)} items
+                    </span>
                   </div>
 
-                  {/* Add New Tooltip */}
-                  <div style={s.addTooltipCard}>
+                  {/* Add New Tooltip — скрыто, не удалено */}
+                  <div style={{ ...s.addTooltipCard, display: 'none' }}>
                     <h4 style={s.addTooltipTitle}>Add New Tooltip</h4>
                     
                     <div style={s.formRow}>
@@ -612,88 +656,109 @@ export default function DashboardPage() {
                     </button>
                   </div>
 
-                  {/* Tooltips List */}
-                  {selectedPage.tooltips.length > 0 && (
-                    <div style={s.tooltipsList}>
-                      <h4 style={s.tooltipsListTitle}>Existing Tooltips</h4>
-                      {selectedPage.tooltips.map(tooltip => (
-                        <div
-                          key={tooltip.id}
-                          onClick={() => setSelectedTooltipId(tooltip.id)}
-                          style={{
-                            ...s.tooltipCard,
-                            ...(selectedTooltipId === tooltip.id && s.tooltipCardActive)
-                          }}
-                        >
-                          {selectedTooltipId === tooltip.id ? (
-                            // Edit Mode
-                            <>
-                              <div style={s.tooltipCardHeader}>
-                                <span style={s.placementTag}>{tooltip.placement}</span>
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    removeTooltip(selectedPage.id, tooltip.id)
-                                  }}
-                                  style={s.removeBtn}
-                                >
-                                  🗑 Remove
-                                </button>
-                              </div>
-
-                              <div style={s.formGroup}>
-                                <label style={s.label}>CSS Selector</label>
-                                <input
-                                  type="text"
-                                  value={tooltip.selector}
-                                  onChange={(e) =>
-                                    updateTooltipField(selectedPage.id, tooltip.id, 'selector', e.target.value)
-                                  }
-                                  style={s.input}
-                                />
-                              </div>
-
-                              <div style={s.formGroup}>
-                                <label style={s.label}>Content</label>
-                                <textarea
-                                  value={tooltip.content}
-                                  onChange={(e) =>
-                                    updateTooltipField(selectedPage.id, tooltip.id, 'content', e.target.value)
-                                  }
-                                  style={s.textarea}
-                                />
-                              </div>
-
-                              <div style={s.formGroup}>
-                                <label style={s.label}>Position</label>
-                                <select
-                                  value={tooltip.placement}
-                                  onChange={(e) =>
-                                    updateTooltipField(selectedPage.id, tooltip.id, 'placement', e.target.value)
-                                  }
-                                  style={s.select}
-                                >
-                                  <option value="top">Top</option>
-                                  <option value="right">Right</option>
-                                  <option value="bottom">Bottom</option>
-                                  <option value="left">Left</option>
-                                </select>
-                              </div>
-                            </>
-                          ) : (
-                            // View Mode
-                            <>
-                              <div style={s.tooltipCardHeader}>
-                                <span style={s.placementTag}>{tooltip.placement}</span>
-                                <span style={s.selectorPreview}>{tooltip.selector}</span>
-                              </div>
-                              <p style={s.contentPreview}>{tooltip.content}</p>
-                            </>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  {/* Списки компонентов (тултипы и любые другие с бэка) */}
+                  {getComponentLists(selectedPage).map(({ key: listKey, label: listLabel, items }) => {
+                    if (items.length === 0) return null
+                    return (
+                      <div key={listKey} style={s.tooltipsList}>
+                        <h4 style={s.tooltipsListTitle}>{listLabel}</h4>
+                        {items.map((item: Record<string, unknown>) => {
+                          const itemId = (item.id as string)
+                          const isSelected = selectedListKey === listKey && selectedTooltipId === itemId
+                          return (
+                            <div
+                              key={itemId}
+                              onClick={() => {
+                                setSelectedListKey(listKey)
+                                setSelectedTooltipId(itemId)
+                              }}
+                              style={{
+                                ...s.tooltipCard,
+                                ...(isSelected && s.tooltipCardActive)
+                              }}
+                            >
+                              {isSelected ? (
+                                <>
+                                  <div style={s.tooltipCardHeader}>
+                                    {typeof item.placement === 'string' && (
+                                      <span style={s.placementTag}>{item.placement}</span>
+                                    )}
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+                                        removeComponentItem(selectedPage.id, listKey, itemId)
+                                      }}
+                                      style={s.removeBtn}
+                                    >
+                                      🗑 Remove
+                                    </button>
+                                  </div>
+                                  {Object.entries(item)
+                                    .filter(([fieldKey]) => fieldKey !== 'id')
+                                    .map(([fieldKey, fieldValue]) => (
+                                      <div key={fieldKey} style={s.formGroup}>
+                                        <label style={s.label}>
+                                          {fieldKey.charAt(0).toUpperCase() + fieldKey.slice(1).replace(/_/g, ' ')}
+                                        </label>
+                                        {isPlacementField(fieldKey, fieldValue) ? (
+                                          <select
+                                            value={String(fieldValue ?? '')}
+                                            onChange={(e) =>
+                                              updateComponentField(selectedPage.id, listKey, itemId, fieldKey, e.target.value)
+                                            }
+                                            style={s.select}
+                                          >
+                                            {PLACEMENT_VALUES.map((opt) => (
+                                              <option key={opt} value={opt}>{opt}</option>
+                                            ))}
+                                          </select>
+                                        ) : isLongTextField(fieldKey) ? (
+                                          <textarea
+                                            value={String(fieldValue ?? '')}
+                                            onChange={(e) =>
+                                              updateComponentField(selectedPage.id, listKey, itemId, fieldKey, e.target.value)
+                                            }
+                                            style={s.textarea}
+                                          />
+                                        ) : (
+                                          <input
+                                            type="text"
+                                            value={String(fieldValue ?? '')}
+                                            onChange={(e) =>
+                                              updateComponentField(selectedPage.id, listKey, itemId, fieldKey, e.target.value)
+                                            }
+                                            style={s.input}
+                                          />
+                                        )}
+                                      </div>
+                                    ))}
+                                </>
+                              ) : (
+                                <>
+                                  <div style={s.tooltipCardHeader}>
+                                    {typeof item.placement === 'string' && (
+                                      <span style={s.placementTag}>{item.placement}</span>
+                                    )}
+                                    {item.selector != null && (
+                                      <span style={s.selectorPreview}>{String(item.selector)}</span>
+                                    )}
+                                    {item.selector == null && item.placement == null && item.title != null && (
+                                      <span style={s.selectorPreview}>{String(item.title)}</span>
+                                    )}
+                                  </div>
+                                  {(item.content != null || item.text != null) && (
+                                    <p style={s.contentPreview}>
+                                      {String(item.content ?? item.text ?? '')}
+                                    </p>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )
+                  })}
                 </>
               ) : (
                 <div style={s.emptyState}>

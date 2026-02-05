@@ -39,32 +39,72 @@ export default function HomePage() {
         @media (max-width: 768px) {
           .screenshot-grid {
             grid-template-columns: 1fr !important;
+            gap: 16px !important;
           }
           
           .feature-grid {
             grid-template-columns: 1fr !important;
+            gap: 20px !important;
           }
 
           .stats-grid {
             grid-template-columns: 1fr !important;
+            gap: 16px !important;
           }
 
+          .problem-grid {
+            grid-template-columns: 1fr !important;
+            gap: 24px !important;
+          }
+
+          .social-proof {
+            flex-direction: column !important;
+            gap: 24px !important;
+            padding: 24px !important;
+          }
+
+          .stat-divider {
+            display: none !important;
+          }
+
+          .footer-content {
+            flex-direction: column !important;
+            gap: 32px !important;
+            text-align: center !important;
+          }
+
+          .footer-links {
+            flex-direction: column !important;
+            gap: 16px !important;
+          }
+
+          .step-card {
+            flex-direction: column !important;
+            padding: 24px !important;
+            gap: 20px !important;
+          }
+
+          .demo-grid-mobile {
+            padding: 0 !important;
+          }
+        }
+
+        @media (max-width: 480px) {
           h1 {
-            font-size: 36px !important;
+            font-size: 32px !important;
             line-height: 1.2 !important;
           }
 
           h2 {
-            font-size: 28px !important;
+            font-size: 24px !important;
+            line-height: 1.3 !important;
+          }
+
+          .hero-subtitle-mobile {
+            font-size: 16px !important;
           }
 
           .hero-cta {
-            flex-direction: column !important;
-            gap: 12px !important;
-          }
-
-          .hero-cta button,
-          .hero-cta a {
             width: 100% !important;
           }
         }
@@ -76,17 +116,15 @@ export default function HomePage() {
       <section style={styles.hero}>
         <div style={styles.heroContent}>
           <div style={styles.badge}>
-            ✨ Ship contextual help in minutes, not weeks
+            ✨ Ship contextual help in minutes
           </div>
           
           <h1 style={styles.heroTitle}>
-            Turn confusion into clarity<br />
-            with in-app tooltips
+            Turn confusion into clarity with in-app tooltips
           </h1>
 
-          <p style={styles.heroSubtitle}>
-            Add guided explanations exactly where users need them. No code changes,<br />
-            no engineering tickets. Just better onboarding and fewer support questions.
+          <p style={{...styles.heroSubtitle}} className="hero-subtitle-mobile">
+            Add guided explanations exactly where users need them. No code changes, no engineering tickets. Just better onboarding and fewer support questions.
           </p>
 
           {!loadingUser && !user && (
@@ -98,17 +136,17 @@ export default function HomePage() {
             </div>
           )}
 
-          <div style={styles.socialProof}>
+          <div style={styles.socialProof} className="social-proof">
             <div style={styles.statItem}>
               <div style={styles.statNumber}>80%</div>
               <div style={styles.statLabel}>Less support tickets</div>
             </div>
-            <div style={styles.statDivider}></div>
+            <div style={styles.statDivider} className="stat-divider"></div>
             <div style={styles.statItem}>
               <div style={styles.statNumber}>5 min</div>
               <div style={styles.statLabel}>To first tooltip</div>
             </div>
-            <div style={styles.statDivider}></div>
+            <div style={styles.statDivider} className="stat-divider"></div>
             <div style={styles.statItem}>
               <div style={styles.statNumber}>Zero</div>
               <div style={styles.statLabel}>Code changes needed</div>
@@ -119,7 +157,7 @@ export default function HomePage() {
 
       {/* DEMO SECTION */}
       <section style={styles.demoSection} id="demo">
-        <div style={styles.container}>
+        <div style={styles.container} className="demo-grid-mobile">
           <div style={styles.demoGrid} className="screenshot-grid">
             <div style={styles.screenshot}>
               <img src="/ssleft.png" alt="Tooltip example" style={styles.screenshotImg} />
@@ -137,12 +175,11 @@ export default function HomePage() {
       {/* PROBLEM → SOLUTION */}
       <section style={styles.problemSection}>
         <div style={styles.container}>
-          <div style={styles.problemGrid}>
+          <div style={styles.problemGrid} className="problem-grid">
             <div style={styles.problemSide}>
               <div style={styles.problemLabel}>The Problem</div>
               <h2 style={styles.problemTitle}>
-                Users get stuck.<br />
-                You send them docs.
+                Users get stuck. You send them docs.
               </h2>
               <ul style={styles.problemList}>
                 <li>Support tickets pile up asking "How do I...?"</li>
@@ -155,8 +192,7 @@ export default function HomePage() {
             <div style={styles.solutionSide}>
               <div style={styles.solutionLabel}>The Solution</div>
               <h2 style={styles.solutionTitle}>
-                Explain it right where<br />
-                they need it.
+                Explain it right where they need it.
               </h2>
               <ul style={styles.solutionList}>
                 <li>✓ Tooltips appear on hover, right in context</li>
@@ -255,7 +291,7 @@ export default function HomePage() {
           <h2 style={styles.sectionTitle}>Get started in 3 simple steps</h2>
 
           <div style={styles.stepsContainer}>
-            <div style={styles.stepCard}>
+            <div style={styles.stepCard} className="step-card">
               <div style={styles.stepNumber}>1</div>
               <div style={styles.stepContent}>
                 <h3 style={styles.stepTitle}>Add one line of code</h3>
@@ -270,7 +306,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div style={styles.stepCard}>
+            <div style={styles.stepCard} className="step-card">
               <div style={styles.stepNumber}>2</div>
               <div style={styles.stepContent}>
                 <h3 style={styles.stepTitle}>Click elements & add tooltips</h3>
@@ -283,7 +319,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div style={styles.stepCard}>
+            <div style={styles.stepCard} className="step-card">
               <div style={styles.stepNumber}>3</div>
               <div style={styles.stepContent}>
                 <h3 style={styles.stepTitle}>Users see help instantly</h3>
@@ -352,12 +388,12 @@ export default function HomePage() {
       {/* FOOTER */}
       <footer style={styles.footer}>
         <div style={styles.container}>
-          <div style={styles.footerContent}>
+          <div style={styles.footerContent} className="footer-content">
             <div style={styles.footerBrand}>
               <strong>iClarus</strong>
               <p style={styles.footerTagline}>Contextual help for modern products</p>
             </div>
-            <div style={styles.footerLinks}>
+            <div style={styles.footerLinks} className="footer-links">
               <a href="#" style={styles.footerLink}>Documentation</a>
               <a href="#" style={styles.footerLink}>Privacy</a>
               <a href="#" style={styles.footerLink}>Terms</a>
@@ -376,7 +412,7 @@ const styles = {
   // HERO
   hero: {
     background: 'linear-gradient(180deg, #f8f9ff 0%, #ffffff 100%)',
-    padding: '120px 24px 80px',
+    padding: '80px 20px 60px',
     textAlign: 'center' as const,
   },
   heroContent: {
@@ -389,26 +425,27 @@ const styles = {
     border: '1px solid #e0e7ff',
     borderRadius: '100px',
     padding: '8px 20px',
-    fontSize: '14px',
+    fontSize: '13px',
     fontWeight: 600,
     color: '#4f46e5',
-    marginBottom: '32px',
+    marginBottom: '24px',
   },
   heroTitle: {
-    fontSize: '56px',
+    fontSize: '48px',
     fontWeight: 700,
-    lineHeight: 1.1,
-    marginBottom: '24px',
+    lineHeight: 1.15,
+    marginBottom: '20px',
     color: '#0f172a',
     letterSpacing: '-0.02em',
   },
   heroSubtitle: {
-    fontSize: '20px',
+    fontSize: '18px',
     lineHeight: 1.6,
     color: '#64748b',
-    marginBottom: '40px',
+    marginBottom: '32px',
     maxWidth: '700px',
-    margin: '0 auto 40px',
+    margin: '0 auto 32px',
+    padding: '0 16px',
   },
   heroCTA: {
     display: 'flex',
@@ -417,7 +454,8 @@ const styles = {
     justifyContent: 'center',
     alignItems: 'stretch',
     maxWidth: '420px',
-    margin: '0 auto 64px',
+    margin: '0 auto 48px',
+    padding: '0 20px',
   },
   secondaryButton: {
     padding: '14px 28px',
@@ -430,13 +468,15 @@ const styles = {
     textDecoration: 'none',
     transition: 'all 0.2s',
     cursor: 'pointer',
+    textAlign: 'center' as const,
+    display: 'block',
   },
   socialProof: {
     display: 'flex',
     justifyContent: 'center',
-    gap: '48px',
+    gap: '32px',
     alignItems: 'center',
-    padding: '32px',
+    padding: '24px 20px',
     background: 'white',
     borderRadius: '16px',
     boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
@@ -445,15 +485,16 @@ const styles = {
   },
   statItem: {
     textAlign: 'center' as const,
+    flex: 1,
   },
   statNumber: {
-    fontSize: '32px',
+    fontSize: '28px',
     fontWeight: 700,
     color: '#0f172a',
     marginBottom: '4px',
   },
   statLabel: {
-    fontSize: '13px',
+    fontSize: '12px',
     color: '#64748b',
   },
   statDivider: {
@@ -464,7 +505,7 @@ const styles = {
 
   // DEMO
   demoSection: {
-    padding: '80px 24px',
+    padding: '60px 20px',
     background: 'white',
   },
   demoGrid: {
@@ -475,13 +516,13 @@ const styles = {
     margin: '0 auto',
   },
   screenshot: {
-    borderRadius: '16px',
+    borderRadius: '12px',
     overflow: 'hidden',
     boxShadow: '0 8px 32px rgba(0,0,0,0.08)',
     transition: 'transform 0.3s, box-shadow 0.3s',
   },
   screenshotMain: {
-    borderRadius: '16px',
+    borderRadius: '12px',
     overflow: 'hidden',
     boxShadow: '0 12px 48px rgba(0,0,0,0.12)',
     transition: 'transform 0.3s, box-shadow 0.3s',
@@ -494,163 +535,164 @@ const styles = {
 
   // PROBLEM → SOLUTION
   problemSection: {
-    padding: '100px 24px',
+    padding: '80px 20px',
     background: '#f8f9ff',
   },
   problemGrid: {
     display: 'grid',
     gridTemplateColumns: '1fr 1fr',
-    gap: '80px',
+    gap: '40px',
     maxWidth: '1200px',
     margin: '0 auto',
   },
   problemSide: {
-    padding: '48px',
+    padding: '32px 28px',
     background: '#fff5f5',
-    borderRadius: '20px',
+    borderRadius: '16px',
     border: '1px solid #fee',
   },
   solutionSide: {
-    padding: '48px',
+    padding: '32px 28px',
     background: '#f0fdf4',
-    borderRadius: '20px',
+    borderRadius: '16px',
     border: '1px solid #dcfce7',
   },
   problemLabel: {
-    fontSize: '12px',
+    fontSize: '11px',
     fontWeight: 700,
     textTransform: 'uppercase' as const,
     letterSpacing: '0.1em',
     color: '#dc2626',
-    marginBottom: '16px',
+    marginBottom: '12px',
   },
   solutionLabel: {
-    fontSize: '12px',
+    fontSize: '11px',
     fontWeight: 700,
     textTransform: 'uppercase' as const,
     letterSpacing: '0.1em',
     color: '#16a34a',
-    marginBottom: '16px',
+    marginBottom: '12px',
   },
   problemTitle: {
-    fontSize: '32px',
+    fontSize: '28px',
     fontWeight: 700,
     lineHeight: 1.2,
-    marginBottom: '24px',
+    marginBottom: '20px',
     color: '#0f172a',
   },
   solutionTitle: {
-    fontSize: '32px',
+    fontSize: '28px',
     fontWeight: 700,
     lineHeight: 1.2,
-    marginBottom: '24px',
+    marginBottom: '20px',
     color: '#0f172a',
   },
   problemList: {
     listStyle: 'none',
     padding: 0,
-    fontSize: '16px',
-    lineHeight: 2,
+    fontSize: '15px',
+    lineHeight: 1.8,
     color: '#475569',
   },
   solutionList: {
     listStyle: 'none',
     padding: 0,
-    fontSize: '16px',
-    lineHeight: 2,
+    fontSize: '15px',
+    lineHeight: 1.8,
     color: '#475569',
   },
 
   // FEATURES
   featuresSection: {
-    padding: '100px 24px',
+    padding: '80px 20px',
     background: 'white',
   },
   sectionHeader: {
     textAlign: 'center' as const,
-    marginBottom: '64px',
+    marginBottom: '48px',
     maxWidth: '700px',
-    margin: '0 auto 64px',
+    margin: '0 auto 48px',
   },
   sectionTitle: {
-    fontSize: '40px',
+    fontSize: '36px',
     fontWeight: 700,
-    marginBottom: '16px',
+    marginBottom: '12px',
     color: '#0f172a',
     textAlign: 'center' as const,
+    lineHeight: 1.2,
   },
   sectionSubtitle: {
-    fontSize: '18px',
+    fontSize: '17px',
     color: '#64748b',
   },
   featureGrid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(3, 1fr)',
-    gap: '32px',
+    gap: '24px',
     maxWidth: '1200px',
     margin: '0 auto',
   },
   featureCard: {
-    padding: '40px 32px',
+    padding: '32px 24px',
     background: '#f8fafc',
-    borderRadius: '16px',
+    borderRadius: '12px',
     border: '1px solid #e2e8f0',
     transition: 'transform 0.2s, box-shadow 0.2s',
   },
   featureIcon: {
-    fontSize: '36px',
-    marginBottom: '20px',
+    fontSize: '32px',
+    marginBottom: '16px',
   },
   featureTitle: {
-    fontSize: '20px',
+    fontSize: '18px',
     fontWeight: 700,
-    marginBottom: '12px',
+    marginBottom: '10px',
     color: '#0f172a',
   },
   featureDescription: {
-    fontSize: '15px',
+    fontSize: '14px',
     lineHeight: 1.6,
     color: '#64748b',
-    marginBottom: '16px',
+    marginBottom: '12px',
   },
   featureOutcome: {
-    fontSize: '14px',
+    fontSize: '13px',
     fontWeight: 600,
     color: '#4f46e5',
-    paddingTop: '16px',
+    paddingTop: '12px',
     borderTop: '1px solid #e2e8f0',
   },
 
   // HOW IT WORKS
   howSection: {
-    padding: '100px 24px',
+    padding: '80px 20px',
     background: '#f8f9ff',
   },
   stepsContainer: {
     maxWidth: '1000px',
-    margin: '0 auto',
+    margin: '48px auto 0',
     display: 'flex',
     flexDirection: 'column' as const,
-    gap: '32px',
+    gap: '24px',
   },
   stepCard: {
     display: 'flex',
-    gap: '32px',
-    padding: '40px',
+    gap: '24px',
+    padding: '32px 28px',
     background: 'white',
-    borderRadius: '20px',
+    borderRadius: '16px',
     boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
   },
   stepNumber: {
-    width: '56px',
-    height: '56px',
+    width: '48px',
+    height: '48px',
     borderRadius: '50%',
     background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
     color: 'white',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    fontSize: '24px',
+    fontSize: '22px',
     fontWeight: 700,
     flexShrink: 0,
   },
@@ -658,30 +700,31 @@ const styles = {
     flex: 1,
   },
   stepTitle: {
-    fontSize: '24px',
+    fontSize: '20px',
     fontWeight: 700,
-    marginBottom: '12px',
+    marginBottom: '10px',
     color: '#0f172a',
   },
   stepText: {
-    fontSize: '16px',
+    fontSize: '15px',
     lineHeight: 1.6,
     color: '#64748b',
-    marginBottom: '20px',
+    marginBottom: '16px',
   },
   codePreview: {
     background: '#0f172a',
-    borderRadius: '12px',
-    padding: '20px',
+    borderRadius: '10px',
+    padding: '16px',
     overflow: 'auto',
   },
   code: {
     fontFamily: 'monospace',
-    fontSize: '13px',
+    fontSize: '12px',
     color: '#7dd3fc',
+    wordBreak: 'break-all' as const,
   },
   stepVisual: {
-    borderRadius: '12px',
+    borderRadius: '10px',
     overflow: 'hidden',
     boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
   },
@@ -693,55 +736,55 @@ const styles = {
 
   // TESTIMONIALS
   testimonialSection: {
-    padding: '100px 24px',
+    padding: '80px 20px',
     background: 'white',
   },
   statsGrid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(3, 1fr)',
-    gap: '32px',
+    gap: '20px',
     maxWidth: '900px',
-    margin: '0 auto 64px',
+    margin: '0 auto 48px',
   },
   statCard: {
     textAlign: 'center' as const,
-    padding: '32px',
+    padding: '24px 20px',
     background: '#f8fafc',
-    borderRadius: '16px',
+    borderRadius: '12px',
   },
   statBig: {
-    fontSize: '48px',
+    fontSize: '40px',
     fontWeight: 700,
     color: '#4f46e5',
-    marginBottom: '8px',
+    marginBottom: '6px',
   },
   statText: {
-    fontSize: '14px',
+    fontSize: '13px',
     color: '#64748b',
   },
   testimonialQuote: {
     maxWidth: '800px',
     margin: '0 auto',
-    padding: '48px',
+    padding: '36px 28px',
     background: '#f8f9ff',
-    borderRadius: '20px',
+    borderRadius: '16px',
     border: '1px solid #e0e7ff',
   },
   quoteText: {
-    fontSize: '20px',
+    fontSize: '17px',
     lineHeight: 1.7,
     color: '#0f172a',
-    marginBottom: '24px',
+    marginBottom: '20px',
     fontStyle: 'italic',
   },
   quoteAuthor: {
-    fontSize: '15px',
+    fontSize: '14px',
     color: '#64748b',
   },
 
   // FINAL CTA
   ctaSection: {
-    padding: '120px 24px',
+    padding: '80px 20px',
     background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
     textAlign: 'center' as const,
   },
@@ -750,28 +793,29 @@ const styles = {
     margin: '0 auto',
   },
   ctaTitle: {
-    fontSize: '48px',
+    fontSize: '36px',
     fontWeight: 700,
     color: 'white',
-    marginBottom: '20px',
+    marginBottom: '16px',
     lineHeight: 1.2,
   },
   ctaSubtitle: {
-    fontSize: '20px',
+    fontSize: '18px',
     color: 'rgba(255,255,255,0.9)',
-    marginBottom: '40px',
+    marginBottom: '32px',
+    lineHeight: 1.6,
   },
   ctaButtons: {
-    marginBottom: '24px',
+    marginBottom: '20px',
   },
   ctaNote: {
-    fontSize: '14px',
+    fontSize: '13px',
     color: 'rgba(255,255,255,0.8)',
   },
 
   // FOOTER
   footer: {
-    padding: '64px 24px 32px',
+    padding: '48px 20px 24px',
     background: '#0f172a',
     color: 'white',
   },
@@ -779,31 +823,31 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '32px',
+    marginBottom: '24px',
     maxWidth: '1200px',
-    margin: '0 auto 32px',
+    margin: '0 auto 24px',
   },
   footerBrand: {},
   footerTagline: {
-    fontSize: '14px',
+    fontSize: '13px',
     color: '#94a3b8',
-    marginTop: '8px',
+    marginTop: '6px',
   },
   footerLinks: {
     display: 'flex',
-    gap: '32px',
+    gap: '24px',
   },
   footerLink: {
     color: '#cbd5e1',
     textDecoration: 'none',
-    fontSize: '14px',
+    fontSize: '13px',
     transition: 'color 0.2s',
   },
   footerCopyright: {
     textAlign: 'center' as const,
-    fontSize: '13px',
+    fontSize: '12px',
     color: '#64748b',
-    paddingTop: '32px',
+    paddingTop: '24px',
     borderTop: '1px solid #1e293b',
     maxWidth: '1200px',
     margin: '0 auto',
@@ -812,6 +856,6 @@ const styles = {
   container: {
     maxWidth: '1400px',
     margin: '0 auto',
-    padding: '0 24px',
+    padding: '0 20px',
   },
 }
