@@ -743,8 +743,8 @@ export default function DashboardPage() {
         <div style={s.dashboard}>
           <div style={s.dashboardHeader}>
             <div>
-              <h1 style={s.mainTitle}>Tooltip Manager</h1>
-              <p style={s.mainDesc}>Create and manage tooltips for your pages</p>
+              <h1 style={s.mainTitle}>Dashboard (Beta)</h1>
+              <p style={s.mainDesc}>View and manage your items</p>
             </div>
             <div style={s.headerActions}>
               {saveStatus && (
