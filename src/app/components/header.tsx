@@ -83,6 +83,15 @@ export default function Header() {
             >
               Dashboard
             </button>
+            <button
+              onClick={() => {
+                router.push('/blog')
+                setMenuOpen(false)
+              }}
+              style={styles.navLink}
+            >
+              Blog
+            </button>
 
             <span style={styles.userEmail}>{user.email}</span>
             <button onClick={signOut} style={styles.signOutButton}>
