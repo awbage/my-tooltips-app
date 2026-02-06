@@ -61,7 +61,7 @@ export default function Header() {
   function NavContent() {
     return (
       <>
-        {/* Contact Us всегда доступен */}
+        {/* Contact Us и Blog доступны всем */}
         <button
           onClick={() => {
             router.push('/contact')
@@ -70,6 +70,15 @@ export default function Header() {
           style={styles.navLink}
         >
           Contact Us
+        </button>
+        <button
+          onClick={() => {
+            router.push('/blog')
+            setMenuOpen(false)
+          }}
+          style={styles.navLink}
+        >
+          Blog
         </button>
 
         {user ? (
@@ -82,15 +91,6 @@ export default function Header() {
               style={styles.navLink}
             >
               Dashboard
-            </button>
-            <button
-              onClick={() => {
-                router.push('/blog')
-                setMenuOpen(false)
-              }}
-              style={styles.navLink}
-            >
-              Blog
             </button>
 
             <span style={styles.userEmail}>{user.email}</span>

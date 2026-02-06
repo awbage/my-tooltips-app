@@ -120,7 +120,7 @@ export default function HomePage() {
           </div>
           
           <h1 style={styles.heroTitle}>
-            Turn confusion into clarity with in-app tooltips
+            Enterprise-quality tooltips and onboarding at startup-friendly prices.
           </h1>
 
           <p style={{...styles.heroSubtitle}} className="hero-subtitle-mobile">

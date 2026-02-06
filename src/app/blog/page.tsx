@@ -1,128 +1,15 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import Header from '../components/header'
-import { createClient } from '../lib/supabase'
-
-// Типы для статей блога
-interface BlogPost {
-  id: string
-  title: string
-  slug: string
-  excerpt: string
-  content: string
-  category: 'guide' | 'tutorial' | 'update' | 'seo'
-  readTime: number
-  publishedAt: string
-  updatedAt?: string
-  tags: string[]
-  featured: boolean
-}
+import { blogPosts } from './data'
 
 export default function BlogPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState('')
-  const supabase = createClient()
-
-  // Демо-данные для блога (в реальности это будет из базы данных)
-  const blogPosts: BlogPost[] = [
-    {
-      id: '1',
-      title: 'Getting Started with iClarus: Complete Setup Guide',
-      slug: 'getting-started-complete-guide',
-      excerpt: 'Learn how to add tooltips to your website in under 5 minutes. Step-by-step guide from installation to your first tooltip.',
-      content: '',
-      category: 'guide',
-      readTime: 5,
-      publishedAt: '2025-01-15',
-      tags: ['setup', 'beginner', 'getting-started'],
-      featured: true,
-    },
-    {
-      id: '2',
-      title: 'Advanced Tooltip Positioning: Tips & Best Practices',
-      slug: 'advanced-tooltip-positioning',
-      excerpt: 'Master tooltip placement with smart positioning strategies. Learn when to use top, bottom, left, or right placement for optimal UX.',
-      content: '',
-      category: 'tutorial',
-      readTime: 8,
-      publishedAt: '2025-01-12',
-      tags: ['advanced', 'ux', 'positioning'],
-      featured: true,
-    },
-    {
-      id: '3',
-      title: 'How to Reduce Support Tickets with Contextual Help',
-      slug: 'reduce-support-tickets-contextual-help',
-      excerpt: 'Real-world case study: How companies cut support requests by 80% using in-app tooltips instead of external documentation.',
-      content: '',
-      category: 'guide',
-      readTime: 6,
-      publishedAt: '2025-01-10',
-      tags: ['support', 'case-study', 'roi'],
-      featured: false,
-    },
-    {
-      id: '4',
-      title: 'Using the Chrome Extension: Point & Click Setup',
-      slug: 'chrome-extension-guide',
-      excerpt: 'Complete walkthrough of the iClarus Chrome extension. Add tooltips without touching code using our visual editor.',
-      content: '',
-      category: 'tutorial',
-      readTime: 7,
-      publishedAt: '2025-01-08',
-      tags: ['chrome-extension', 'tutorial', 'no-code'],
-      featured: true,
-    },
-    {
-      id: '5',
-      title: 'What\'s New: January 2025 Product Updates',
-      slug: 'january-2025-updates',
-      excerpt: 'New features released this month: Smart positioning improvements, mobile optimization, and faster SDK loading.',
-      content: '',
-      category: 'update',
-      readTime: 3,
-      publishedAt: '2025-01-05',
-      tags: ['updates', 'features', 'changelog'],
-      featured: false,
-    },
-    {
-      id: '6',
-      title: 'SEO Guide: Improving User Engagement with Tooltips',
-      slug: 'seo-user-engagement-tooltips',
-      excerpt: 'How contextual help improves time-on-page, reduces bounce rate, and signals quality to search engines.',
-      content: '',
-      category: 'seo',
-      readTime: 10,
-      publishedAt: '2025-01-03',
-      tags: ['seo', 'engagement', 'analytics'],
-      featured: false,
-    },
-    {
-      id: '7',
-      title: 'Tooltip Writing Best Practices: Clear & Concise Help',
-      slug: 'tooltip-writing-best-practices',
-      excerpt: 'Write tooltips that users actually read. Learn the art of concise, helpful microcopy that guides without overwhelming.',
-      content: '',
-      category: 'guide',
-      readTime: 6,
-      publishedAt: '2024-12-28',
-      tags: ['copywriting', 'ux-writing', 'best-practices'],
-      featured: false,
-    },
-    {
-      id: '8',
-      title: 'Integrating iClarus with WordPress & Webflow',
-      slug: 'wordpress-webflow-integration',
-      excerpt: 'Platform-specific integration guides for WordPress, Webflow, and other popular website builders.',
-      content: '',
-      category: 'tutorial',
-      readTime: 9,
-      publishedAt: '2024-12-25',
-      tags: ['wordpress', 'webflow', 'integration'],
-      featured: false,
-    },
-  ]
+  const router = useRouter()
 
   const categories = [
     { id: 'all', label: 'All Articles', count: blogPosts.length },
@@ -240,7 +127,11 @@ export default function BlogPage() {
             <h2 style={s.sectionTitle}>Featured Articles</h2>
             <div style={s.featuredGrid} className="featured-grid">
               {featuredPosts.map(post => (
-                <article key={post.id} style={s.featuredCard}>
+                <article
+                  key={post.id}
+                  style={s.featuredCard}
+                  onClick={() => router.push(`/blog/${post.slug}`)}
+                >
                   <div style={s.featuredCardHeader}>
                     <span style={getCategoryBadgeStyle(post.category)}>
                       {post.category}
@@ -257,9 +148,9 @@ export default function BlogPage() {
                         year: 'numeric'
                       })}
                     </time>
-                    <a href={`/blog/${post.slug}`} style={s.readMoreLink}>
+                    <Link href={`/blog/${post.slug}`} style={s.readMoreLink}>
                       Read article →
-                    </a>
+                    </Link>
                   </div>
                 </article>
               ))}
@@ -300,7 +191,11 @@ export default function BlogPage() {
           {filteredPosts.length > 0 ? (
             <div style={s.blogGrid} className="blog-grid">
               {filteredPosts.map(post => (
-                <article key={post.id} style={s.blogCard}>
+                <article
+                  key={post.id}
+                  style={s.blogCard}
+                  onClick={() => router.push(`/blog/${post.slug}`)}
+                >
                   <div style={s.blogCardHeader}>
                     <span style={getCategoryBadgeStyle(post.category)}>
                       {post.category}
@@ -309,9 +204,9 @@ export default function BlogPage() {
                   </div>
 
                   <h3 style={s.blogCardTitle}>
-                    <a href={`/blog/${post.slug}`} style={s.blogCardTitleLink}>
+                    <Link href={`/blog/${post.slug}`} style={s.blogCardTitleLink}>
                       {post.title}
-                    </a>
+                    </Link>
                   </h3>
 
                   <p style={s.blogCardExcerpt}>{post.excerpt}</p>
@@ -330,9 +225,9 @@ export default function BlogPage() {
                         year: 'numeric'
                       })}
                     </time>
-                    <a href={`/blog/${post.slug}`} style={s.readMoreLink}>
+                    <Link href={`/blog/${post.slug}`} style={s.readMoreLink}>
                       Read more →
-                    </a>
+                    </Link>
                   </div>
                 </article>
               ))}
@@ -595,6 +490,7 @@ const s = {
     borderRadius: '12px',
     border: '1px solid #e5e7eb',
     transition: 'all 0.2s',
+    cursor: 'pointer',
   },
   blogCardHeader: {
     display: 'flex',
