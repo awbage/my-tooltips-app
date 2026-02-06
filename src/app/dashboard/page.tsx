@@ -918,10 +918,10 @@ export default function DashboardPage() {
                   </div>
 
                   {/* Списки компонентов: Flows (онбординг), Banners, Tooltips и др. */}
-                  {getComponentLists(selectedPage).map(({ key: listKey, label: listLabel, items }) => {
+                  {getComponentLists(selectedPage).map(({ key: listKey, label: listLabel, items }, index) => {
                     if (items.length === 0) return null
                     return (
-                      <div key={listKey} style={s.tooltipsList}>
+                      <div key={listKey} style={{ ...s.tooltipsList, marginTop: index > 0 ? 28 : 0 }}>
                         <h4 style={s.tooltipsListTitle}>{listLabel}</h4>
                         {listKey === 'flows' && items.map((flow: Record<string, unknown>) => renderFlowCard(flow, listKey, listLabel))}
                         {listKey === 'banners' && items.map((banner: Record<string, unknown>) => renderBannerCard(banner, listKey))}
@@ -1273,7 +1273,7 @@ const s = {
   tooltipsListTitle: {
     fontSize: '15px',
     fontWeight: '600',
-    margin: '0 0 8px 0',
+    margin: '0 0 6px 0',
     color: '#111827',
   },
   tooltipCard: {
