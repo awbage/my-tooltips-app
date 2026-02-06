@@ -77,7 +77,17 @@ export default function DashboardPage() {
     }
 
     if (raw && typeof raw === 'object' && Array.isArray((raw as any).pages)) {
-      return (raw as any).pages as PageItem[]
+      const pages = (raw as any).pages as PageItem[]
+      const hasTopLevelFlows = Array.isArray((raw as any).flows)
+      const hasTopLevelBanners = Array.isArray((raw as any).banners)
+      if ((hasTopLevelFlows || hasTopLevelBanners) && pages.length > 0) {
+        return [{
+          ...pages[0],
+          flows: (raw as any).flows ?? (pages[0] as any).flows ?? [],
+          banners: (raw as any).banners ?? (pages[0] as any).banners ?? [],
+        }, ...pages.slice(1)]
+      }
+      return pages
     }
 
     if (raw && typeof raw === 'object' && Array.isArray((raw as any).tooltips)) {
@@ -93,6 +103,16 @@ export default function DashboardPage() {
           })),
         },
       ]
+    }
+
+    if (raw && typeof raw === 'object' && (Array.isArray((raw as any).flows) || Array.isArray((raw as any).banners))) {
+      return [{
+        id: generateId(),
+        path: '/',
+        tooltips: [],
+        flows: (raw as any).flows ?? [],
+        banners: (raw as any).banners ?? [],
+      }]
     }
 
     return []
@@ -311,7 +331,7 @@ export default function DashboardPage() {
     listKey: string,
     itemId: string,
     field: string,
-    value: string | number | boolean
+    value: string | number | boolean | Record<string, unknown> | unknown[]
   ) => {
     const updated = pages.map(p => {
       if (p.id !== pageId) return p
@@ -325,6 +345,41 @@ export default function DashboardPage() {
       }
     })
     setPages(updated)
+  }
+
+  /** Обновление поля trigger у флоу (онбординг-тур) */
+  const updateFlowTrigger = (
+    pageId: string,
+    flowId: string,
+    field: string,
+    value: string | number | boolean
+  ) => {
+    const page = pages.find(p => p.id === pageId)
+    const list = page?.flows as Record<string, unknown>[] | undefined
+    if (!Array.isArray(list)) return
+    const flow = list.find((f: Record<string, unknown>) => (f.id as string) === flowId) as Record<string, unknown> | undefined
+    if (!flow || typeof flow.trigger !== 'object' || !flow.trigger) return
+    const newTrigger = { ...(flow.trigger as Record<string, unknown>), [field]: value }
+    updateComponentField(pageId, 'flows', flowId, 'trigger', newTrigger)
+  }
+
+  /** Обновление поля шага в steps у флоу */
+  const updateFlowStep = (
+    pageId: string,
+    flowId: string,
+    stepIndex: number,
+    field: string,
+    value: string | number | boolean
+  ) => {
+    const page = pages.find(p => p.id === pageId)
+    const list = page?.flows as Record<string, unknown>[] | undefined
+    if (!Array.isArray(list)) return
+    const flow = list.find((f: Record<string, unknown>) => (f.id as string) === flowId) as Record<string, unknown> | undefined
+    if (!flow || !Array.isArray(flow.steps)) return
+    const steps = (flow.steps as Record<string, unknown>[]).map((step, i) =>
+      i === stepIndex ? { ...step, [field]: value } : step
+    )
+    updateComponentField(pageId, 'flows', flowId, 'steps', steps)
   }
 
   const handleCopyScript = () => {
@@ -408,6 +463,212 @@ export default function DashboardPage() {
   const isPlacementField = (key: string, value: unknown) =>
     key === 'placement' || (PLACEMENT_VALUES.includes(value as any) && typeof value === 'string')
   const isLongTextField = (key: string) => key === 'content' || key === 'text' || key === 'body' || key === 'description'
+
+  /** Онбординг-тур: trigger + steps */
+  function renderFlowCard(flow: Record<string, unknown>, listKey: string, _listLabel: string) {
+    if (!selectedPage) return null
+    const flowId = flow.id as string
+    const isSelected = selectedListKey === listKey && selectedTooltipId === flowId
+    const steps = (flow.steps as Record<string, unknown>[] | undefined) ?? []
+    const trigger = (flow.trigger as Record<string, unknown>) ?? {}
+    const triggerSelector = trigger.selector != null ? String(trigger.selector) : ''
+    const triggerType = trigger.type != null ? String(trigger.type) : 'visible'
+    const triggerReliability = trigger.reliability != null ? String(trigger.reliability) : ''
+
+    return (
+      <div
+        key={flowId}
+        onClick={() => { setSelectedListKey(listKey); setSelectedTooltipId(flowId) }}
+        style={{ ...s.tooltipCard, ...(isSelected && s.tooltipCardActive) }}
+      >
+        {isSelected ? (
+          <>
+            <div style={s.tooltipCardHeader}>
+              <span style={s.placementTag}>Flow · {steps.length} steps</span>
+              <button onClick={(e) => { e.stopPropagation(); removeComponentItem(selectedPage.id, listKey, flowId) }} style={s.removeBtn}>🗑 Remove</button>
+            </div>
+            <div style={s.flowSection}>
+              <h5 style={s.flowSectionTitle}>Trigger</h5>
+              <div style={s.formRow}>
+                <div style={s.formGroup}>
+                  <label style={s.label}>Type</label>
+                  <input type="text" value={triggerType} onChange={(e) => updateFlowTrigger(selectedPage.id, flowId, 'type', e.target.value)} style={s.input} />
+                </div>
+                <div style={s.formGroup}>
+                  <label style={s.label}>Selector</label>
+                  <input type="text" value={triggerSelector} onChange={(e) => updateFlowTrigger(selectedPage.id, flowId, 'selector', e.target.value)} style={s.input} />
+                </div>
+              </div>
+              {triggerReliability && <p style={s.reliabilityText}>{triggerReliability}</p>}
+            </div>
+            <div style={s.flowSection}>
+              <h5 style={s.flowSectionTitle}>Steps</h5>
+              {steps.map((step: Record<string, unknown>, stepIndex: number) => (
+                <div key={stepIndex} style={s.stepCard}>
+                  <div style={s.stepCardHeader}>Step {Number(step.order ?? stepIndex + 1)}</div>
+                  <div style={s.formGroup}>
+                    <label style={s.label}>Title</label>
+                    <input type="text" value={String(step.title ?? '')} onChange={(e) => updateFlowStep(selectedPage.id, flowId, stepIndex, 'title', e.target.value)} style={s.input} />
+                  </div>
+                  <div style={s.formGroup}>
+                    <label style={s.label}>Message</label>
+                    <textarea value={String(step.message ?? '')} onChange={(e) => updateFlowStep(selectedPage.id, flowId, stepIndex, 'message', e.target.value)} style={s.textarea} />
+                  </div>
+                  <div style={s.formRow}>
+                    <div style={s.formGroup}>
+                      <label style={s.label}>Selector</label>
+                      <input type="text" value={String(step.selector ?? '')} onChange={(e) => updateFlowStep(selectedPage.id, flowId, stepIndex, 'selector', e.target.value)} style={s.input} />
+                    </div>
+                    <div style={s.formGroup}>
+                      <label style={s.label}>Placement</label>
+                      <select value={String(step.placement ?? 'top')} onChange={(e) => updateFlowStep(selectedPage.id, flowId, stepIndex, 'placement', e.target.value)} style={s.select}>
+                        {PLACEMENT_VALUES.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                  <div style={s.formRow}>
+                    <div style={s.formGroup}>
+                      <label style={s.label}>Theme</label>
+                      <select value={String(step.theme ?? 'light')} onChange={(e) => updateFlowStep(selectedPage.id, flowId, stepIndex, 'theme', e.target.value)} style={s.select}>
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                      </select>
+                    </div>
+                    <div style={s.formGroup}>
+                      <label style={s.label}>Order</label>
+                      <input type="number" value={Number(step.order ?? stepIndex + 1)} onChange={(e) => updateFlowStep(selectedPage.id, flowId, stepIndex, 'order', parseInt(e.target.value, 10) || 0)} style={s.input} />
+                    </div>
+                  </div>
+                  {step.reliability != null && <p style={s.reliabilityText}>{String(step.reliability)}</p>}
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <div style={s.tooltipCardHeader}>
+              <span style={s.placementTag}>Flow · {steps.length} steps</span>
+              <span style={s.selectorPreview}>{triggerSelector || triggerType || '—'}</span>
+            </div>
+            <p style={s.contentPreview}>Trigger: {triggerType} {triggerSelector ? `· ${triggerSelector}` : ''}</p>
+            {steps.length > 0 && (
+              <ul style={s.stepsPreviewList}>
+                {steps.slice(0, 3).map((step: Record<string, unknown>, i: number) => (
+                  <li key={i} style={s.stepsPreviewItem}>{i + 1}. {String(step.title ?? step.selector ?? 'Step')}</li>
+                ))}
+                {steps.length > 3 && <li style={s.stepsPreviewItem}>… +{steps.length - 3} more</li>}
+              </ul>
+            )}
+          </>
+        )}
+      </div>
+    )
+  }
+
+  /** Баннер: theme, title, ctaText, message */
+  function renderBannerCard(banner: Record<string, unknown>, listKey: string) {
+    if (!selectedPage) return null
+    const itemId = banner.id as string
+    const isSelected = selectedListKey === listKey && selectedTooltipId === itemId
+    const theme = String(banner.theme ?? 'light')
+    const title = String(banner.title ?? '')
+    const ctaText = String(banner.ctaText ?? '')
+    const message = String(banner.message ?? '')
+
+    return (
+      <div
+        key={itemId}
+        onClick={() => { setSelectedListKey(listKey); setSelectedTooltipId(itemId) }}
+        style={{ ...s.tooltipCard, ...(isSelected && s.tooltipCardActive) }}
+      >
+        {isSelected ? (
+          <>
+            <div style={s.tooltipCardHeader}>
+              <span style={s.placementTag}>{theme}</span>
+              <button onClick={(e) => { e.stopPropagation(); removeComponentItem(selectedPage.id, listKey, itemId) }} style={s.removeBtn}>🗑 Remove</button>
+            </div>
+            <div style={s.formGroup}>
+              <label style={s.label}>Theme</label>
+              <select value={theme} onChange={(e) => updateComponentField(selectedPage.id, listKey, itemId, 'theme', e.target.value)} style={s.select}>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </div>
+            <div style={s.formGroup}>
+              <label style={s.label}>Title</label>
+              <input type="text" value={title} onChange={(e) => updateComponentField(selectedPage.id, listKey, itemId, 'title', e.target.value)} style={s.input} />
+            </div>
+            <div style={s.formGroup}>
+              <label style={s.label}>CTA Text</label>
+              <input type="text" value={ctaText} onChange={(e) => updateComponentField(selectedPage.id, listKey, itemId, 'ctaText', e.target.value)} style={s.input} />
+            </div>
+            <div style={s.formGroup}>
+              <label style={s.label}>Message</label>
+              <textarea value={message} onChange={(e) => updateComponentField(selectedPage.id, listKey, itemId, 'message', e.target.value)} style={s.textarea} />
+            </div>
+          </>
+        ) : (
+          <>
+            <div style={s.tooltipCardHeader}>
+              <span style={s.placementTag}>{theme}</span>
+              <span style={s.selectorPreview}>{title || 'No title'}</span>
+            </div>
+            <p style={s.contentPreview}>{message ? (message.length > 80 ? message.slice(0, 80) + '…' : message) : '—'}</p>
+          </>
+        )}
+      </div>
+    )
+  }
+
+  /** Обычный компонент (tooltips и др.): плоские поля */
+  function renderGenericItem(item: Record<string, unknown>, listKey: string) {
+    if (!selectedPage) return null
+    const itemId = item.id as string
+    const isSelected = selectedListKey === listKey && selectedTooltipId === itemId
+    return (
+      <div
+        key={itemId}
+        onClick={() => { setSelectedListKey(listKey); setSelectedTooltipId(itemId) }}
+        style={{ ...s.tooltipCard, ...(isSelected && s.tooltipCardActive) }}
+      >
+        {isSelected ? (
+          <>
+            <div style={s.tooltipCardHeader}>
+              {typeof item.placement === 'string' && <span style={s.placementTag}>{item.placement}</span>}
+              <button onClick={(e) => { e.stopPropagation(); removeComponentItem(selectedPage.id, listKey, itemId) }} style={s.removeBtn}>🗑 Remove</button>
+            </div>
+            {Object.entries(item)
+              .filter(([fieldKey]) => fieldKey !== 'id' && typeof item[fieldKey] !== 'object')
+              .map(([fieldKey, fieldValue]) => (
+                <div key={fieldKey} style={s.formGroup}>
+                  <label style={s.label}>{fieldKey.charAt(0).toUpperCase() + fieldKey.slice(1).replace(/_/g, ' ')}</label>
+                  {isPlacementField(fieldKey, fieldValue) ? (
+                    <select value={String(fieldValue ?? '')} onChange={(e) => updateComponentField(selectedPage.id, listKey, itemId, fieldKey, e.target.value)} style={s.select}>
+                      {PLACEMENT_VALUES.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
+                    </select>
+                  ) : isLongTextField(fieldKey) ? (
+                    <textarea value={String(fieldValue ?? '')} onChange={(e) => updateComponentField(selectedPage.id, listKey, itemId, fieldKey, e.target.value)} style={s.textarea} />
+                  ) : (
+                    <input type="text" value={String(fieldValue ?? '')} onChange={(e) => updateComponentField(selectedPage.id, listKey, itemId, fieldKey, e.target.value)} style={s.input} />
+                  )}
+                </div>
+              ))}
+          </>
+        ) : (
+          <>
+            <div style={s.tooltipCardHeader}>
+              {typeof item.placement === 'string' && <span style={s.placementTag}>{item.placement}</span>}
+              {item.selector != null && <span style={s.selectorPreview}>{String(item.selector)}</span>}
+              {item.selector == null && item.placement == null && item.title != null && <span style={s.selectorPreview}>{String(item.title)}</span>}
+            </div>
+            {(item.content != null || item.text != null) && (
+              <p style={s.contentPreview}>{String(item.content ?? item.text ?? '')}</p>
+            )}
+          </>
+        )}
+      </div>
+    )
+  }
 
   if (loading) {
     return (
@@ -656,106 +917,15 @@ export default function DashboardPage() {
                     </button>
                   </div>
 
-                  {/* Списки компонентов (тултипы и любые другие с бэка) */}
+                  {/* Списки компонентов: Flows (онбординг), Banners, Tooltips и др. */}
                   {getComponentLists(selectedPage).map(({ key: listKey, label: listLabel, items }) => {
                     if (items.length === 0) return null
                     return (
                       <div key={listKey} style={s.tooltipsList}>
                         <h4 style={s.tooltipsListTitle}>{listLabel}</h4>
-                        {items.map((item: Record<string, unknown>) => {
-                          const itemId = (item.id as string)
-                          const isSelected = selectedListKey === listKey && selectedTooltipId === itemId
-                          return (
-                            <div
-                              key={itemId}
-                              onClick={() => {
-                                setSelectedListKey(listKey)
-                                setSelectedTooltipId(itemId)
-                              }}
-                              style={{
-                                ...s.tooltipCard,
-                                ...(isSelected && s.tooltipCardActive)
-                              }}
-                            >
-                              {isSelected ? (
-                                <>
-                                  <div style={s.tooltipCardHeader}>
-                                    {typeof item.placement === 'string' && (
-                                      <span style={s.placementTag}>{item.placement}</span>
-                                    )}
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation()
-                                        removeComponentItem(selectedPage.id, listKey, itemId)
-                                      }}
-                                      style={s.removeBtn}
-                                    >
-                                      🗑 Remove
-                                    </button>
-                                  </div>
-                                  {Object.entries(item)
-                                    .filter(([fieldKey]) => fieldKey !== 'id')
-                                    .map(([fieldKey, fieldValue]) => (
-                                      <div key={fieldKey} style={s.formGroup}>
-                                        <label style={s.label}>
-                                          {fieldKey.charAt(0).toUpperCase() + fieldKey.slice(1).replace(/_/g, ' ')}
-                                        </label>
-                                        {isPlacementField(fieldKey, fieldValue) ? (
-                                          <select
-                                            value={String(fieldValue ?? '')}
-                                            onChange={(e) =>
-                                              updateComponentField(selectedPage.id, listKey, itemId, fieldKey, e.target.value)
-                                            }
-                                            style={s.select}
-                                          >
-                                            {PLACEMENT_VALUES.map((opt) => (
-                                              <option key={opt} value={opt}>{opt}</option>
-                                            ))}
-                                          </select>
-                                        ) : isLongTextField(fieldKey) ? (
-                                          <textarea
-                                            value={String(fieldValue ?? '')}
-                                            onChange={(e) =>
-                                              updateComponentField(selectedPage.id, listKey, itemId, fieldKey, e.target.value)
-                                            }
-                                            style={s.textarea}
-                                          />
-                                        ) : (
-                                          <input
-                                            type="text"
-                                            value={String(fieldValue ?? '')}
-                                            onChange={(e) =>
-                                              updateComponentField(selectedPage.id, listKey, itemId, fieldKey, e.target.value)
-                                            }
-                                            style={s.input}
-                                          />
-                                        )}
-                                      </div>
-                                    ))}
-                                </>
-                              ) : (
-                                <>
-                                  <div style={s.tooltipCardHeader}>
-                                    {typeof item.placement === 'string' && (
-                                      <span style={s.placementTag}>{item.placement}</span>
-                                    )}
-                                    {item.selector != null && (
-                                      <span style={s.selectorPreview}>{String(item.selector)}</span>
-                                    )}
-                                    {item.selector == null && item.placement == null && item.title != null && (
-                                      <span style={s.selectorPreview}>{String(item.title)}</span>
-                                    )}
-                                  </div>
-                                  {(item.content != null || item.text != null) && (
-                                    <p style={s.contentPreview}>
-                                      {String(item.content ?? item.text ?? '')}
-                                    </p>
-                                  )}
-                                </>
-                              )}
-                            </div>
-                          )
-                        })}
+                        {listKey === 'flows' && items.map((flow: Record<string, unknown>) => renderFlowCard(flow, listKey, listLabel))}
+                        {listKey === 'banners' && items.map((banner: Record<string, unknown>) => renderBannerCard(banner, listKey))}
+                        {listKey !== 'flows' && listKey !== 'banners' && items.map((item: Record<string, unknown>) => renderGenericItem(item, listKey))}
                       </div>
                     )
                   })}
@@ -1150,6 +1320,44 @@ const s = {
     fontSize: '13px',
     cursor: 'pointer',
     fontWeight: '500',
+  },
+  flowSection: {
+    marginTop: '16px',
+    paddingTop: '16px',
+    borderTop: '1px solid #e5e7eb',
+  },
+  flowSectionTitle: {
+    fontSize: '14px',
+    fontWeight: '600',
+    margin: '0 0 12px 0',
+    color: '#374151',
+  },
+  stepCard: {
+    background: '#f9fafb',
+    border: '1px solid #e5e7eb',
+    borderRadius: '8px',
+    padding: '12px',
+    marginBottom: '12px',
+  },
+  stepCardHeader: {
+    fontSize: '13px',
+    fontWeight: '600',
+    color: '#6366f1',
+    marginBottom: '10px',
+  },
+  reliabilityText: {
+    fontSize: '12px',
+    color: '#6b7280',
+    margin: '6px 0 0 0',
+  },
+  stepsPreviewList: {
+    margin: '8px 0 0 0',
+    paddingLeft: '20px',
+    fontSize: '13px',
+    color: '#6b7280',
+  },
+  stepsPreviewItem: {
+    marginBottom: '4px',
   },
   emptyState: {
     display: 'flex',
