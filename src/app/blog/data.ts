@@ -77,9 +77,71 @@ That's it. Your site is ready for tooltips. Now let's make them: [Using the Chro
     title: 'Using the Chrome Extension: Point & Click Setup',
     slug: 'chrome-extension-guide',
     excerpt: 'Complete walkthrough of the iClarus Chrome extension. Add tooltips without touching code using our visual editor.',
-    content: '',
+    content: `
+You've inserted the script and logged in. Open your site, click the iClarus icon in the browser — and let's go.
+
+**Step 1: Insert code and click Start**
+
+Open your site in Chrome. Click the iClarus extension icon. Paste the code from **Chrome Plugin Authorization** (in your Dashboard) into the extension and click **Start**. The page reloads in editor mode — elements become selectable.
+![start extension](/blog/chrome-start.png)
+
+**Step 2: Choose your first element**
+
+In the left sidebar you'll see three types: **Tooltip**, **Onboarding Flow**, **Announcements**. Click the one you want to create first — we'll walk through each.
+
+---
+
+**Tooltips**
+
+Contextual hints that appear on hover or click. One element = one tooltip.
+
+**How to create**: Click **+ Tooltip** → click any element on the page (button, icon, link). A panel opens. Write Title and Body, choose position (top/bottom/left/right), optionally add a CTA button. Click **Save**. The tooltip is live.
+
+**Use for**: Explaining features, shortcuts, icons, form fields.
+
+---
+
+**Onboarding Flow**
+
+Multi-step tours that guide users through your product.
+
+**How to create**: Click **+ Onboarding Flow** → give it a name. Add steps: click **Add Step** → select the target element on the page → write the step content. Reorder steps by dragging. Set the trigger: **On page load**, **After X seconds**, **When element appears**, or **Manual** (show via API). Click **Publish**.
+
+**Step panel**: Title, Body, Button text ("Next", "Got it", etc.), Arrow pointing to the highlighted element. You can skip steps, add conditions later.
+
+**Use for**: First-time user tours, feature discovery, checklists.
+
+---
+
+**Announcements (Banners)**
+
+Bars or modals at the top/bottom/side of the screen. Fixed or dismissible.
+
+**How to create**: Click **+ Announcement** → choose style (bar, modal, slide-in). Write headline and body. Set position and behavior: **Sticky** (always visible until closed), **Dismissible** (user can close), **Auto-hide** (disappears after N seconds). Choose when to show: all visitors, new visitors only, or by URL. Click **Save**.
+
+**Use for**: Promos, updates, cookies, notifications.
+
+---
+
+**The Add/Edit Panel — What's Common**
+
+All three elements share the same editor panel:
+
+- **Theme**: Toggle **Dark** / **Light** in the top-right. Affects tooltips, flows, and banners.
+- **Selector**: Shown at the bottom — the CSS selector for the target element. You can edit it manually if the visual picker misses nested elements.
+- **Preview**: Click **Preview** to see how it looks on the page before publishing.
+- **Device**: Switch between Desktop / Tablet / Mobile to check responsiveness.
+
+---
+
+**Editing What You've Created**
+
+Open the extension on any page where your elements are active. The sidebar lists all tooltips, flows, and announcements. Click any item to open the editor. Change text, position, trigger — click **Save** or **Update**. Changes go live immediately; no redeploy.
+
+To delete: open the element → click **Delete** in the panel footer. To duplicate: **Duplicate** creates a copy you can tweak for A/B tests.
+`,
     category: 'tutorial',
-    readTime: 7,
+    readTime: 6,
     publishedAt: '2025-01-08',
     tags: ['chrome-extension', 'tutorial', 'no-code'],
     featured: true,

@@ -61,7 +61,7 @@ export default function Header() {
   function NavContent() {
     return (
       <>
-        {/* Contact Us и Blog доступны всем */}
+        {/* Contact Us, Privacy, Blog доступны всем */}
         <button
           onClick={() => {
             router.push('/contact')
@@ -70,6 +70,15 @@ export default function Header() {
           style={styles.navLink}
         >
           Contact Us
+        </button>
+        <button
+          onClick={() => {
+            router.push('/privacy')
+            setMenuOpen(false)
+          }}
+          style={styles.navLink}
+        >
+          Privacy
         </button>
         <button
           onClick={() => {
