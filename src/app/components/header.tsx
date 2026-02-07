@@ -185,7 +185,7 @@ const styles = {
     width: '32px',
     height: '32px',
     display: 'block',
-    objectFit: 'contain',
+    objectFit: 'contain' as const,
   },
   logoText: {
     fontSize: '22px',
