@@ -126,7 +126,7 @@ export default function Header() {
     <header style={styles.header}>
       <div style={styles.container}>
         <div style={styles.logo} onClick={() => router.push('/')}>
-          <span style={styles.logoIcon}>⚡</span>
+          <img src="/icon128.png" alt="iClarus" style={styles.logoIcon} />
           <span style={styles.logoText}>iClarus.dev</span>
         </div>
 
@@ -182,7 +182,10 @@ const styles = {
     cursor: 'pointer',
   },
   logoIcon: {
-    fontSize: '28px',
+    width: '32px',
+    height: '32px',
+    display: 'block',
+    objectFit: 'contain',
   },
   logoText: {
     fontSize: '22px',
