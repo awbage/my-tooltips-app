@@ -216,7 +216,7 @@ export default function HomePage() {
           <div style={styles.sectionHeader}>
             <h2 style={styles.sectionTitle}>Everything you need to guide users</h2>
             <p style={styles.sectionSubtitle}>
-              Tooltips, onboarding flows, and announcements — all in one place
+              Tooltips, onboarding tours, and announcements — all in one place
             </p>
           </div>
 
@@ -234,7 +234,7 @@ export default function HomePage() {
 
             <div style={styles.featureCard}>
               <div style={styles.featureIcon}>🧭</div>
-              <h3 style={styles.featureTitle}>Onboarding flows</h3>
+              <h3 style={styles.featureTitle}>Onboarding tours</h3>
               <p style={styles.featureDescription}>
                 Step-by-step tours that guide users through your product. Trigger on load, when elements appear, or manually.
               </p>
