@@ -52,6 +52,10 @@ export default function HomePage() {
             gap: 16px !important;
           }
 
+          .reviews-grid {
+            grid-template-columns: 1fr !important;
+          }
+
           .problem-grid {
             grid-template-columns: 1fr !important;
             gap: 24px !important;
@@ -120,7 +124,7 @@ export default function HomePage() {
           </div>
           
           <h1 style={styles.heroTitle}>
-            Enterprise-quality tooltips and onboarding at startup-friendly prices.
+            Enterprise-quality onboarding at startup-friendly prices.
           </h1>
 
           <p style={{...styles.heroSubtitle}} className="hero-subtitle-mobile">
@@ -158,6 +162,7 @@ export default function HomePage() {
       {/* DEMO SECTION */}
       <section style={styles.demoSection} id="demo">
         <div style={styles.container} className="demo-grid-mobile">
+          <p style={styles.demoSectionLabel}>This is how it looks to your users:</p>
           <div style={styles.demoGrid} className="screenshot-grid">
             <div style={styles.screenshot}>
               <img src="/ssleft.png" alt="Tooltip example" style={styles.screenshotImg} />
@@ -211,19 +216,52 @@ export default function HomePage() {
           <div style={styles.sectionHeader}>
             <h2 style={styles.sectionTitle}>Everything you need to guide users</h2>
             <p style={styles.sectionSubtitle}>
-              Powerful features that actually solve real problems
+              Tooltips, onboarding flows, and announcements — all in one place
             </p>
           </div>
 
           <div style={styles.featureGrid} className="feature-grid">
             <div style={styles.featureCard}>
-              <div style={styles.featureIcon}>🎯</div>
-              <h3 style={styles.featureTitle}>Point & click setup</h3>
+              <div style={styles.featureIcon}>💬</div>
+              <h3 style={styles.featureTitle}>Tooltips</h3>
               <p style={styles.featureDescription}>
-                Click any element on your page to add a tooltip. No CSS selectors, no developer needed.
+                Contextual hints on hover or click. Explain buttons, icons, form fields - right where users look.
               </p>
               <div style={styles.featureOutcome}>
-                → Launch tooltips in 5 minutes, not 5 days
+                → Instant answers, fewer &quot;how do I…?&quot; tickets
+              </div>
+            </div>
+
+            <div style={styles.featureCard}>
+              <div style={styles.featureIcon}>🧭</div>
+              <h3 style={styles.featureTitle}>Onboarding flows</h3>
+              <p style={styles.featureDescription}>
+                Step-by-step tours that guide users through your product. Trigger on load, when elements appear, or manually.
+              </p>
+              <div style={styles.featureOutcome}>
+                → New users productive same day
+              </div>
+            </div>
+
+            <div style={styles.featureCard}>
+              <div style={styles.featureIcon}>📢</div>
+              <h3 style={styles.featureTitle}>Announcements</h3>
+              <p style={styles.featureDescription}>
+                Banners for new features, updates, and announcements.
+              </p>
+              <div style={styles.featureOutcome}>
+                → Reach users without cluttering the UI
+              </div>
+            </div>
+
+            <div style={styles.featureCard}>
+              <div style={styles.featureIcon}>🎯</div>
+              <h3 style={styles.featureTitle}>Point & click editor</h3>
+              <p style={styles.featureDescription}>
+                Create tooltips, flows, and banners in the Chrome extension. Click any element - no code, no selectors.
+              </p>
+              <div style={styles.featureOutcome}>
+                → Launch in 5 minutes, not 5 days
               </div>
             </div>
 
@@ -231,21 +269,10 @@ export default function HomePage() {
               <div style={styles.featureIcon}>⚡</div>
               <h3 style={styles.featureTitle}>Instant updates</h3>
               <p style={styles.featureDescription}>
-                Change tooltip text and see it live immediately. No deployments, no waiting.
+                Change text, steps, or triggers and see it live. No deployments, no engineering tickets.
               </p>
               <div style={styles.featureOutcome}>
-                → Fix unclear help text in seconds
-              </div>
-            </div>
-
-            <div style={styles.featureCard}>
-              <div style={styles.featureIcon}>🎨</div>
-              <h3 style={styles.featureTitle}>Beautiful by default</h3>
-              <p style={styles.featureDescription}>
-                Modern, accessible tooltips that match any design. Works perfectly on mobile too.
-              </p>
-              <div style={styles.featureOutcome}>
-                → Users actually read your tooltips
+                → Fix unclear help in seconds
               </div>
             </div>
 
@@ -253,32 +280,10 @@ export default function HomePage() {
               <div style={styles.featureIcon}>📱</div>
               <h3 style={styles.featureTitle}>Works everywhere</h3>
               <p style={styles.featureDescription}>
-                One line of code. Works on WordPress, Webflow, custom apps, internal tools.
+                One line of code. WordPress, Webflow, custom apps, internal tools. Lightweight SDK.
               </p>
               <div style={styles.featureOutcome}>
-                → Add help to any page you own
-              </div>
-            </div>
-
-            <div style={styles.featureCard}>
-              <div style={styles.featureIcon}>🔄</div>
-              <h3 style={styles.featureTitle}>Smart positioning</h3>
-              <p style={styles.featureDescription}>
-                Tooltips automatically adjust position to stay visible and never block content.
-              </p>
-              <div style={styles.featureOutcome}>
-                → Zero annoying UI overlaps
-              </div>
-            </div>
-
-            <div style={styles.featureCard}>
-              <div style={styles.featureIcon}>🚀</div>
-              <h3 style={styles.featureTitle}>Lightweight SDK</h3>
-              <p style={styles.featureDescription}>
-                Under 15KB. Loads async. Won't slow down your site or hurt performance.
-              </p>
-              <div style={styles.featureOutcome}>
-                → Keep your site fast
+                → Add guidance to any page you own
               </div>
             </div>
           </div>
@@ -353,13 +358,31 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div style={styles.testimonialQuote}>
-            <p style={styles.quoteText}>
-              "We used to get 10+ support emails a day asking how to use our admin panel. 
-              After adding tooltips with iClarus, that dropped to almost zero. Best ROI we've had this year."
-            </p>
-            <div style={styles.quoteAuthor}>
-              <strong>Sarah Chen</strong> · Head of Support, TechCorp
+          <h3 style={styles.reviewsTitle}>What people say</h3>
+          <div style={styles.reviewsGrid} className="reviews-grid">
+            <div style={styles.reviewCard}>
+              <p style={styles.reviewText}>We added tooltips to our billing section last month. Support tickets for &quot;how do I cancel&quot; dropped from 15/week to like 2. Worth every penny.</p>
+              <div style={styles.reviewAuthor}><strong>Jamie M.</strong> · Strand</div>
+            </div>
+            <div style={styles.reviewCard}>
+              <p style={styles.reviewText}>Setup was quick, maybe 20 min. Our dev didn&apos;t have to touch anything which is a win. Only thing I wish there was a dark mode for the editor but honestly it&apos;s fine. Does the job.</p>
+              <div style={styles.reviewAuthor}><strong>Chris B.</strong> · FlowForge</div>
+            </div>
+            <div style={styles.reviewCard}>
+              <p style={styles.reviewText}>Tried building docs, nobody read them. Users just figure things out now.</p>
+              <div style={styles.reviewAuthor}><strong>Nina R.</strong> · Cove Systems</div>
+            </div>
+            <div style={styles.reviewCard}>
+              <p style={styles.reviewText}>Using it for our internal dashboard. Way easier to onboard new hires now.</p>
+              <div style={styles.reviewAuthor}><strong>Derek K.</strong> · Mercato Labs</div>
+            </div>
+            <div style={styles.reviewCard}>
+              <p style={styles.reviewText}>I was skeptical but we needed something our PM could edit without calling engineering. This actually works. She updates tooltips herself, no tickets.</p>
+              <div style={styles.reviewAuthor}><strong>Tom W.</strong> · VeloxHQ</div>
+            </div>
+            <div style={styles.reviewCard}>
+              <p style={styles.reviewText}>The Chrome extension is the killer feature. I literally point at an element, write a tooltip, done. No selectors, no messing with code. Our old solution took hours.</p>
+              <div style={styles.reviewAuthor}><strong>Priya S.</strong> · PineStack</div>
             </div>
           </div>
         </div>
@@ -400,7 +423,7 @@ export default function HomePage() {
             </div>
           </div>
           <div style={styles.footerCopyright}>
-            © 2025 iClarus. All rights reserved.
+            © 2026 iClarus. All rights reserved.
           </div>
         </div>
       </footer>
@@ -507,6 +530,14 @@ const styles = {
   demoSection: {
     padding: '60px 20px',
     background: 'white',
+  },
+  demoSectionLabel: {
+    textAlign: 'center' as const,
+    fontSize: '18px',
+    fontWeight: 600,
+    color: colors.textLight,
+    margin: '0 auto 24px',
+    maxWidth: '1400px',
   },
   demoGrid: {
     display: 'grid',
@@ -762,23 +793,34 @@ const styles = {
     fontSize: '13px',
     color: '#64748b',
   },
-  testimonialQuote: {
-    maxWidth: '800px',
+  reviewsTitle: {
+    fontSize: '22px',
+    fontWeight: 600,
+    color: '#0f172a',
+    marginBottom: '24px',
+    textAlign: 'center' as const,
+  },
+  reviewsGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+    gap: '20px',
+    maxWidth: '1100px',
     margin: '0 auto',
-    padding: '36px 28px',
+  },
+  reviewCard: {
+    padding: '24px 20px',
     background: '#f8f9ff',
-    borderRadius: '16px',
+    borderRadius: '12px',
     border: '1px solid #e0e7ff',
   },
-  quoteText: {
-    fontSize: '17px',
-    lineHeight: 1.7,
+  reviewText: {
+    fontSize: '15px',
+    lineHeight: 1.6,
     color: '#0f172a',
-    marginBottom: '20px',
-    fontStyle: 'italic',
+    marginBottom: '16px',
   },
-  quoteAuthor: {
-    fontSize: '14px',
+  reviewAuthor: {
+    fontSize: '13px',
     color: '#64748b',
   },
 
