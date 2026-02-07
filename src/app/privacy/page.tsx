@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         <section style={styles.section}>
           <h2 style={styles.h2}>1. Introduction</h2>
           <p style={styles.p}>
-            iClarus (“we”, “our”, or “the product”) provides tooltips, announcements, and onboarding flows for websites. This Privacy Policy describes how we collect, use, and disclose information when you use our website (iClarus.dev), the iClarus Chrome extension, and related services. By using our product, you agree to this policy.
+            iClarus (“we”, “our”, or “the product”) provides tooltips, announcements, and onboarding tours for websites. This Privacy Policy describes how we collect, use, and disclose information when you use our website (iClarus.dev), the iClarus Chrome extension, and related services. By using our product, you agree to this policy.
           </p>
         </section>
 
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           <h3 style={styles.h3}>Website and dashboard</h3>
           <ul style={styles.ul}>
             <li><strong>Account data:</strong> When you sign in with Google, we receive your email address and a unique user identifier from Google (via Supabase Auth). We use this to associate your account with your projects.</li>
-            <li><strong>Project data:</strong> For each project you create we store: project ID, website URL, configuration (tooltips, banners, onboarding flows - selectors, content, placement, steps), and an optional plugin authorization code used to link the Chrome extension to your project.</li>
+            <li><strong>Project data:</strong> For each project you create we store: project ID, website URL, configuration (tooltips, banners, onboarding tours - selectors, content, placement, steps), and an optional plugin authorization code used to link the Chrome extension to your project.</li>
           </ul>
           <h3 style={styles.h3}>Chrome extension</h3>
           <ul style={styles.ul}>
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
           <ul style={styles.ul}>
             <li>To provide and operate the service (dashboard, extension, and SDK).</li>
             <li>To associate your projects with your account and to sync configuration across the dashboard and the Chrome extension.</li>
-            <li>To allow you to manage tooltips, announcements, and onboarding flows for your websites.</li>
+            <li>To allow you to manage tooltips, announcements, and onboarding tours for your websites.</li>
             <li>We do not use your data for advertising, and we do not sell or rent your data to third parties, data brokers, or advertisers.</li>
           </ul>
         </section>
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
         <section style={styles.section}>
           <h2 style={styles.h2}>6. Chrome Web Store - User Data and Limited Use</h2>
           <p style={styles.p}>
-            Our use of information received from Google APIs (if any) and our handling of user data in the iClarus Chrome extension adhere to the Chrome Web Store User Data Policy, including the <strong>Limited Use</strong> requirements. We use data only to provide and improve the single purpose of the extension: managing tooltips, announcements, and onboarding flows on websites you control. We do not use data for personalized advertising, and we do not transfer or sell user data to third parties for advertising or similar purposes.
+            Our use of information received from Google APIs (if any) and our handling of user data in the iClarus Chrome extension adhere to the Chrome Web Store User Data Policy, including the <strong>Limited Use</strong> requirements. We use data only to provide and improve the single purpose of the extension: managing tooltips, announcements, and onboarding tours on websites you control. We do not use data for personalized advertising, and we do not transfer or sell user data to third parties for advertising or similar purposes.
           </p>
         </section>
 

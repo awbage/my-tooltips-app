@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "iClarus — Tooltips, announcements & onboarding",
-  description: "Add tooltips, announcements and onboarding flows to any website.",
+  description: "Add tooltips, announcements and onboarding tours to any website.",
   icons: {
     icon: "/icon128.png",
     apple: "/icon128.png",
