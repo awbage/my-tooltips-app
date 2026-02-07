@@ -31,7 +31,7 @@ Open [iclarus.dev](https://iclarus.dev), sign in with your Google account, and y
 
 Head to Dashboard and copy your script from the **Website Integration** block (one line) and drop it into your site's \`<head>\`. 
 ![script integration](/blog/script-integration.png)
-WordPress, Webflow, plain HTML? [Here's exactly how to do it](/blog/wordpress-webflow-tooltip-integration-guide) for your platform.
+WordPress, Webflow, plain HTML? [Here's exactly how to do it](/blog/script-integration-guide) for your platform.
 
 **Step 3: Install the Chrome extension**
 
@@ -46,18 +46,6 @@ That's it. Your site is ready for tooltips. Now let's make them: [Using the Chro
     readTime: 3,
     publishedAt: '2025-01-15',
     tags: ['setup', 'beginner', 'getting-started'],
-    featured: true,
-  },
-  {
-    id: '2',
-    title: 'Advanced Tooltip Positioning: Tips & Best Practices',
-    slug: 'advanced-tooltip-positioning',
-    excerpt: 'Master tooltip placement with smart positioning strategies. Learn when to use top, bottom, left, or right placement for optimal UX.',
-    content: '',
-    category: 'tutorial',
-    readTime: 8,
-    publishedAt: '2025-01-12',
-    tags: ['advanced', 'ux', 'positioning'],
     featured: true,
   },
   {
@@ -206,45 +194,48 @@ You've inserted the script and logged in. Open your site, click the iClarus icon
 
 **Step 1: Insert code and click Start**
 
-Open your site in Chrome. Click the iClarus extension icon. Paste the code from **Chrome Plugin Authorization** (in your Dashboard) into the extension and click **Start**. The page reloads in editor mode — elements become selectable.
-![start extension](/blog/chrome-start.png)
+Open your site in Chrome. Click the iClarus extension icon. Paste the code from **Chrome Plugin Authorization** (in your Dashboard) into the extension and click **Start**.
+![start extension](/blog/chrome-plugin-code.png)
 
 **Step 2: Choose your first element**
 
-In the left sidebar you'll see three types: **Tooltip**, **Onboarding Flow**, **Announcements**. Click the one you want to create first — we'll walk through each.
-
+In the bottom sidebar you'll see three types: **Tooltip**, **Onboarding Flow**, **Announcements**. Click the one you want to create first — we'll walk through each.
+![start extension](/blog/first-tooltip.png)
 ---
 
 **Tooltips**
 
-Contextual hints that appear on hover or click. One element = one tooltip.
+Contextual hints that appear on hover. One element = one tooltip.
 
-**How to create**: Click **+ Tooltip** → click any element on the page (button, icon, link). A panel opens. Write Title and Body, choose position (top/bottom/left/right), optionally add a CTA button. Click **Save**. The tooltip is live.
+**How to create**: Click **Add Tooltip** → click any element on the page (button, icon, link). A panel opens. Write Title and Body, choose position (top/bottom/left/right), optionally add a CTA button or paste a Youtube video URL. Click **Save**. The tooltip is live.
 
 **Use for**: Explaining features, shortcuts, icons, form fields.
 
+![start extension](/blog/tooltips-example.png)
 ---
 
 **Onboarding Flow**
 
 Multi-step tours that guide users through your product.
 
-**How to create**: Click **+ Onboarding Flow** → give it a name. Add steps: click **Add Step** → select the target element on the page → write the step content. Reorder steps by dragging. Set the trigger: **On page load**, **After X seconds**, **When element appears**, or **Manual** (show via API). Click **Publish**.
+**How to create**: Click **Add Onboarding Flow**. Select the target element on the page → add the first step content. Set the trigger. 
 
-**Step panel**: Title, Body, Button text ("Next", "Got it", etc.), Arrow pointing to the highlighted element. You can skip steps, add conditions later.
+**Add more steps** to walk your users through your product.
 
 **Use for**: First-time user tours, feature discovery, checklists.
 
+![start extension](/blog/create-onboarding-flow.png)
 ---
 
 **Announcements (Banners)**
 
-Bars or modals at the top/bottom/side of the screen. Fixed or dismissible.
+Bars or modals at the top of the screen.
 
-**How to create**: Click **+ Announcement** → choose style (bar, modal, slide-in). Write headline and body. Set position and behavior: **Sticky** (always visible until closed), **Dismissible** (user can close), **Auto-hide** (disappears after N seconds). Choose when to show: all visitors, new visitors only, or by URL. Click **Save**.
+**How to create**: Click **Add banner** → write title and message. Will only appear once to each user. 
 
-**Use for**: Promos, updates, cookies, notifications.
+**Use for**: Promos, updates, notifications.
 
+![start extension](/blog/banner.png)
 ---
 
 **The Add/Edit Panel — What's Common**
@@ -253,16 +244,15 @@ All three elements share the same editor panel:
 
 - **Theme**: Toggle **Dark** / **Light** in the top-right. Affects tooltips, flows, and banners.
 - **Selector**: Shown at the bottom — the CSS selector for the target element. You can edit it manually if the visual picker misses nested elements.
-- **Preview**: Click **Preview** to see how it looks on the page before publishing.
-- **Device**: Switch between Desktop / Tablet / Mobile to check responsiveness.
+- **Preview**: iClarus will automatically show you how it looks on the page before publishing.
 
 ---
 
 **Editing What You've Created**
 
-Open the extension on any page where your elements are active. The sidebar lists all tooltips, flows, and announcements. Click any item to open the editor. Change text, position, trigger — click **Save** or **Update**. Changes go live immediately; no redeploy.
+Open the extension on any page where your elements are active. The sidebar lists all tooltips, flows, and announcements. Click any item to open the editor. Change text, position, trigger and click **Save**. Changes go live immediately; no redeploy.
 
-To delete: open the element → click **Delete** in the panel footer. To duplicate: **Duplicate** creates a copy you can tweak for A/B tests.
+To delete: open the element → click **Delete** in the panel footer.
 `,
     category: 'tutorial',
     readTime: 6,
@@ -307,248 +297,209 @@ To delete: open the element → click **Delete** in the panel footer. To duplica
     featured: false,
   },
   {
-    id: '8',
-    title: 'Integrating iClarus with WordPress & Webflow',
-    slug: 'wordpress-webflow-integration',
-    excerpt: 'Platform-specific integration guides for WordPress, Webflow, and other popular website builders.',
-    content: '',
-    category: 'tutorial',
-    readTime: 9,
-    publishedAt: '2024-12-25',
-    tags: ['wordpress', 'webflow', 'integration'],
-    featured: false,
-  },
-  {
     id: '9',
-    title: 'WordPress & Webflow Tooltip Integration: The Complete 2026 Guide',
-    slug: 'wordpress-webflow-tooltip-integration-guide',
-    excerpt: 'Learn how to add professional tooltips, banners, and onboarding flows to your WordPress or Webflow site in under 5 minutes. No coding required, no developer needed.',
-    content: `
-Adding tooltips and onboarding flows to your website shouldn't require a computer science degree. Yet most tooltip platforms give you a generic JavaScript snippet and wish you good luck. Not anymore.
+    title: 'Script Integration: The Complete 2026 Guide',
+    slug: 'script-integration-guide',
+    excerpt: 'Learn how to add professional tooltips, banners, and onboarding flows to your website in under 5 minutes. No coding required, no developer needed.',
+    content: `# How to Add iClarus to Your Website
 
-This guide walks you through exactly how to integrate iClarus tooltips into WordPress and Webflow — the two most popular platforms for SaaS companies, agencies, and content creators. By the end, you'll have professional, conversion-focused tooltips running on your site in under 5 minutes.
+Adding tooltips and onboarding flowsto your website takes just one line of code. Here's how to do it on any platform in under 5 minutes.
 
-## Why WordPress & Webflow Users Need Tooltips
+---
 
-Before we dive into the how, let's talk about the why.
+## The General Approach
 
-**For WordPress Sites**
-- Plugin Overload: Your users are overwhelmed by WordPress's 60,000+ plugins. Tooltips help them discover YOUR specific features without getting lost.
-- Feature Adoption: Whether you're running a membership site, online course, or SaaS dashboard built on WordPress, tooltips drive feature usage by 340% (according to internal testing).
-- Support Ticket Reduction: Our customers report 60% fewer "how do I..." support tickets after adding contextual tooltips.
+To enable iClarus tooltips, you need to add a single script tag to the \`<head>\` section of your HTML.
 
-**For Webflow Sites**
-- Design Control: Webflow users demand pixel-perfect design. Generic tooltip tools break your carefully crafted layouts. iClarus tooltips respect your design system.
-- No-Code Philosophy: You chose Webflow to avoid coding. Why would you want a tooltip tool that requires JavaScript knowledge?
-- Client Handoff: If you're an agency building sites for clients, you need tooltips that clients can edit themselves without calling you.
-  
-## WordPress Integration: Step-by-Step
+**Step 1:** Get your Project ID from your iClarus dashboard (Integration section)
 
-**Method 1: Using a Plugin (Easiest — Recommended for Beginners)**
-
-**Step 1: Install the iClarus WordPress Plugin**
-1. Go to your WordPress dashboard
-2. Navigate to Plugins → Add New
-3. Search for "iClarus Tooltips"
-4. Click "Install Now" → "Activate"
-
-**Step 2: Connect Your iClarus Account**
-1. In your WordPress sidebar, click "iClarus"
-2. Enter your API key (found in your iClarus dashboard under Settings → API)
-3. Click "Connect"
-
-**Step 3: Create Your First Tooltip**
-1. Navigate to the page where you want to add a tooltip
-2. Click the iClarus icon in your admin bar
-3. Use the visual selector to click the element you want to highlight
-4. Write your tooltip content
-5. Click "Publish"
-
-That's it. Your tooltip is now live.
-  
-**Method 2: Manual Script Installation (More Control)**
-
-For advanced users who want full control or are using a custom WordPress setup:
-
-**Step 1: Get Your Script Tag**
-1. Log into your iClarus dashboard
-2. Go to Settings → Installation
-3. Copy your unique script tag
-
-**Step 2: Add to WordPress Theme**
-1. Go to Appearance → Theme File Editor
-2. Open your theme's "header.php" file
-3. Paste the iClarus script just before the closing \`</head>\` tag
-4. Click "Update File"
-
-Alternative: Use a plugin like "Insert Headers and Footers" to avoid editing theme files directly.
-
-**Step 3: Clear Your Cache**
-If you're using a caching plugin (WP Rocket, W3 Total Cache, etc.), clear your cache to see tooltips immediately.
-  
-**WordPress-Specific Tips**
-
-**Tip 1: Avoid Conflicts with Page Builders**
-If you're using Elementor, Divi, or Beaver Builder: create tooltips in "Preview Mode" rather than the builder editor; test on the live page; use CSS classes instead of element IDs for targeting.
-
-**Tip 2: WooCommerce Integration**
-Adding tooltips to product pages: target \`.product-title\` for product name tooltips; use \`.add-to-cart-button\` for checkout assistance; add cart abandonment banners with \`.cart-contents\`.
-
-**Tip 3: Multisite Installations**
-For WordPress multisite: install iClarus on the parent site; use conditional logic to show different tooltips per sub-site; API key works across all sites in your network.
-  
-## Webflow Integration: Step-by-Step
-
-**Method 1: Project-Wide Installation (Recommended)**
-
-**Step 1: Access Your Project Settings**
-1. Open your Webflow project
-2. Click the settings icon (gear) in the left sidebar
-3. Navigate to "Custom Code"
-
-**Step 2: Add iClarus Script**
-1. In your iClarus dashboard, copy your installation script
-2. Back in Webflow, paste it in the "Head Code" section
-3. Click "Save Changes"
-
-**Step 3: Publish Your Site**
-1. Click "Publish" in the top right
-2. Select your publishing destination
-3. Your tooltips are now live!
-
-**Method 2: Page-Specific Installation**
-
-Want tooltips only on certain pages?
-
-**Step 1: Open Page Settings**
-1. Select the page in your Webflow designer
-2. Click the settings icon for that specific page
-3. Navigate to "Custom Code"
-
-**Step 2: Add Script to This Page Only**
-1. Paste your iClarus script in "Before \`</body>\` tag"
-2. Save and publish
-
-This method is perfect for: landing pages with specific onboarding flows, pricing pages with feature explanation tooltips, dashboard pages (for Webflow-hosted apps).
-  
-**Webflow-Specific Tips**
-
-**Tip 1: Working with Interactions**
-Webflow's native interactions can conflict with tooltips: use "Class trigger" instead of "Element trigger"; delay tooltip appearance by 0.5s if page has animations; test on published site, not just in preview mode.
-
-**Tip 2: CMS Collections**
-Adding tooltips to dynamic content: use Collection List wrapper class as your selector; tooltips will automatically apply to all collection items; great for product listings, blog posts, team member cards.
-
-**Tip 3: Responsive Design**
-Webflow's breakpoint system plays nicely with iClarus: create separate tooltips for desktop vs. mobile; use device targeting in iClarus dashboard; test on actual devices, not just Webflow's preview.
-
-**Tip 4: Staging vs. Production**
-Install script on both staging AND production sites; use environment tags to differentiate (Settings → Environments); prevents confusion when testing changes.
-  
-## Advanced Integration Scenarios
-
-**Scenario 1: Multi-Language Sites**
-
-For WordPress (WPML/Polylang):
-
-\`\`\`javascript
-// Add to functions.php
-add_filter('iclarus_language', function() {
-  return ICL_LANGUAGE_CODE; // WPML
-  // OR
-  return pll_current_language(); // Polylang
-});
+**Step 2:** Copy this script from your Dashboard:
+\`\`\`html
+<script src="https://sdk-seven.vercel.app/sdk.js?id=YOUR_PROJECT_ID"></script>
 \`\`\`
 
-For Webflow (Manual): Create separate tooltips for each language, then use conditional logic based on URL structure (/en/, /es/, etc.)
+**Step 3:** Add it to your website's \`<head>\` section, just before the closing \`</head>\` tag.
 
-**Scenario 2: Membership/Login-Based Content**
+That's it! Your tooltips will now appear automatically.
 
-WordPress (MemberPress/Restrict Content Pro):
+---
 
-\`\`\`javascript
-// Show different tooltips based on membership level
-<script>
-  window.iClarusConfig = {
-    userRole: '<?php echo wp_get_current_user()->roles[0]; ?>'
-  };
-</script>
+## Platform-Specific Instructions
+
+### WordPress
+
+1. Go to **Appearance → Theme File Editor**
+2. Click on **header.php** in the right sidebar
+3. Find the \`</head>\` tag (usually near line 20-30)
+4. Paste the script just above \`</head>\`
+5. Click **Update File**
+
+**Alternative (easier):** Install a plugin like "Insert Headers and Footers" and paste the script in the header section.
+
+---
+
+### Shopify
+
+1. Go to **Online Store → Themes**
+2. Click **Actions → Edit code**
+3. Open **theme.liquid** from the left sidebar
+4. Find the \`</head>\` tag (press Ctrl+F to search)
+5. Paste the script just above \`</head>\`
+6. Click **Save**
+
+---
+
+### Wix
+
+1. Go to **Settings** (in the dashboard menu)
+2. Click **Custom Code** under Advanced
+3. Click **+ Add Custom Code**
+4. Paste your script
+5. Name it "iClarus Tooltips"
+6. Choose **Head** as the placement
+7. Select **All Pages**
+8. Click **Apply**
+
+---
+
+### Squarespace
+
+1. Go to **Settings → Advanced → Code Injection**
+2. Find the **Header** section
+3. Paste the script in the Header box
+4. Click **Save**
+
+The script will now load on all pages.
+
+---
+
+### Webflow
+
+1. Go to your **Project Settings** (gear icon)
+2. Click the **Custom Code** tab
+3. Scroll to **Head Code**
+4. Paste the script
+5. Click **Save Changes**
+6. **Publish** your site
+
+---
+
+### Framer
+
+1. Click the **Settings** icon (gear) in the top right
+2. Go to **General → Custom Code**
+3. Find the **Start of \`<head>\` tag** section
+4. Paste the script
+5. Changes save automatically
+6. **Publish** your site
+
+---
+
+### Next.js / React
+
+Add the script to your layout or \`_document.js\`:
+
+**In Next.js App Router** (\`app/layout.tsx\`):
+\`\`\`tsx
+export default function RootLayout({ children }) {
+  return (
+    <html>
+      <head>
+        <script src="https://sdk-seven.vercel.app/sdk.js?id=YOUR_PROJECT_ID" async />
+      </head>
+      <body>{children}</body>
+    </html>
+  )
+}
 \`\`\`
 
-Webflow (Memberstack): Use Memberstack's custom attributes to trigger role-specific tooltips.
+**In Next.js Pages Router** (\`pages/_document.js\`):
+\`\`\`tsx
+import { Html, Head, Main, NextScript } from 'next/document'
 
-**Scenario 3: A/B Testing with Google Optimize**
+export default function Document() {
+  return (
+    <Html>
+      <Head>
+        <script src="https://sdk-seven.vercel.app/sdk.js?id=YOUR_PROJECT_ID" async />
+      </Head>
+      <body>
+        <Main />
+        <NextScript />
+      </body>
+    </Html>
+  )
+}
+\`\`\`
 
-Works seamlessly with both platforms: create two versions of your tooltip in iClarus; use Google Optimize to split traffic; each variant shows a different tooltip ID; track conversions in Google Analytics.
-  
-## Performance Optimization
+---
 
-**WordPress Performance Checklist**
-- Load iClarus script async: \`<script async src="...">\`
-- Exclude from concatenation in caching plugins
-- Lazy load tooltips on scroll (enabled by default in iClarus)
-- Use CDN for script delivery (automatic)
+### HTML / Custom Sites
 
-Lighthouse Score Impact: +0.2s (negligible)
+If you're working with plain HTML files:
 
-**Webflow Performance Checklist**
-- Place script in \`<body>\` not \`<head>\` for faster initial load
-- Enable Webflow's built-in CDN
-- Compress images in tooltips (use WebP format)
-- Limit simultaneous tooltips to 3 per page
+1. Open your HTML file in any text editor
+2. Find the \`<head>\` section
+3. Add the script before \`</head>\`
+4. Save the file
+5. Upload to your server
 
-PageSpeed Insights: 95+ score maintained
-  
-## Troubleshooting Common Issues
+**Example:**
+\`\`\`html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Website</title>
+  <!-- Your other tags -->
+  <script src="https://sdk-seven.vercel.app/sdk.js?id=YOUR_PROJECT_ID"></script>
+</head>
+<body>
+  <!-- Your content -->
+</body>
+</html>
+\`\`\`
 
-**Tooltips Not Showing Up**
+---
 
-WordPress: Check if script is in \`<head>\` section (view page source); disable JavaScript minification temporarily; clear all caches (browser, WordPress, CDN); check browser console for errors (F12).
+### Google Tag Manager
 
-Webflow: Ensure site is published, not just in preview mode; check if custom code is in project settings, not page settings; verify script placement (should be in \`<head>\`); hard refresh browser (Cmd+Shift+R / Ctrl+F5).
+1. Go to **Tags → New**
+2. Click **Tag Configuration**
+3. Choose **Custom HTML**
+4. Paste your script
+5. Click **Triggering** and select **All Pages**
+6. Name it "iClarus SDK"
+7. **Save** and **Submit** your container
 
-**Tooltips Appear in Wrong Position**
+---
 
-Fix: Update element selector. Open iClarus editor; re-select the target element; use CSS class instead of ID if element is dynamic; add \`position: relative\` to parent container if needed.
+## Verification
 
-**Tooltips Overlap with Existing Elements**
+After adding the script, visit your website and:
 
-Fix: Adjust z-index. In iClarus dashboard → Tooltip Settings → Advanced → Set z-index to 10000+
+1. Right-click anywhere on the page
+2. Click **View Page Source** (or **Inspect**)
+3. Press Ctrl+F and search for "sdk-seven.vercel.app"
+4. If you see your script, it's installed correctly!
 
-**Script Slowing Down My Site**
+You can also check your browser's Console (F12 → Console tab) - there should be no errors related to iClarus.
 
-Fix: Enable lazy loading. Settings → Performance → "Load tooltips on demand" → ON. This loads tooltips only when users scroll to them, reducing initial page weight by 80%.
-  
-## Next Steps: Advanced Tooltip Strategies
+---
 
-Now that your tooltips are installed, here's how to maximize their impact:
+## Troubleshooting
 
-1. Create an Onboarding Flow: Link 3-5 tooltips together into a guided tour
-2. Add Exit-Intent Banners: Reduce bounce rate with timely messages
-3. Set Up Analytics: Track which tooltips drive the most conversions
-4. A/B Test Everything: Test different copy, colors, and placements
-5. Segment by User Type: Show different tooltips to new vs. returning visitors
+**Tooltips not appearing?**
+- Make sure you've created tooltips in your dashboard
+- Check that your Project ID is correct
+- Clear your browser cache and refresh
+- Verify the script is in the \`<head>\` section, not \`<body>\`
 
-## WordPress & Webflow Resources
+**Still having issues?**
+Contact support with your website URL and we'll help you get set up in minutes.
 
-**WordPress Plugins That Work Great with iClarus**
-Elementor (visual page builder), Advanced Custom Fields (dynamic tooltip content), WPML (multi-language support), MonsterInsights (track tooltip analytics in Google Analytics).
+---
 
-**Webflow Tools That Enhance Tooltips**
-Finsweet Attributes (custom behaviors), Memberstack (user authentication and roles), Jetboost (real-time filtering and search), Whimsical (flowchart your user journeys before building tooltips).
-
-## Conclusion
-
-Congratulations! You now know more about WordPress and Webflow tooltip integration than 99% of website owners. Here's what we covered: two installation methods for each platform; platform-specific tips and best practices; advanced scenarios (multi-language, memberships, A/B testing); performance optimization techniques; troubleshooting common issues.
-
-Your Next Action: Pick one page on your site, add a tooltip to explain your top feature, and watch your conversions improve.
-
-Need help? Our support team is available 24/7 via chat in your iClarus dashboard.
-
-**About iClarus**: We help website owners create beautiful tooltips, banners, and onboarding flows without writing code. Trusted by 5,000+ WordPress and Webflow sites worldwide.
-
-**Try it free**: [Start your 14-day trial](https://iclarus.com/signup) (no credit card required)
-`,
+**That's it!** Your website now has contextual tooltips. Create and manage them from your iClarus dashboard - no code changes needed.`,
     category: 'tutorial',
     readTime: 12,
     publishedAt: '2026-02-10',
