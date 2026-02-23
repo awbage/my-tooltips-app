@@ -35,7 +35,7 @@ WordPress, Webflow, plain HTML? [Here's exactly how to do it](/blog/script-integ
 
 **Step 3: Install the Chrome extension**
 
-Grab the iClarus extension from the Chrome Web Store. Sign in with the code from **Chrome Plugin Authorization**.
+Grab the iClarus extension from the [Chrome Web Store](https://chromewebstore.google.com/detail/iclarus/kmhjpmmkdcaleeggipffgpplcededjdh). Sign in with the code from **Chrome Plugin Authorization**.
 ![plugin authorization](/blog/chrome-plugin.png)
 This is your visual editor - you'll create tooltips by pointing and clicking, no code needed.
 ![plugin code](/blog/chrome-plugin-code.png)
