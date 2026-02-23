@@ -694,7 +694,15 @@ export default function DashboardPage() {
               <div style={s.cardIcon}>🔑</div>
               <div>
                 <h3 style={s.cardTitle}>Chrome Plugin Authorization</h3>
-                <p style={s.cardDesc}>Use this code to authenticate your Chrome extension. [Download here](https://chromewebstore.google.com/detail/iclarus/kmhjpmmkdcaleeggipffgpplcededjdh) - https://chromewebstore.google.com/detail/iclarus/kmhjpmmkdcaleeggipffgpplcededjdh</p>
+                <p style={s.cardDesc}>Use this code to authenticate your Chrome extension</p>
+                <a
+                  href="https://chromewebstore.google.com/detail/iclarus/kmhjpmmkdcaleeggipffgpplcededjdh"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={s.cardLink}
+                >
+                  Open iClarus in Chrome Web Store ↗
+                </a>
               </div>
             </div>
             
@@ -997,6 +1005,18 @@ const s = {
     fontSize: '14px',
     color: '#6b7280',
     margin: 0,
+  },
+  cardLink: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+    marginTop: '6px',
+    fontSize: '13px',
+    fontWeight: 500,
+    color: '#4f46e5',
+    textDecoration: 'none',
+    textUnderlineOffset: '2px',
+    cursor: 'pointer',
   },
   codeBlock: {
     background: '#1f2937',
