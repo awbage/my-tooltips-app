@@ -85,7 +85,16 @@ export default function BlogArticlePage() {
                     th: ({ children }) => <th style={s.th}>{children}</th>,
                     td: ({ children }) => <td style={s.td}>{children}</td>,
                     blockquote: ({ children }) => <blockquote style={s.blockquote}>{children}</blockquote>,
-                    a: ({ href, children }) => <a href={href} style={s.link}>{children}</a>,
+                    a: ({ href, children }) => (
+                      <a
+                        href={href}
+                        style={s.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {children}
+                      </a>
+                    ),
                     img: ({ src, alt }) => <img src={src} alt={alt ?? ''} style={s.img} />,
                   }}
                 >
