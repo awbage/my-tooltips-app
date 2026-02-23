@@ -694,7 +694,7 @@ export default function DashboardPage() {
               <div style={s.cardIcon}>🔑</div>
               <div>
                 <h3 style={s.cardTitle}>Chrome Plugin Authorization</h3>
-                <p style={s.cardDesc}>Use this code to authenticate your Chrome extension. Download here - https://chromewebstore.google.com/detail/iclarus/kmhjpmmkdcaleeggipffgpplcededjdh</p>
+                <p style={s.cardDesc}>Use this code to authenticate your Chrome extension. [Download here](https://chromewebstore.google.com/detail/iclarus/kmhjpmmkdcaleeggipffgpplcededjdh) - https://chromewebstore.google.com/detail/iclarus/kmhjpmmkdcaleeggipffgpplcededjdh</p>
               </div>
             </div>
             
