@@ -733,6 +733,14 @@ export default function DashboardPage() {
               <div>
                 <h3 style={s.cardTitle}>Website Integration</h3>
                 <p style={s.cardDesc}>Add this script to your website's &lt;head&gt;</p>
+                <a
+                  href="/blog/script-integration-guide"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={s.cardLink}
+                >
+                  Read the integration guide ↗
+                </a>
               </div>
             </div>
             
