@@ -9,6 +9,8 @@ import { createClient } from '../lib/supabase'
 export default function PricingPage() {
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('yearly')
   const [user, setUser] = useState<User | null>(null)
+  const [selectedPlan, setSelectedPlan] = useState<'basic' | 'pro' | 'lifetime' | null>(null)
+  const [showModal, setShowModal] = useState(false)
   const supabase = createClient()
 
   const isYearly = billingPeriod === 'yearly'
@@ -21,7 +23,7 @@ export default function PricingPage() {
     checkUser()
   }, [supabase])
 
-  async function handlePlanClick() {
+  async function handleFreeClick() {
     if (!user) {
       await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -31,9 +33,65 @@ export default function PricingPage() {
       })
       return
     }
-    // If already logged in, keep CTA a no-op for now or navigate to dashboard
     window.location.href = '/dashboard'
   }
+
+  async function handlePaidPlanClick(plan: 'basic' | 'pro' | 'lifetime') {
+    if (!user) {
+      await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      })
+      return
+    }
+    setSelectedPlan(plan)
+    setShowModal(true)
+  }
+
+  useEffect(() => {
+    if (!showModal || selectedPlan !== 'basic' || isYearly) return
+
+    const containerId = 'paypal-button-container-basic-monthly'
+    const container = document.getElementById(containerId)
+    if (!container) return
+    container.innerHTML = ''
+
+    const renderButtons = () => {
+      const paypal = (window as any).paypal
+      if (!paypal) return
+      paypal
+        .Buttons({
+          style: {
+            shape: 'pill',
+            color: 'silver',
+            layout: 'vertical',
+            label: 'subscribe',
+          },
+          createSubscription: function (data: any, actions: any) {
+            return actions.subscription.create({
+              plan_id: 'P-9DS82622VG365411ANGQ4RAY',
+            })
+          },
+          onApprove: function (data: any) {
+            alert(data.subscriptionID)
+          },
+        })
+        .render(`#${containerId}`)
+    }
+
+    if (!(window as any).paypal) {
+      const script = document.createElement('script')
+      script.src =
+        'https://www.paypal.com/sdk/js?client-id=AXxeL6s0siJRUbhBdHzrZn92jIpb1S_EPfTwzE0sGbp81haHgi4AEqQfZ7R6hVe_0p5s-Ms1SXzkP0aw&vault=true&intent=subscription'
+      ;(script as any).dataset = { sdkIntegrationSource: 'button-factory' }
+      script.onload = renderButtons
+      document.body.appendChild(script)
+    } else {
+      renderButtons()
+    }
+  }, [showModal, selectedPlan, isYearly])
 
   return (
     <>
@@ -121,7 +179,7 @@ export default function PricingPage() {
             </ul>
             <button
               type="button"
-              onClick={handlePlanClick}
+              onClick={handleFreeClick}
               style={{ ...styles.button, ...styles.buttonSecondary }}
             >
               Get started for free
@@ -152,7 +210,7 @@ export default function PricingPage() {
             </ul>
             <button
               type="button"
-              onClick={handlePlanClick}
+              onClick={() => handlePaidPlanClick('basic')}
               style={{ ...styles.button, ...styles.buttonPrimary }}
             >
               Start 7-day free trial
@@ -182,10 +240,10 @@ export default function PricingPage() {
             </ul>
             <button
               type="button"
-              onClick={handlePlanClick}
+              onClick={() => handlePaidPlanClick('pro')}
               style={{ ...styles.button, ...styles.buttonSecondary }}
             >
-              Upgrade to Pro
+              Start 7-day free trial
             </button>
           </div>
 
@@ -204,13 +262,47 @@ export default function PricingPage() {
             </ul>
             <button
               type="button"
-              onClick={handlePlanClick}
+              onClick={() => handlePaidPlanClick('lifetime')}
               style={{ ...styles.button, ...styles.buttonSecondary }}
             >
               Get lifetime access
             </button>
           </div>
         </section>
+
+        {showModal && selectedPlan && (
+          <div style={styles.modalBackdrop} onClick={() => setShowModal(false)}>
+            <div
+              style={styles.modal}
+              onClick={(e) => {
+                e.stopPropagation()
+              }}
+            >
+              <button
+                type="button"
+                style={styles.modalClose}
+                onClick={() => setShowModal(false)}
+              >
+                ×
+              </button>
+              <h2 style={styles.modalTitle}>
+                {selectedPlan === 'basic' && 'Basic plan'}
+                {selectedPlan === 'pro' && 'Pro plan'}
+                {selectedPlan === 'lifetime' && 'Lifetime access'}
+              </h2>
+              {selectedPlan !== 'lifetime' && (
+                <p style={styles.modalText}>7-day free trial. You will not be charged today.</p>
+              )}
+              {selectedPlan === 'basic' && !isYearly ? (
+                <div id="paypal-button-container-basic-monthly" />
+              ) : (
+                <p style={styles.modalNote}>
+                  Online checkout for this plan is coming soon. Please contact us to upgrade.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
       </main>
     </>
   )
@@ -367,6 +459,49 @@ const styles: Record<string, React.CSSProperties> = {
   buttonSecondary: {
     background: '#f3f4f6',
     color: colors.text,
+  },
+  modalBackdrop: {
+    position: 'fixed' as const,
+    inset: 0,
+    background: 'rgba(15,23,42,0.55)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1000,
+  },
+  modal: {
+    background: '#ffffff',
+    borderRadius: '16px',
+    padding: '24px 24px 28px',
+    width: '100%',
+    maxWidth: '420px',
+    boxShadow: '0 20px 60px rgba(15,23,42,0.35)',
+    position: 'relative' as const,
+  },
+  modalClose: {
+    position: 'absolute' as const,
+    top: '12px',
+    right: '12px',
+    border: 'none',
+    background: 'transparent',
+    fontSize: '20px',
+    cursor: 'pointer',
+    color: colors.textLight,
+  },
+  modalTitle: {
+    fontSize: '20px',
+    fontWeight: 600,
+    marginBottom: '8px',
+    color: colors.text,
+  },
+  modalText: {
+    fontSize: '14px',
+    color: colors.textLight,
+    marginBottom: '16px',
+  },
+  modalNote: {
+    fontSize: '13px',
+    color: colors.textLight,
   },
 }
 
