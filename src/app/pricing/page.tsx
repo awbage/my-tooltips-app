@@ -85,7 +85,9 @@ export default function PricingPage() {
       const script = document.createElement('script')
       script.src =
         'https://www.paypal.com/sdk/js?client-id=AXxeL6s0siJRUbhBdHzrZn92jIpb1S_EPfTwzE0sGbp81haHgi4AEqQfZ7R6hVe_0p5s-Ms1SXzkP0aw&vault=true&intent=subscription'
-      ;(script as any).dataset = { sdkIntegrationSource: 'button-factory' }
+    
+      script.setAttribute('data-sdk-integration-source', 'button-factory')
+    
       script.onload = renderButtons
       document.body.appendChild(script)
     } else {
