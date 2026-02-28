@@ -6,6 +6,40 @@ import Header from '../components/header'
 import { colors } from '../styles/shared'
 import { createClient } from '../lib/supabase'
 
+const PAYPAL_CLIENT_ID =
+  'AXxeL6s0siJRUbhBdHzrZn92jIpb1S_EPfTwzE0sGbp81haHgi4AEqQfZ7R6hVe_0p5s-Ms1SXzkP0aw'
+
+const PLAN_IDS = {
+  basicMonthly: 'P-9DS82622VG365411ANGQ4RAY',
+  basicYearly: 'P-7D9989014S1295647NGQ4S5Q',
+  proMonthly: 'P-5XK628524M187803VNGQ4RUY',
+  proYearly: 'P-41J10110YV345071ANGQ4SOY',
+}
+
+function getPaypalPlanKey(plan: 'basic' | 'pro' | 'lifetime', isYearly: boolean) {
+  if (plan === 'basic') return isYearly ? 'basicYearly' : 'basicMonthly'
+  if (plan === 'pro') return isYearly ? 'proYearly' : 'proMonthly'
+  return null
+}
+
+function loadPaypalScript(onLoad: () => void) {
+  if ((window as any).paypal) {
+    onLoad()
+    return
+  }
+  // Remove any existing PayPal scripts to avoid conflicts
+  const existing = document.querySelector('script[src*="paypal.com/sdk"]')
+  if (existing) {
+    existing.addEventListener('load', onLoad)
+    return
+  }
+  const script = document.createElement('script')
+  script.src = `https://www.paypal.com/sdk/js?client-id=${PAYPAL_CLIENT_ID}&vault=true&intent=subscription`
+  script.setAttribute('data-sdk-integration-source', 'button-factory')
+  script.onload = onLoad
+  document.body.appendChild(script)
+}
+
 export default function PricingPage() {
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('yearly')
   const [user, setUser] = useState<User | null>(null)
@@ -27,9 +61,7 @@ export default function PricingPage() {
     if (!user) {
       await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
-        },
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
       })
       return
     }
@@ -40,9 +72,7 @@ export default function PricingPage() {
     if (!user) {
       await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
-        },
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
       })
       return
     }
@@ -50,50 +80,48 @@ export default function PricingPage() {
     setShowModal(true)
   }
 
+  // Render PayPal buttons whenever modal opens for a subscription plan
   useEffect(() => {
-    if (!showModal || selectedPlan !== 'basic' || isYearly) return
+    if (!showModal || !selectedPlan) return
+    const planKey = getPaypalPlanKey(selectedPlan, isYearly)
+    if (!planKey) return // lifetime — no PayPal button needed
 
-    const containerId = 'paypal-button-container-basic-monthly'
-    const container = document.getElementById(containerId)
-    if (!container) return
-    container.innerHTML = ''
+    const planId = PLAN_IDS[planKey as keyof typeof PLAN_IDS]
+    const containerId = `paypal-button-container-${planId}`
 
-    const renderButtons = () => {
-      const paypal = (window as any).paypal
-      if (!paypal) return
-      paypal
-        .Buttons({
-          style: {
-            shape: 'pill',
-            color: 'silver',
-            layout: 'vertical',
-            label: 'subscribe',
-          },
-          createSubscription: function (data: any, actions: any) {
-            return actions.subscription.create({
-              plan_id: 'P-9DS82622VG365411ANGQ4RAY',
-            })
-          },
-          onApprove: function (data: any) {
-            alert(data.subscriptionID)
-          },
-        })
-        .render(`#${containerId}`)
-    }
+    // Wait a tick for the DOM element to be rendered
+    const timeout = setTimeout(() => {
+      const container = document.getElementById(containerId)
+      if (!container) return
+      container.innerHTML = ''
 
-    if (!(window as any).paypal) {
-      const script = document.createElement('script')
-      script.src =
-        'https://www.paypal.com/sdk/js?client-id=AXxeL6s0siJRUbhBdHzrZn92jIpb1S_EPfTwzE0sGbp81haHgi4AEqQfZ7R6hVe_0p5s-Ms1SXzkP0aw&vault=true&intent=subscription'
-    
-      script.setAttribute('data-sdk-integration-source', 'button-factory')
-    
-      script.onload = renderButtons
-      document.body.appendChild(script)
-    } else {
-      renderButtons()
-    }
+      loadPaypalScript(() => {
+        const paypal = (window as any).paypal
+        if (!paypal) return
+        paypal
+          .Buttons({
+            style: {
+              shape: 'rect',
+              color: 'gold',
+              layout: 'vertical',
+              label: 'subscribe',
+            },
+            createSubscription: (_data: any, actions: any) =>
+              actions.subscription.create({ plan_id: planId }),
+            onApprove: (data: any) => {
+              alert(data.subscriptionID)
+            },
+          })
+          .render(`#${containerId}`)
+      })
+    }, 50)
+
+    return () => clearTimeout(timeout)
   }, [showModal, selectedPlan, isYearly])
+
+  const paypalContainerId = selectedPlan && selectedPlan !== 'lifetime'
+    ? `paypal-button-container-${PLAN_IDS[getPaypalPlanKey(selectedPlan, isYearly)! as keyof typeof PLAN_IDS]}`
+    : null
 
   return (
     <>
@@ -104,17 +132,11 @@ export default function PricingPage() {
           gap: 20px;
           align-items: stretch;
         }
-
         @media (max-width: 1100px) {
-          .pricing-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
+          .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
-
         @media (max-width: 640px) {
-          .pricing-grid {
-            grid-template-columns: 1fr;
-          }
+          .pricing-grid { grid-template-columns: 1fr; }
         }
       `}</style>
 
@@ -123,42 +145,20 @@ export default function PricingPage() {
       <main style={styles.main}>
         <header style={styles.header}>
           <h1 style={styles.title}>Pricing</h1>
-          <p style={styles.subtitle}>
-            7-day free trial. No credit card required.
-          </p>
+          <p style={styles.subtitle}>7-day free trial. No credit card required.</p>
 
           <div style={styles.toggleRow}>
-            <span
-              style={{
-                ...styles.toggleLabel,
-                ...(billingPeriod === 'monthly' ? styles.toggleLabelActive : {}),
-              }}
-            >
+            <span style={{ ...styles.toggleLabel, ...(billingPeriod === 'monthly' ? styles.toggleLabelActive : {}) }}>
               Monthly
             </span>
             <button
               type="button"
-              onClick={() =>
-                setBillingPeriod((prev) => (prev === 'monthly' ? 'yearly' : 'monthly'))
-              }
-              style={{
-                ...styles.toggle,
-                ...(isYearly ? styles.toggleOn : {}),
-              }}
+              onClick={() => setBillingPeriod((prev) => (prev === 'monthly' ? 'yearly' : 'monthly'))}
+              style={{ ...styles.toggle, ...(isYearly ? styles.toggleOn : {}) }}
             >
-              <span
-                style={{
-                  ...styles.toggleKnob,
-                  ...(isYearly ? styles.toggleKnobOn : {}),
-                }}
-              />
+              <span style={{ ...styles.toggleKnob, ...(isYearly ? styles.toggleKnobOn : {}) }} />
             </button>
-            <span
-              style={{
-                ...styles.toggleLabel,
-                ...(billingPeriod === 'yearly' ? styles.toggleLabelActive : {}),
-              }}
-            >
+            <span style={{ ...styles.toggleLabel, ...(billingPeriod === 'yearly' ? styles.toggleLabelActive : {}) }}>
               Yearly
               <span style={styles.yearlyBadge}>Save up to 50%</span>
             </span>
@@ -166,12 +166,10 @@ export default function PricingPage() {
         </header>
 
         <section style={styles.grid} className="pricing-grid">
-          {/* Free plan */}
+          {/* Free */}
           <div style={styles.card}>
             <h2 style={styles.planName}>Free</h2>
-            <p style={styles.planPrice}>
-              $0<span style={styles.per}>/ month</span>
-            </p>
+            <p style={styles.planPrice}>$0<span style={styles.per}>/ month</span></p>
             <p style={styles.billingNote}>Free forever for small projects</p>
             <ul style={styles.features}>
               <li>✓ 1 website</li>
@@ -179,27 +177,20 @@ export default function PricingPage() {
               <li>✓ 2 tooltips</li>
               <li>✓ 1 onboarding tour</li>
             </ul>
-            <button
-              type="button"
-              onClick={handleFreeClick}
-              style={{ ...styles.button, ...styles.buttonSecondary }}
-            >
+            <button type="button" onClick={handleFreeClick} style={{ ...styles.button, ...styles.buttonSecondary }}>
               Get started for free
             </button>
           </div>
 
-          {/* Basic – default yearly subscription */}
+          {/* Basic */}
           <div style={styles.card}>
             <div style={styles.cardBadge}>Most popular</div>
             <h2 style={styles.planName}>Basic</h2>
             <p style={styles.planPrice}>
-              {isYearly ? '$15' : '$29'}
-              <span style={styles.per}>/ month</span>
+              {isYearly ? '$15' : '$29'}<span style={styles.per}>/ month</span>
             </p>
             <p style={styles.billingNote}>
-              {isYearly
-                ? 'Billed yearly · $180 (save ~48%)'
-                : 'Billed monthly · $29 / month'}
+              {isYearly ? 'Billed yearly · $180 (save ~48%)' : 'Billed monthly · $29 / month'}
             </p>
             <ul style={styles.features}>
               <li>✓ Unlimited onboarding tours</li>
@@ -210,51 +201,36 @@ export default function PricingPage() {
               <li>✓ Email support</li>
               <li>✓ Up to 1,500 MAU</li>
             </ul>
-            <button
-              type="button"
-              onClick={() => handlePaidPlanClick('basic')}
-              style={{ ...styles.button, ...styles.buttonPrimary }}
-            >
+            <button type="button" onClick={() => handlePaidPlanClick('basic')} style={{ ...styles.button, ...styles.buttonPrimary }}>
               Start 7-day free trial
             </button>
           </div>
 
-          {/* Pro – yearly subscription */}
+          {/* Pro */}
           <div style={styles.card}>
             <h2 style={styles.planName}>Pro</h2>
             <p style={styles.planPrice}>
-              {isYearly ? '$24' : '$49'}
-              <span style={styles.per}>/ month</span>
+              {isYearly ? '$24' : '$49'}<span style={styles.per}>/ month</span>
             </p>
             <p style={styles.billingNote}>
-              {isYearly
-                ? 'Billed yearly · $290 (save ~51%)'
-                : 'Billed monthly · $49 / month'}
+              {isYearly ? 'Billed yearly · $290 (save ~51%)' : 'Billed monthly · $49 / month'}
             </p>
             <ul style={styles.features}>
               <li>✓ Everything in Basic</li>
               <li>✓ Up to 5,000 MAU</li>
               <li>✓ Unlimited websites</li>
               <li>✓ Priority support</li>
-              {isYearly && (
-                <li>✓ Personal onboarding consultation and setup guidance</li>
-              )}
+              {isYearly && <li>✓ Personal onboarding consultation and setup guidance</li>}
             </ul>
-            <button
-              type="button"
-              onClick={() => handlePaidPlanClick('pro')}
-              style={{ ...styles.button, ...styles.buttonSecondary }}
-            >
+            <button type="button" onClick={() => handlePaidPlanClick('pro')} style={{ ...styles.button, ...styles.buttonSecondary }}>
               Start 7-day free trial
             </button>
           </div>
 
-          {/* Lifetime – one-time purchase */}
+          {/* Lifetime */}
           <div style={styles.card}>
             <h2 style={styles.planName}>Lifetime</h2>
-            <p style={styles.planPrice}>
-              $490 <span style={styles.per}>one-time</span>
-            </p>
+            <p style={styles.planPrice}>$490 <span style={styles.per}>one-time</span></p>
             <p style={styles.billingNote}>Forever access to iClarus</p>
             <ul style={styles.features}>
               <li>✓ All future updates included</li>
@@ -262,11 +238,7 @@ export default function PricingPage() {
               <li>✓ Best value over time</li>
               <li>✓ Personal onboarding consultation and setup guidance</li>
             </ul>
-            <button
-              type="button"
-              onClick={() => handlePaidPlanClick('lifetime')}
-              style={{ ...styles.button, ...styles.buttonSecondary }}
-            >
+            <button type="button" onClick={() => handlePaidPlanClick('lifetime')} style={{ ...styles.button, ...styles.buttonSecondary }}>
               Get lifetime access
             </button>
           </div>
@@ -274,19 +246,8 @@ export default function PricingPage() {
 
         {showModal && selectedPlan && (
           <div style={styles.modalBackdrop} onClick={() => setShowModal(false)}>
-            <div
-              style={styles.modal}
-              onClick={(e) => {
-                e.stopPropagation()
-              }}
-            >
-              <button
-                type="button"
-                style={styles.modalClose}
-                onClick={() => setShowModal(false)}
-              >
-                ×
-              </button>
+            <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
+              <button type="button" style={styles.modalClose} onClick={() => setShowModal(false)}>×</button>
               <h2 style={styles.modalTitle}>
                 {selectedPlan === 'basic' && 'Basic plan'}
                 {selectedPlan === 'pro' && 'Pro plan'}
@@ -295,12 +256,12 @@ export default function PricingPage() {
               {selectedPlan !== 'lifetime' && (
                 <p style={styles.modalText}>7-day free trial. You will not be charged today.</p>
               )}
-              {selectedPlan === 'basic' && !isYearly ? (
-                <div id="paypal-button-container-basic-monthly" />
-              ) : (
+              {selectedPlan === 'lifetime' ? (
                 <p style={styles.modalNote}>
-                  Online checkout for this plan is coming soon. Please contact us to upgrade.
+                  Online checkout for lifetime access is coming soon. Please contact us to upgrade.
                 </p>
+              ) : (
+                <div id={paypalContainerId!} />
               )}
             </div>
           </div>
@@ -311,26 +272,10 @@ export default function PricingPage() {
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  main: {
-    maxWidth: '1200px',
-    margin: '0 auto 64px',
-    padding: '80px 24px 48px',
-  },
-  header: {
-    textAlign: 'center' as const,
-    marginBottom: '32px',
-  },
-  title: {
-    fontSize: '32px',
-    fontWeight: 700,
-    marginBottom: '8px',
-    color: colors.text,
-  },
-  subtitle: {
-    fontSize: '15px',
-    color: colors.textLight,
-    margin: 0,
-  },
+  main: { maxWidth: '1200px', margin: '0 auto 64px', padding: '80px 24px 48px' },
+  header: { textAlign: 'center' as const, marginBottom: '32px' },
+  title: { fontSize: '32px', fontWeight: 700, marginBottom: '8px', color: colors.text },
+  subtitle: { fontSize: '15px', color: colors.textLight, margin: 0 },
   toggleRow: {
     marginTop: '20px',
     display: 'inline-flex',
@@ -340,17 +285,8 @@ const styles: Record<string, React.CSSProperties> = {
     borderRadius: '999px',
     background: '#f3f4f6',
   },
-  toggleLabel: {
-    fontSize: '13px',
-    fontWeight: 500,
-    color: colors.textLight,
-    display: 'flex',
-    alignItems: 'center',
-    gap: '6px',
-  },
-  toggleLabelActive: {
-    color: colors.text,
-  },
+  toggleLabel: { fontSize: '13px', fontWeight: 500, color: colors.textLight, display: 'flex', alignItems: 'center', gap: '6px' },
+  toggleLabelActive: { color: colors.text },
   yearlyBadge: {
     fontSize: '11px',
     textTransform: 'uppercase' as const,
@@ -360,150 +296,25 @@ const styles: Record<string, React.CSSProperties> = {
     background: 'rgba(34,197,94,0.08)',
     color: '#16a34a',
   },
-  toggle: {
-    width: '44px',
-    height: '24px',
-    borderRadius: '999px',
-    border: 'none',
-    padding: 0,
-    background: '#d1d5db',
-    position: 'relative' as const,
-    cursor: 'pointer',
-  },
-  toggleOn: {
-    background: colors.primary,
-  },
-  toggleKnob: {
-    position: 'absolute' as const,
-    top: '3px',
-    left: '3px',
-    width: '18px',
-    height: '18px',
-    borderRadius: '999px',
-    background: '#ffffff',
-    boxShadow: '0 1px 3px rgba(15,23,42,0.3)',
-    transition: 'transform 0.18s ease-out',
-  },
-  toggleKnobOn: {
-    transform: 'translateX(20px)',
-  },
-  grid: {
-    width: '100%',
-  },
-  card: {
-    background: '#ffffff',
-    borderRadius: '16px',
-    padding: '24px 24px 20px',
-    border: `1px solid ${colors.border}`,
-    boxShadow: '0 10px 30px rgba(15,23,42,0.06)',
-    position: 'relative' as const,
-    display: 'flex',
-    flexDirection: 'column' as const,
-  },
-  cardBadge: {
-    position: 'absolute' as const,
-    top: '20px',
-    right: '20px',
-    fontSize: '11px',
-    fontWeight: 600,
-    letterSpacing: '0.08em',
-    textTransform: 'uppercase' as const,
-    padding: '4px 8px',
-    borderRadius: '999px',
-    background: 'rgba(99,102,241,0.08)',
-    color: colors.primary,
-  },
-  planName: {
-    fontSize: '20px',
-    fontWeight: 600,
-    marginBottom: '8px',
-    color: colors.text,
-  },
-  planPrice: {
-    fontSize: '28px',
-    fontWeight: 700,
-    margin: '0 0 4px 0',
-    color: colors.text,
-  },
-  per: {
-    fontSize: '14px',
-    fontWeight: 400,
-    color: colors.textLight,
-    marginLeft: '4px',
-  },
-  billingNote: {
-    fontSize: '13px',
-    color: colors.textLight,
-    marginBottom: '16px',
-  },
-  features: {
-    listStyle: 'none',
-    padding: 0,
-    margin: '0 0 24px 0',
-    fontSize: '14px',
-    color: colors.text,
-  },
-  button: {
-    marginTop: 'auto',
-    width: '100%',
-    padding: '12px 16px',
-    borderRadius: '10px',
-    border: 'none',
-    cursor: 'pointer',
-    fontSize: '14px',
-    fontWeight: 600,
-    transition: 'background 0.2s, transform 0.1s',
-  },
-  buttonPrimary: {
-    background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%)`,
-    color: '#ffffff',
-  },
-  buttonSecondary: {
-    background: '#f3f4f6',
-    color: colors.text,
-  },
-  modalBackdrop: {
-    position: 'fixed' as const,
-    inset: 0,
-    background: 'rgba(15,23,42,0.55)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1000,
-  },
-  modal: {
-    background: '#ffffff',
-    borderRadius: '16px',
-    padding: '24px 24px 28px',
-    width: '100%',
-    maxWidth: '420px',
-    boxShadow: '0 20px 60px rgba(15,23,42,0.35)',
-    position: 'relative' as const,
-  },
-  modalClose: {
-    position: 'absolute' as const,
-    top: '12px',
-    right: '12px',
-    border: 'none',
-    background: 'transparent',
-    fontSize: '20px',
-    cursor: 'pointer',
-    color: colors.textLight,
-  },
-  modalTitle: {
-    fontSize: '20px',
-    fontWeight: 600,
-    marginBottom: '8px',
-    color: colors.text,
-  },
-  modalText: {
-    fontSize: '14px',
-    color: colors.textLight,
-    marginBottom: '16px',
-  },
-  modalNote: {
-    fontSize: '13px',
-    color: colors.textLight,
-  },
+  toggle: { width: '44px', height: '24px', borderRadius: '999px', border: 'none', padding: 0, background: '#d1d5db', position: 'relative' as const, cursor: 'pointer' },
+  toggleOn: { background: colors.primary },
+  toggleKnob: { position: 'absolute' as const, top: '3px', left: '3px', width: '18px', height: '18px', borderRadius: '999px', background: '#ffffff', boxShadow: '0 1px 3px rgba(15,23,42,0.3)', transition: 'transform 0.18s ease-out' },
+  toggleKnobOn: { transform: 'translateX(20px)' },
+  grid: { width: '100%' },
+  card: { background: '#ffffff', borderRadius: '16px', padding: '24px 24px 20px', border: `1px solid ${colors.border}`, boxShadow: '0 10px 30px rgba(15,23,42,0.06)', position: 'relative' as const, display: 'flex', flexDirection: 'column' as const },
+  cardBadge: { position: 'absolute' as const, top: '20px', right: '20px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' as const, padding: '4px 8px', borderRadius: '999px', background: 'rgba(99,102,241,0.08)', color: colors.primary },
+  planName: { fontSize: '20px', fontWeight: 600, marginBottom: '8px', color: colors.text },
+  planPrice: { fontSize: '28px', fontWeight: 700, margin: '0 0 4px 0', color: colors.text },
+  per: { fontSize: '14px', fontWeight: 400, color: colors.textLight, marginLeft: '4px' },
+  billingNote: { fontSize: '13px', color: colors.textLight, marginBottom: '16px' },
+  features: { listStyle: 'none', padding: 0, margin: '0 0 24px 0', fontSize: '14px', color: colors.text },
+  button: { marginTop: 'auto', width: '100%', padding: '12px 16px', borderRadius: '10px', border: 'none', cursor: 'pointer', fontSize: '14px', fontWeight: 600, transition: 'background 0.2s, transform 0.1s' },
+  buttonPrimary: { background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%)`, color: '#ffffff' },
+  buttonSecondary: { background: '#f3f4f6', color: colors.text },
+  modalBackdrop: { position: 'fixed' as const, inset: 0, background: 'rgba(15,23,42,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 },
+  modal: { background: '#ffffff', borderRadius: '16px', padding: '24px 24px 28px', width: '100%', maxWidth: '420px', boxShadow: '0 20px 60px rgba(15,23,42,0.35)', position: 'relative' as const },
+  modalClose: { position: 'absolute' as const, top: '12px', right: '12px', border: 'none', background: 'transparent', fontSize: '20px', cursor: 'pointer', color: colors.textLight },
+  modalTitle: { fontSize: '20px', fontWeight: 600, marginBottom: '8px', color: colors.text },
+  modalText: { fontSize: '14px', color: colors.textLight, marginBottom: '16px' },
+  modalNote: { fontSize: '13px', color: colors.textLight },
 }
-
