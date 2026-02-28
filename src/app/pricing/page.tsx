@@ -6,8 +6,17 @@ import Header from '../components/header'
 import { colors } from '../styles/shared'
 import { createClient } from '../lib/supabase'
 
-const PAYPAL_CLIENT_ID =
-  'AXxeL6s0siJRUbhBdHzrZn92jIpb1S_EPfTwzE0sGbp81haHgi4AEqQfZ7R6hVe_0p5s-Ms1SXzkP0aw'
+// ── PayPal config ──────────────────────────────────────────────────────────────
+
+// SDK for subscription plans (Basic / Pro)
+const SUBSCRIPTION_SDK_URL =
+  `https://www.paypal.com/sdk/js?client-id=AXxeL6s0siJRUbhBdHzrZn92jIpb1S_EPfTwzE0sGbp81haHgi4AEqQfZ7R6hVe_0p5s-Ms1SXzkP0aw&vault=true&intent=subscription`
+
+// SDK for one-time Lifetime purchase (hosted button, separate PayPal account/config)
+const LIFETIME_SDK_URL =
+  `https://www.paypal.com/sdk/js?client-id=BAARBTBVbsej0IidHNVr86TVIfED9A2lKF89aJ7VFypXR8743upOiN1-oXKLIiAg2eTcpXPy2sVuh-iQsU&components=hosted-buttons&disable-funding=venmo&currency=USD`
+
+const LIFETIME_BUTTON_ID = 'FT2V78GMX3RPL'
 
 const PLAN_IDS = {
   basicMonthly: 'P-9DS82622VG365411ANGQ4RAY',
@@ -16,29 +25,40 @@ const PLAN_IDS = {
   proYearly: 'P-41J10110YV345071ANGQ4SOY',
 }
 
-function getPaypalPlanKey(plan: 'basic' | 'pro' | 'lifetime', isYearly: boolean) {
-  if (plan === 'basic') return isYearly ? 'basicYearly' : 'basicMonthly'
-  if (plan === 'pro') return isYearly ? 'proYearly' : 'proMonthly'
-  return null
+function getSubscriptionPlanId(plan: 'basic' | 'pro', isYearly: boolean) {
+  if (plan === 'basic') return isYearly ? PLAN_IDS.basicYearly : PLAN_IDS.basicMonthly
+  return isYearly ? PLAN_IDS.proYearly : PLAN_IDS.proMonthly
 }
 
-function loadPaypalScript(onLoad: () => void) {
-  if ((window as any).paypal) {
-    onLoad()
-    return
-  }
-  // Remove any existing PayPal scripts to avoid conflicts
-  const existing = document.querySelector('script[src*="paypal.com/sdk"]')
+/**
+ * Loads a PayPal SDK script by URL.
+ * If a DIFFERENT PayPal SDK is already in the DOM it is removed first —
+ * the two SDKs use different client-ids and cannot coexist on window.paypal.
+ */
+function loadPaypalScript(sdkUrl: string, onLoad: () => void) {
+  const existing = document.querySelector('script[src*="paypal.com/sdk"]') as HTMLScriptElement | null
+
   if (existing) {
-    existing.addEventListener('load', onLoad)
-    return
+    if (existing.src === sdkUrl) {
+      // Same SDK — reuse it
+      if ((window as any).paypal) { onLoad(); return }
+      existing.addEventListener('load', onLoad)
+      return
+    }
+    // Different SDK — tear down the old one cleanly
+    existing.remove()
+    delete (window as any).paypal
   }
+
   const script = document.createElement('script')
-  script.src = `https://www.paypal.com/sdk/js?client-id=${PAYPAL_CLIENT_ID}&vault=true&intent=subscription`
+  script.src = sdkUrl
   script.setAttribute('data-sdk-integration-source', 'button-factory')
+  script.crossOrigin = 'anonymous'
   script.onload = onLoad
   document.body.appendChild(script)
 }
+
+// ── Component ──────────────────────────────────────────────────────────────────
 
 export default function PricingPage() {
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('yearly')
@@ -80,48 +100,55 @@ export default function PricingPage() {
     setShowModal(true)
   }
 
-  // Render PayPal buttons whenever modal opens for a subscription plan
+  // ── Render the correct PayPal button whenever modal state changes ─────────────
   useEffect(() => {
     if (!showModal || !selectedPlan) return
-    const planKey = getPaypalPlanKey(selectedPlan, isYearly)
-    if (!planKey) return // lifetime — no PayPal button needed
 
-    const planId = PLAN_IDS[planKey as keyof typeof PLAN_IDS]
-    const containerId = `paypal-button-container-${planId}`
-
-    // Wait a tick for the DOM element to be rendered
     const timeout = setTimeout(() => {
-      const container = document.getElementById(containerId)
-      if (!container) return
-      container.innerHTML = ''
+      if (selectedPlan === 'lifetime') {
+        // ── Hosted button (one-time payment) ──────────────────────────────────
+        const containerId = `paypal-container-${LIFETIME_BUTTON_ID}`
+        const container = document.getElementById(containerId)
+        if (!container) return
+        container.innerHTML = ''
 
-      loadPaypalScript(() => {
-        const paypal = (window as any).paypal
-        if (!paypal) return
-        paypal
-          .Buttons({
-            style: {
-              shape: 'rect',
-              color: 'gold',
-              layout: 'vertical',
-              label: 'subscribe',
-            },
-            createSubscription: (_data: any, actions: any) =>
-              actions.subscription.create({ plan_id: planId }),
-            onApprove: (data: any) => {
-              alert(data.subscriptionID)
-            },
-          })
-          .render(`#${containerId}`)
-      })
+        loadPaypalScript(LIFETIME_SDK_URL, () => {
+          const paypal = (window as any).paypal
+          if (!paypal?.HostedButtons) return
+          paypal
+            .HostedButtons({ hostedButtonId: LIFETIME_BUTTON_ID })
+            .render(`#${containerId}`)
+        })
+      } else {
+        // ── Subscription button (Basic / Pro) ─────────────────────────────────
+        const planId = getSubscriptionPlanId(selectedPlan, isYearly)
+        const containerId = `paypal-button-container-${planId}`
+        const container = document.getElementById(containerId)
+        if (!container) return
+        container.innerHTML = ''
+
+        loadPaypalScript(SUBSCRIPTION_SDK_URL, () => {
+          const paypal = (window as any).paypal
+          if (!paypal?.Buttons) return
+          paypal
+            .Buttons({
+              style: { shape: 'rect', color: 'gold', layout: 'vertical', label: 'subscribe' },
+              createSubscription: (_data: any, actions: any) =>
+                actions.subscription.create({ plan_id: planId }),
+              onApprove: (data: any) => { alert(data.subscriptionID) },
+            })
+            .render(`#${containerId}`)
+        })
+      }
     }, 50)
 
     return () => clearTimeout(timeout)
   }, [showModal, selectedPlan, isYearly])
 
-  const paypalContainerId = selectedPlan && selectedPlan !== 'lifetime'
-    ? `paypal-button-container-${PLAN_IDS[getPaypalPlanKey(selectedPlan, isYearly)! as keyof typeof PLAN_IDS]}`
-    : null
+  const subscriptionContainerId =
+    selectedPlan && selectedPlan !== 'lifetime'
+      ? `paypal-button-container-${getSubscriptionPlanId(selectedPlan as 'basic' | 'pro', isYearly)}`
+      : null
 
   return (
     <>
@@ -132,12 +159,8 @@ export default function PricingPage() {
           gap: 20px;
           align-items: stretch;
         }
-        @media (max-width: 1100px) {
-          .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        @media (max-width: 640px) {
-          .pricing-grid { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 1100px) { .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 640px)  { .pricing-grid { grid-template-columns: 1fr; } }
       `}</style>
 
       <Header />
@@ -244,24 +267,30 @@ export default function PricingPage() {
           </div>
         </section>
 
+        {/* Modal */}
         {showModal && selectedPlan && (
           <div style={styles.modalBackdrop} onClick={() => setShowModal(false)}>
             <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
               <button type="button" style={styles.modalClose} onClick={() => setShowModal(false)}>×</button>
+
               <h2 style={styles.modalTitle}>
                 {selectedPlan === 'basic' && 'Basic plan'}
                 {selectedPlan === 'pro' && 'Pro plan'}
                 {selectedPlan === 'lifetime' && 'Lifetime access'}
               </h2>
+
               {selectedPlan !== 'lifetime' && (
                 <p style={styles.modalText}>7-day free trial. You will not be charged today.</p>
               )}
-              {selectedPlan === 'lifetime' ? (
-                <p style={styles.modalNote}>
-                  Online checkout for lifetime access is coming soon. Please contact us to upgrade.
-                </p>
-              ) : (
-                <div id={paypalContainerId!} />
+
+              {/* Subscription plans — Basic / Pro */}
+              {selectedPlan !== 'lifetime' && subscriptionContainerId && (
+                <div id={subscriptionContainerId} />
+              )}
+
+              {/* Lifetime — hosted button (different SDK, different client-id) */}
+              {selectedPlan === 'lifetime' && (
+                <div id={`paypal-container-${LIFETIME_BUTTON_ID}`} />
               )}
             </div>
           </div>
@@ -276,26 +305,10 @@ const styles: Record<string, React.CSSProperties> = {
   header: { textAlign: 'center' as const, marginBottom: '32px' },
   title: { fontSize: '32px', fontWeight: 700, marginBottom: '8px', color: colors.text },
   subtitle: { fontSize: '15px', color: colors.textLight, margin: 0 },
-  toggleRow: {
-    marginTop: '20px',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '12px',
-    padding: '6px 10px',
-    borderRadius: '999px',
-    background: '#f3f4f6',
-  },
+  toggleRow: { marginTop: '20px', display: 'inline-flex', alignItems: 'center', gap: '12px', padding: '6px 10px', borderRadius: '999px', background: '#f3f4f6' },
   toggleLabel: { fontSize: '13px', fontWeight: 500, color: colors.textLight, display: 'flex', alignItems: 'center', gap: '6px' },
   toggleLabelActive: { color: colors.text },
-  yearlyBadge: {
-    fontSize: '11px',
-    textTransform: 'uppercase' as const,
-    letterSpacing: '0.08em',
-    padding: '2px 6px',
-    borderRadius: '999px',
-    background: 'rgba(34,197,94,0.08)',
-    color: '#16a34a',
-  },
+  yearlyBadge: { fontSize: '11px', textTransform: 'uppercase' as const, letterSpacing: '0.08em', padding: '2px 6px', borderRadius: '999px', background: 'rgba(34,197,94,0.08)', color: '#16a34a' },
   toggle: { width: '44px', height: '24px', borderRadius: '999px', border: 'none', padding: 0, background: '#d1d5db', position: 'relative' as const, cursor: 'pointer' },
   toggleOn: { background: colors.primary },
   toggleKnob: { position: 'absolute' as const, top: '3px', left: '3px', width: '18px', height: '18px', borderRadius: '999px', background: '#ffffff', boxShadow: '0 1px 3px rgba(15,23,42,0.3)', transition: 'transform 0.18s ease-out' },
@@ -316,5 +329,4 @@ const styles: Record<string, React.CSSProperties> = {
   modalClose: { position: 'absolute' as const, top: '12px', right: '12px', border: 'none', background: 'transparent', fontSize: '20px', cursor: 'pointer', color: colors.textLight },
   modalTitle: { fontSize: '20px', fontWeight: 600, marginBottom: '8px', color: colors.text },
   modalText: { fontSize: '14px', color: colors.textLight, marginBottom: '16px' },
-  modalNote: { fontSize: '13px', color: colors.textLight },
 }
