@@ -32,7 +32,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <Script src="https://sdk-seven.vercel.app/sdk.js?id=2" strategy="beforeInteractive" />
+        <Script src="https://sdk-seven.vercel.app/sdk.js?id=112" strategy="beforeInteractive" />
         {children}
       </body>
     </html>
