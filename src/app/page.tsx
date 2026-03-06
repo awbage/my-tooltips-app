@@ -353,7 +353,7 @@ export default function HomePage() {
               <div style={styles.statText}>Engineering resources needed</div>
             </div>
             <div style={styles.statCard}>
-              <div style={styles.statBig}>4.9★</div>
+              <div style={styles.statBig}>4.7★</div>
               <div style={styles.statText}>Average user rating</div>
             </div>
           </div>
