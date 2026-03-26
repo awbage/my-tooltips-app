@@ -12,16 +12,16 @@ export default function BlogPage() {
   const router = useRouter()
 
   const categories = [
-    { id: 'all', label: 'All Articles', count: blogPosts.length },
-    { id: 'guide', label: 'Guides', count: blogPosts.filter(p => p.category === 'guide').length },
-    { id: 'tutorial', label: 'Tutorials', count: blogPosts.filter(p => p.category === 'tutorial').length },
-    { id: 'update', label: 'Updates', count: blogPosts.filter(p => p.category === 'update').length },
-    { id: 'seo', label: 'SEO', count: blogPosts.filter(p => p.category === 'seo').length },
+    { id: 'all',      label: 'All Articles', count: blogPosts.length },
+    { id: 'guide',    label: 'Guides',       count: blogPosts.filter(p => p.category === 'guide').length },
+    { id: 'tutorial', label: 'Tutorials',    count: blogPosts.filter(p => p.category === 'tutorial').length },
+    { id: 'update',   label: 'Updates',      count: blogPosts.filter(p => p.category === 'update').length },
+    { id: 'seo',      label: 'SEO',          count: blogPosts.filter(p => p.category === 'seo').length },
   ]
 
   const filteredPosts = blogPosts.filter(post => {
     const matchesCategory = selectedCategory === 'all' || post.category === selectedCategory
-    const matchesSearch = searchQuery === '' || 
+    const matchesSearch = searchQuery === '' ||
       post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       post.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
       post.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()))
@@ -30,127 +30,364 @@ export default function BlogPage() {
 
   const featuredPosts = blogPosts.filter(p => p.featured).slice(0, 3)
 
-  const getCategoryBadgeStyle = (category: string) => {
-    const baseStyle = {
-      padding: '4px 12px',
-      borderRadius: '6px',
-      fontSize: '12px',
-      fontWeight: '600' as const,
-      textTransform: 'uppercase' as const,
-      letterSpacing: '0.05em',
-    }
-
-    switch(category) {
-      case 'guide':
-        return { ...baseStyle, background: '#dbeafe', color: '#1e40af' }
-      case 'tutorial':
-        return { ...baseStyle, background: '#fce7f3', color: '#be185d' }
-      case 'update':
-        return { ...baseStyle, background: '#d1fae5', color: '#065f46' }
-      case 'seo':
-        return { ...baseStyle, background: '#fef3c7', color: '#92400e' }
-      default:
-        return { ...baseStyle, background: '#f3f4f6', color: '#374151' }
-    }
+  const categoryLabel: Record<string, string> = {
+    guide: 'Guide', tutorial: 'Tutorial', update: 'Update', seo: 'SEO',
   }
 
   return (
     <>
       <style jsx global>{`
-        * {
-          margin: 0;
-          padding: 0;
-          box-sizing: border-box;
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap');
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+          --black: #0a0a08;
+          --surface: #111110;
+          --surface-2: #181815;
+          --border: rgba(255,255,255,0.07);
+          --gold: #c9a84c;
+          --gold-light: #e8c97a;
+          --white: #f5f4ef;
+          --muted: #6b6a62;
+          --text: #d4d2c8;
         }
 
         html, body {
+          background: var(--black);
+          color: var(--text);
+          font-family: 'Instrument Sans', sans-serif;
+          -webkit-font-smoothing: antialiased;
           overflow-x: hidden;
-          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
 
-        @media (max-width: 768px) {
-          .blog-grid {
-            grid-template-columns: 1fr !important;
-            gap: 20px !important;
-          }
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(20px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        .pu   { animation: fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) both; }
+        .pu-1 { animation-delay: 0.05s; }
+        .pu-2 { animation-delay: 0.18s; }
+        .pu-3 { animation-delay: 0.30s; }
 
-          .featured-grid {
-            grid-template-columns: 1fr !important;
-            gap: 20px !important;
-          }
+        /* Blog cards */
+        .blog-card {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          padding: 32px;
+          cursor: pointer;
+          transition: border-color 0.25s, transform 0.25s;
+          display: flex;
+          flex-direction: column;
+        }
+        .blog-card:hover {
+          border-color: rgba(201,168,76,0.25);
+          transform: translateY(-2px);
+        }
 
-          .blog-header-content {
-            padding: 60px 20px 40px !important;
-          }
+        .featured-card {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          padding: 36px;
+          cursor: pointer;
+          transition: border-color 0.25s, transform 0.25s;
+          display: flex;
+          flex-direction: column;
+        }
+        .featured-card:hover {
+          border-color: rgba(201,168,76,0.3);
+          transform: translateY(-3px);
+        }
 
-          .category-tabs {
-            flex-wrap: wrap !important;
-            gap: 8px !important;
-          }
+        /* Category tabs */
+        .cat-tab {
+          font-family: 'DM Mono', monospace;
+          font-size: 10px;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--muted);
+          background: transparent;
+          border: 1px solid var(--border);
+          padding: 8px 18px;
+          cursor: pointer;
+          transition: border-color 0.2s, color 0.2s, background 0.2s;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          white-space: nowrap;
+        }
+        .cat-tab:hover { border-color: rgba(201,168,76,0.3); color: var(--text); }
+        .cat-tab.active { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.05); }
 
-          .search-bar {
-            width: 100% !important;
-          }
+        /* Search */
+        .blog-search {
+          width: 100%;
+          background: var(--surface);
+          border: 1px solid var(--border);
+          color: var(--text);
+          font-family: 'Instrument Sans', sans-serif;
+          font-size: 14px;
+          padding: 14px 48px 14px 20px;
+          outline: none;
+          transition: border-color 0.2s;
+        }
+        .blog-search::placeholder { color: var(--muted); }
+        .blog-search:focus { border-color: rgba(201,168,76,0.4); }
+
+        /* Category badge on card */
+        .cat-badge {
+          font-family: 'DM Mono', monospace;
+          font-size: 9px;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--gold);
+          border: 1px solid rgba(201,168,76,0.3);
+          padding: 3px 10px;
+          display: inline-block;
+        }
+
+        /* Tag */
+        .post-tag {
+          font-family: 'DM Mono', monospace;
+          font-size: 9px;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: var(--muted);
+          border: 1px solid var(--border);
+          padding: 3px 8px;
+        }
+
+        /* Read more link */
+        .read-link {
+          font-family: 'DM Mono', monospace;
+          font-size: 10px;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: var(--gold);
+          text-decoration: none;
+          transition: color 0.2s;
+        }
+        .read-link:hover { color: var(--gold-light); }
+
+        /* Reset button */
+        .reset-btn {
+          font-family: 'Instrument Sans', sans-serif;
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: #0a0a08;
+          background: var(--gold);
+          border: none;
+          padding: 12px 28px;
+          cursor: pointer;
+          transition: background 0.2s;
+        }
+        .reset-btn:hover { background: var(--gold-light); }
+
+        /* Newsletter */
+        .newsletter-input {
+          flex: 1;
+          background: var(--surface-2);
+          border: 1px solid var(--border);
+          color: var(--white);
+          font-family: 'Instrument Sans', sans-serif;
+          font-size: 14px;
+          padding: 13px 20px;
+          outline: none;
+          transition: border-color 0.2s;
+        }
+        .newsletter-input::placeholder { color: var(--muted); }
+        .newsletter-input:focus { border-color: rgba(201,168,76,0.4); }
+
+        .newsletter-btn {
+          font-family: 'Instrument Sans', sans-serif;
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: #0a0a08;
+          background: var(--gold);
+          border: none;
+          padding: 13px 28px;
+          cursor: pointer;
+          transition: background 0.2s;
+          white-space: nowrap;
+        }
+        .newsletter-btn:hover { background: var(--gold-light); }
+
+        /* Footer link hover */
+        .footer-link {
+          color: var(--muted);
+          text-decoration: none;
+          font-size: 13px;
+          transition: color 0.2s;
+        }
+        .footer-link:hover { color: var(--white); }
+
+        @media (max-width: 900px) {
+          .featured-grid { grid-template-columns: 1fr !important; }
+          .blog-grid     { grid-template-columns: 1fr !important; }
+          .cat-tabs      { flex-wrap: wrap !important; }
+          .newsletter-row { flex-direction: column !important; }
+        }
+        @media (max-width: 600px) {
+          .hero-title { font-size: 40px !important; }
+          .footer-inner { flex-direction: column !important; gap: 32px !important; }
         }
       `}</style>
 
       <Header />
 
-      {/* HERO / HEADER */}
-      <section style={s.blogHeader}>
-        <div style={s.blogHeaderContent} className="blog-header-content">
-          <div style={s.blogBadge}>📚 Knowledge Base</div>
-          <h1 style={s.blogTitle}>Blog & Documentation</h1>
-          <p style={s.blogSubtitle}>
-            Guides, tutorials, and best practices for getting the most out of iClarus
+      {/* ── HERO ── */}
+      <section style={{
+        background: 'var(--black)',
+        borderBottom: '1px solid var(--border)',
+        padding: '100px 60px 72px',
+        position: 'relative',
+        overflow: 'hidden',
+      }}>
+        {/* grid texture */}
+        <div style={{
+          position: 'absolute', inset: 0, pointerEvents: 'none',
+          backgroundImage: `
+            linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px)
+          `,
+          backgroundSize: '80px 80px',
+        }} />
+
+        <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+          <div className="pu pu-1" style={{
+            fontFamily: 'DM Mono, monospace',
+            fontSize: '10px',
+            letterSpacing: '0.2em',
+            textTransform: 'uppercase',
+            color: 'var(--gold)',
+            marginBottom: '20px',
+          }}>Knowledge base</div>
+
+          <h1 className="pu pu-1 hero-title" style={{
+            fontFamily: 'Cormorant Garamond, serif',
+            fontSize: '64px',
+            fontWeight: 300,
+            lineHeight: 1.05,
+            color: 'var(--white)',
+            letterSpacing: '-0.01em',
+            marginBottom: '16px',
+          }}>Blog &amp; Documentation</h1>
+
+          <p className="pu pu-2" style={{
+            fontSize: '15px',
+            color: 'var(--muted)',
+            lineHeight: 1.7,
+            maxWidth: '480px',
+            marginBottom: '40px',
+          }}>
+            Guides, tutorials, and best practices for getting the most out of iClarus.
           </p>
 
-          {/* SEARCH */}
-          <div style={s.searchContainer}>
+          {/* Search */}
+          <div className="pu pu-2" style={{ position: 'relative', maxWidth: '560px' }}>
             <input
               type="text"
               placeholder="Search articles, guides, tutorials..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              style={s.searchInput}
-              className="search-bar"
+              className="blog-search"
             />
-            <span style={s.searchIcon}>🔍</span>
+            <span style={{
+              position: 'absolute',
+              right: '16px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              color: 'var(--muted)',
+              pointerEvents: 'none',
+              fontSize: '14px',
+            }}>⌕</span>
           </div>
         </div>
       </section>
 
-      {/* FEATURED POSTS */}
+      {/* ── FEATURED ── */}
       {searchQuery === '' && selectedCategory === 'all' && (
-        <section style={s.featuredSection}>
-          <div style={s.container}>
-            <h2 style={s.sectionTitle}>Featured Articles</h2>
-            <div style={s.featuredGrid} className="featured-grid">
+        <section style={{
+          padding: '80px 60px',
+          background: 'var(--surface)',
+          borderBottom: '1px solid var(--border)',
+        }}>
+          <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+            <div style={{
+              fontFamily: 'DM Mono, monospace',
+              fontSize: '10px',
+              letterSpacing: '0.18em',
+              textTransform: 'uppercase',
+              color: 'var(--gold)',
+              marginBottom: '32px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+            }}>
+              Featured articles
+              <span style={{ display: 'block', width: '40px', height: '1px', background: 'var(--gold)', opacity: 0.4 }} />
+            </div>
+
+            <div className="featured-grid" style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: '2px',
+            }}>
               {featuredPosts.map(post => (
                 <article
                   key={post.id}
-                  style={s.featuredCard}
+                  className="featured-card"
                   onClick={() => router.push(`/blog/${post.slug}`)}
                 >
-                  <div style={s.featuredCardHeader}>
-                    <span style={getCategoryBadgeStyle(post.category)}>
-                      {post.category}
-                    </span>
-                    <span style={s.readTime}>{post.readTime} min read</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                    <span className="cat-badge">{categoryLabel[post.category] ?? post.category}</span>
+                    <span style={{
+                      fontFamily: 'DM Mono, monospace',
+                      fontSize: '9px',
+                      letterSpacing: '0.1em',
+                      color: 'var(--muted)',
+                      textTransform: 'uppercase',
+                    }}>{post.readTime} min read</span>
                   </div>
-                  <h3 style={s.featuredCardTitle}>{post.title}</h3>
-                  <p style={s.featuredCardExcerpt}>{post.excerpt}</p>
-                  <div style={s.featuredCardFooter}>
-                    <time style={s.publishDate}>
-                      {new Date(post.publishedAt).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric'
-                      })}
+
+                  <h3 style={{
+                    fontFamily: 'Cormorant Garamond, serif',
+                    fontSize: '22px',
+                    fontWeight: 400,
+                    lineHeight: 1.25,
+                    color: 'var(--white)',
+                    marginBottom: '12px',
+                  }}>{post.title}</h3>
+
+                  <p style={{
+                    fontSize: '13px',
+                    lineHeight: 1.7,
+                    color: 'var(--muted)',
+                    marginBottom: '28px',
+                    flex: 1,
+                  }}>{post.excerpt}</p>
+
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    borderTop: '1px solid var(--border)',
+                    paddingTop: '20px',
+                  }}>
+                    <time style={{
+                      fontFamily: 'DM Mono, monospace',
+                      fontSize: '9px',
+                      letterSpacing: '0.1em',
+                      textTransform: 'uppercase',
+                      color: 'var(--muted)',
+                    }}>
+                      {new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </time>
-                    <Link href={`/blog/${post.slug}`} style={s.readMoreLink}>
-                      Read article →
-                    </Link>
+                    <Link href={`/blog/${post.slug}`} className="read-link">Read article →</Link>
                   </div>
                 </article>
               ))}
@@ -159,513 +396,266 @@ export default function BlogPage() {
         </section>
       )}
 
-      {/* MAIN CONTENT */}
-      <section style={s.mainSection}>
-        <div style={s.container}>
-          {/* CATEGORY TABS */}
-          <div style={s.categoryTabs} className="category-tabs">
+      {/* ── ALL POSTS ── */}
+      <section style={{
+        padding: '72px 60px 100px',
+        background: 'var(--black)',
+      }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+
+          {/* Category tabs */}
+          <div className="cat-tabs" style={{ display: 'flex', gap: '4px', marginBottom: '40px', flexWrap: 'wrap' }}>
             {categories.map(cat => (
               <button
                 key={cat.id}
+                className={`cat-tab${selectedCategory === cat.id ? ' active' : ''}`}
                 onClick={() => setSelectedCategory(cat.id)}
-                style={{
-                  ...s.categoryTab,
-                  ...(selectedCategory === cat.id ? s.categoryTabActive : {})
-                }}
               >
                 {cat.label}
-                <span style={s.categoryCount}>{cat.count}</span>
+                <span style={{
+                  fontFamily: 'DM Mono, monospace',
+                  fontSize: '9px',
+                  color: 'var(--muted)',
+                  borderLeft: '1px solid var(--border)',
+                  paddingLeft: '8px',
+                }}>{cat.count}</span>
               </button>
             ))}
           </div>
 
-          {/* RESULTS COUNT */}
-          <div style={s.resultsHeader}>
-            <p style={s.resultsCount}>
-              {filteredPosts.length} article{filteredPosts.length !== 1 ? 's' : ''}
-              {searchQuery && ` matching "${searchQuery}"`}
-            </p>
+          {/* Results count */}
+          <div style={{
+            fontFamily: 'DM Mono, monospace',
+            fontSize: '10px',
+            letterSpacing: '0.1em',
+            textTransform: 'uppercase',
+            color: 'var(--muted)',
+            marginBottom: '24px',
+          }}>
+            {filteredPosts.length} article{filteredPosts.length !== 1 ? 's' : ''}
+            {searchQuery && ` matching "${searchQuery}"`}
           </div>
 
-          {/* BLOG GRID */}
+          {/* Grid */}
           {filteredPosts.length > 0 ? (
-            <div style={s.blogGrid} className="blog-grid">
+            <div className="blog-grid" style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, 1fr)',
+              gap: '2px',
+            }}>
               {filteredPosts.map(post => (
                 <article
                   key={post.id}
-                  style={s.blogCard}
+                  className="blog-card"
                   onClick={() => router.push(`/blog/${post.slug}`)}
                 >
-                  <div style={s.blogCardHeader}>
-                    <span style={getCategoryBadgeStyle(post.category)}>
-                      {post.category}
-                    </span>
-                    <span style={s.readTime}>{post.readTime} min read</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                    <span className="cat-badge">{categoryLabel[post.category] ?? post.category}</span>
+                    <span style={{
+                      fontFamily: 'DM Mono, monospace',
+                      fontSize: '9px',
+                      letterSpacing: '0.1em',
+                      color: 'var(--muted)',
+                      textTransform: 'uppercase',
+                    }}>{post.readTime} min read</span>
                   </div>
 
-                  <h3 style={s.blogCardTitle}>
-                    <Link href={`/blog/${post.slug}`} style={s.blogCardTitleLink}>
+                  <h3 style={{
+                    fontFamily: 'Cormorant Garamond, serif',
+                    fontSize: '20px',
+                    fontWeight: 400,
+                    lineHeight: 1.3,
+                    color: 'var(--white)',
+                    marginBottom: '10px',
+                  }}>
+                    <Link href={`/blog/${post.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                       {post.title}
                     </Link>
                   </h3>
 
-                  <p style={s.blogCardExcerpt}>{post.excerpt}</p>
+                  <p style={{
+                    fontSize: '13px',
+                    lineHeight: 1.7,
+                    color: 'var(--muted)',
+                    marginBottom: '20px',
+                    flex: 1,
+                  }}>{post.excerpt}</p>
 
-                  <div style={s.blogCardTags}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '20px' }}>
                     {post.tags.slice(0, 3).map(tag => (
-                      <span key={tag} style={s.tag}>#{tag}</span>
+                      <span key={tag} className="post-tag">#{tag}</span>
                     ))}
                   </div>
 
-                  <div style={s.blogCardFooter}>
-                    <time style={s.publishDate}>
-                      {new Date(post.publishedAt).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric'
-                      })}
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    borderTop: '1px solid var(--border)',
+                    paddingTop: '16px',
+                    marginTop: 'auto',
+                  }}>
+                    <time style={{
+                      fontFamily: 'DM Mono, monospace',
+                      fontSize: '9px',
+                      letterSpacing: '0.1em',
+                      textTransform: 'uppercase',
+                      color: 'var(--muted)',
+                    }}>
+                      {new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </time>
-                    <Link href={`/blog/${post.slug}`} style={s.readMoreLink}>
-                      Read more →
-                    </Link>
+                    <Link href={`/blog/${post.slug}`} className="read-link">Read more →</Link>
                   </div>
                 </article>
               ))}
             </div>
           ) : (
-            <div style={s.emptyState}>
-              <div style={s.emptyIcon}>🔍</div>
-              <h3 style={s.emptyTitle}>No articles found</h3>
-              <p style={s.emptyText}>
+            <div style={{ textAlign: 'center', padding: '100px 20px' }}>
+              <div style={{
+                fontFamily: 'Cormorant Garamond, serif',
+                fontSize: '48px',
+                fontWeight: 300,
+                color: 'var(--border)',
+                marginBottom: '20px',
+              }}>∅</div>
+              <h3 style={{
+                fontFamily: 'Cormorant Garamond, serif',
+                fontSize: '28px',
+                fontWeight: 300,
+                color: 'var(--white)',
+                marginBottom: '12px',
+              }}>No articles found</h3>
+              <p style={{ fontSize: '14px', color: 'var(--muted)', marginBottom: '32px' }}>
                 Try adjusting your search or category filter
               </p>
-              <button 
-                onClick={() => {
-                  setSearchQuery('')
-                  setSelectedCategory('all')
-                }}
-                style={s.resetButton}
-              >
-                Reset filters
-              </button>
+              <button
+                className="reset-btn"
+                onClick={() => { setSearchQuery(''); setSelectedCategory('all') }}
+              >Reset filters</button>
             </div>
           )}
         </div>
       </section>
 
-      {/* NEWSLETTER / CTA */}
-      <section style={s.ctaSection}>
-        <div style={s.ctaContent}>
-          <h2 style={s.ctaTitle}>Stay updated</h2>
-          <p style={s.ctaSubtitle}>
-            Get new tutorials, guides, and product updates delivered to your inbox
+      {/* ── NEWSLETTER ── */}
+      <section style={{
+        padding: '100px 60px',
+        background: 'var(--surface)',
+        borderTop: '1px solid var(--border)',
+        textAlign: 'center',
+        position: 'relative',
+        overflow: 'hidden',
+      }}>
+        <div style={{
+          position: 'absolute', inset: 0, pointerEvents: 'none',
+          backgroundImage: `
+            linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px)
+          `,
+          backgroundSize: '60px 60px',
+        }} />
+        <div style={{ maxWidth: '560px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+          <div style={{
+            fontFamily: 'DM Mono, monospace',
+            fontSize: '10px',
+            letterSpacing: '0.2em',
+            textTransform: 'uppercase',
+            color: 'var(--gold)',
+            marginBottom: '20px',
+          }}>Stay updated</div>
+
+          <h2 style={{
+            fontFamily: 'Cormorant Garamond, serif',
+            fontSize: '48px',
+            fontWeight: 300,
+            color: 'var(--white)',
+            lineHeight: 1.1,
+            marginBottom: '16px',
+          }}>Never miss an update</h2>
+
+          <p style={{
+            fontSize: '14px',
+            color: 'var(--muted)',
+            lineHeight: 1.7,
+            marginBottom: '36px',
+          }}>
+            Get new tutorials, guides, and product updates delivered to your inbox.
           </p>
-          <div style={s.newsletterForm}>
+
+          <div className="newsletter-row" style={{ display: 'flex', gap: '2px', marginBottom: '16px' }}>
             <input
               type="email"
               placeholder="Enter your email"
-              style={s.newsletterInput}
+              className="newsletter-input"
             />
-            <button style={s.newsletterButton}>Subscribe</button>
+            <button className="newsletter-btn">Subscribe</button>
           </div>
-          <p style={s.ctaNote}>
-            No spam. Unsubscribe anytime. Updates 2-3x per month.
-          </p>
+
+          <p style={{
+            fontFamily: 'DM Mono, monospace',
+            fontSize: '9px',
+            letterSpacing: '0.12em',
+            textTransform: 'uppercase',
+            color: 'var(--muted)',
+          }}>No spam · Unsubscribe anytime · 2–3× per month</p>
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer style={s.footer}>
-        <div style={s.container}>
-          <div style={s.footerContent}>
-            <div style={s.footerBrand}>
-              <strong>iClarus</strong>
-              <p style={s.footerTagline}>Contextual help for modern products</p>
+      {/* ── FOOTER ── */}
+      <footer style={{
+        padding: '56px 60px 32px',
+        background: 'var(--surface)',
+        borderTop: '1px solid var(--border)',
+      }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          <div className="footer-inner" style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            marginBottom: '40px',
+          }}>
+            <div>
+              <div style={{
+                fontFamily: 'Cormorant Garamond, serif',
+                fontSize: '20px',
+                fontWeight: 400,
+                color: 'var(--white)',
+                marginBottom: '6px',
+              }}>iClarus</div>
+              <p style={{
+                fontFamily: 'DM Mono, monospace',
+                fontSize: '10px',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                color: 'var(--muted)',
+              }}>Contextual help for modern products</p>
             </div>
-            <div style={s.footerLinks}>
-              <a href="/" style={s.footerLink}>Home</a>
-              <a href="/blog" style={s.footerLink}>Blog</a>
-              <a href="#" style={s.footerLink}>Documentation</a>
-              <a href="#" style={s.footerLink}>Privacy</a>
+
+            <div style={{ display: 'flex', gap: '32px' }}>
+              {[
+                { label: 'Home', href: '/' },
+                { label: 'Blog', href: '/blog' },
+                { label: 'Documentation', href: '#' },
+                { label: 'Privacy', href: '#' },
+              ].map(link => (
+                <a key={link.label} href={link.href} className="footer-link">{link.label}</a>
+              ))}
             </div>
           </div>
-          <div style={s.footerCopyright}>
-            © 2025 iClarus. All rights reserved.
+
+          <div style={{
+            borderTop: '1px solid var(--border)',
+            paddingTop: '24px',
+            fontFamily: 'DM Mono, monospace',
+            fontSize: '10px',
+            letterSpacing: '0.08em',
+            color: 'var(--muted)',
+            textAlign: 'center',
+          }}>
+            © 2026 iClarus. All rights reserved.
           </div>
         </div>
       </footer>
     </>
   )
-}
-
-const s = {
-  // BLOG HEADER
-  blogHeader: {
-    background: 'linear-gradient(180deg, #f8f9ff 0%, #ffffff 100%)',
-    borderBottom: '1px solid #e5e7eb',
-  },
-  blogHeaderContent: {
-    maxWidth: '800px',
-    margin: '0 auto',
-    padding: '100px 20px 60px',
-    textAlign: 'center' as const,
-  },
-  blogBadge: {
-    display: 'inline-block',
-    background: '#f0f4ff',
-    border: '1px solid #e0e7ff',
-    borderRadius: '100px',
-    padding: '6px 16px',
-    fontSize: '13px',
-    fontWeight: 600,
-    color: '#4f46e5',
-    marginBottom: '20px',
-  },
-  blogTitle: {
-    fontSize: '48px',
-    fontWeight: 700,
-    lineHeight: 1.2,
-    marginBottom: '16px',
-    color: '#0f172a',
-    letterSpacing: '-0.02em',
-  },
-  blogSubtitle: {
-    fontSize: '18px',
-    lineHeight: 1.6,
-    color: '#64748b',
-    marginBottom: '40px',
-  },
-
-  // SEARCH
-  searchContainer: {
-    position: 'relative' as const,
-    maxWidth: '600px',
-    margin: '0 auto',
-  },
-  searchInput: {
-    width: '100%',
-    padding: '16px 48px 16px 20px',
-    fontSize: '15px',
-    border: '2px solid #e5e7eb',
-    borderRadius: '12px',
-    outline: 'none',
-    transition: 'border-color 0.2s',
-    background: 'white',
-  },
-  searchIcon: {
-    position: 'absolute' as const,
-    right: '16px',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    fontSize: '18px',
-    pointerEvents: 'none' as const,
-  },
-
-  // FEATURED SECTION
-  featuredSection: {
-    padding: '80px 20px',
-    background: 'white',
-  },
-  sectionTitle: {
-    fontSize: '28px',
-    fontWeight: 700,
-    marginBottom: '32px',
-    color: '#0f172a',
-  },
-  featuredGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(3, 1fr)',
-    gap: '24px',
-  },
-  featuredCard: {
-    padding: '28px',
-    background: '#f8fafc',
-    borderRadius: '12px',
-    border: '2px solid #e5e7eb',
-    transition: 'all 0.2s',
-    cursor: 'pointer',
-  },
-  featuredCardHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '16px',
-  },
-  readTime: {
-    fontSize: '13px',
-    color: '#94a3b8',
-  },
-  featuredCardTitle: {
-    fontSize: '20px',
-    fontWeight: 700,
-    lineHeight: 1.3,
-    marginBottom: '12px',
-    color: '#0f172a',
-  },
-  featuredCardExcerpt: {
-    fontSize: '14px',
-    lineHeight: 1.6,
-    color: '#64748b',
-    marginBottom: '20px',
-  },
-  featuredCardFooter: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: '16px',
-    borderTop: '1px solid #e5e7eb',
-  },
-  publishDate: {
-    fontSize: '13px',
-    color: '#94a3b8',
-  },
-  readMoreLink: {
-    fontSize: '14px',
-    fontWeight: 600,
-    color: '#6366f1',
-    textDecoration: 'none',
-    transition: 'color 0.2s',
-  },
-
-  // MAIN SECTION
-  mainSection: {
-    padding: '60px 20px 80px',
-    background: 'white',
-  },
-
-  // CATEGORY TABS
-  categoryTabs: {
-    display: 'flex',
-    gap: '12px',
-    marginBottom: '32px',
-    overflowX: 'auto' as const,
-    paddingBottom: '4px',
-  },
-  categoryTab: {
-    padding: '10px 20px',
-    fontSize: '14px',
-    fontWeight: 600,
-    border: '2px solid #e5e7eb',
-    borderRadius: '10px',
-    background: 'white',
-    color: '#64748b',
-    cursor: 'pointer',
-    transition: 'all 0.2s',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    whiteSpace: 'nowrap' as const,
-  },
-  categoryTabActive: {
-    borderColor: '#6366f1',
-    background: '#eef2ff',
-    color: '#4f46e5',
-  },
-  categoryCount: {
-    fontSize: '12px',
-    padding: '2px 8px',
-    borderRadius: '10px',
-    background: '#f1f5f9',
-    color: '#64748b',
-  },
-
-  // RESULTS
-  resultsHeader: {
-    marginBottom: '24px',
-  },
-  resultsCount: {
-    fontSize: '14px',
-    color: '#64748b',
-  },
-
-  // BLOG GRID
-  blogGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(2, 1fr)',
-    gap: '28px',
-  },
-  blogCard: {
-    padding: '24px',
-    background: 'white',
-    borderRadius: '12px',
-    border: '1px solid #e5e7eb',
-    transition: 'all 0.2s',
-    cursor: 'pointer',
-  },
-  blogCardHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '16px',
-  },
-  blogCardTitle: {
-    fontSize: '18px',
-    fontWeight: 700,
-    lineHeight: 1.4,
-    marginBottom: '12px',
-    color: '#0f172a',
-  },
-  blogCardTitleLink: {
-    color: 'inherit',
-    textDecoration: 'none',
-    transition: 'color 0.2s',
-  },
-  blogCardExcerpt: {
-    fontSize: '14px',
-    lineHeight: 1.6,
-    color: '#64748b',
-    marginBottom: '16px',
-  },
-  blogCardTags: {
-    display: 'flex',
-    flexWrap: 'wrap' as const,
-    gap: '8px',
-    marginBottom: '16px',
-  },
-  tag: {
-    fontSize: '12px',
-    color: '#6366f1',
-    background: '#eef2ff',
-    padding: '4px 10px',
-    borderRadius: '6px',
-    fontWeight: 500,
-  },
-  blogCardFooter: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: '16px',
-    borderTop: '1px solid #f1f5f9',
-  },
-
-  // EMPTY STATE
-  emptyState: {
-    textAlign: 'center' as const,
-    padding: '80px 20px',
-  },
-  emptyIcon: {
-    fontSize: '64px',
-    marginBottom: '20px',
-  },
-  emptyTitle: {
-    fontSize: '24px',
-    fontWeight: 700,
-    marginBottom: '12px',
-    color: '#0f172a',
-  },
-  emptyText: {
-    fontSize: '16px',
-    color: '#64748b',
-    marginBottom: '24px',
-  },
-  resetButton: {
-    padding: '12px 24px',
-    fontSize: '14px',
-    fontWeight: 600,
-    background: '#6366f1',
-    color: 'white',
-    border: 'none',
-    borderRadius: '10px',
-    cursor: 'pointer',
-    transition: 'background 0.2s',
-  },
-
-  // CTA / NEWSLETTER
-  ctaSection: {
-    padding: '80px 20px',
-    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-    textAlign: 'center' as const,
-  },
-  ctaContent: {
-    maxWidth: '600px',
-    margin: '0 auto',
-  },
-  ctaTitle: {
-    fontSize: '36px',
-    fontWeight: 700,
-    color: 'white',
-    marginBottom: '12px',
-  },
-  ctaSubtitle: {
-    fontSize: '18px',
-    color: 'rgba(255,255,255,0.9)',
-    marginBottom: '32px',
-  },
-  newsletterForm: {
-    display: 'flex',
-    gap: '12px',
-    maxWidth: '500px',
-    margin: '0 auto 16px',
-  },
-  newsletterInput: {
-    flex: 1,
-    padding: '14px 20px',
-    fontSize: '15px',
-    border: '2px solid rgba(255,255,255,0.3)',
-    borderRadius: '10px',
-    outline: 'none',
-    background: 'rgba(255,255,255,0.1)',
-    color: 'white',
-  },
-  newsletterButton: {
-    padding: '14px 28px',
-    fontSize: '15px',
-    fontWeight: 600,
-    background: 'white',
-    color: '#6366f1',
-    border: 'none',
-    borderRadius: '10px',
-    cursor: 'pointer',
-    transition: 'transform 0.2s',
-  },
-  ctaNote: {
-    fontSize: '13px',
-    color: 'rgba(255,255,255,0.8)',
-  },
-
-  // FOOTER
-  footer: {
-    padding: '48px 20px 24px',
-    background: '#0f172a',
-    color: 'white',
-  },
-  footerContent: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '24px',
-    maxWidth: '1200px',
-    margin: '0 auto 24px',
-  },
-  footerBrand: {},
-  footerTagline: {
-    fontSize: '13px',
-    color: '#94a3b8',
-    marginTop: '6px',
-  },
-  footerLinks: {
-    display: 'flex',
-    gap: '24px',
-  },
-  footerLink: {
-    color: '#cbd5e1',
-    textDecoration: 'none',
-    fontSize: '13px',
-    transition: 'color 0.2s',
-  },
-  footerCopyright: {
-    textAlign: 'center' as const,
-    fontSize: '12px',
-    color: '#64748b',
-    paddingTop: '24px',
-    borderTop: '1px solid #1e293b',
-    maxWidth: '1200px',
-    margin: '0 auto',
-  },
-
-  container: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    padding: '0 20px',
-  },
 }
