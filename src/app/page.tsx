@@ -169,48 +169,85 @@ export default function HomePage() {
           .cta-row { flex-direction: column !important; }
           .stats-row { grid-template-columns: 1fr !important; }
         }
+          @keyframes floatGlow {
+  0%   { transform: translate(0, 0) scale(1); opacity: 0.4; }
+  50%  { transform: translate(40px, -60px) scale(1.2); opacity: 0.7; }
+  100% { transform: translate(-30px, 40px) scale(1); opacity: 0.4; }
+}
+
+.bg-animated {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-glow {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
+  filter: blur(80px);
+  animation: floatGlow 12s ease-in-out infinite;
+}
+
+.bg-glow:nth-child(2) {
+  top: 60%;
+  left: 60%;
+  animation-delay: 4s;
+}
+
+.bg-glow:nth-child(3) {
+  top: 30%;
+  left: 80%;
+  animation-delay: 8s;
+}
       `}</style>
 
       <Header />
 
       {/* ─── HERO ─────────────────────────────────────── */}
-      <section style={{
-        minHeight: '100vh',
-        background: 'var(--black)',
-        display: 'block',
-        position: 'relative',
-        overflow: 'visible',
-        padding: '120px 60px 80px 80px',
-      }}>
-        {/* Background grid texture */}
-        <div style={{
-          position: 'absolute', inset: 0,
-          backgroundImage: `
-            linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)
-          `,
-          backgroundSize: '80px 80px',
-          pointerEvents: 'none',
-        }} />
+      {/* ─── HERO ─────────────────────────────────────── */}
+<section style={{
+  minHeight: '100vh',
+  background: 'radial-gradient(circle at 20% 20%, #1a1a16 0%, #0a0a08 60%)',
+  display: 'block',
+  position: 'relative',
+  overflow: 'hidden',
+  padding: '120px 60px 80px 80px',
+}}>
 
-        {/* Radial glow */}
-        <div style={{
-          position: 'absolute',
-          top: '-20%', right: '-10%',
-          width: '600px', height: '600px',
-          background: 'radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%)',
-          pointerEvents: 'none',
-        }} />
+  {/* 🔥 Animated background */}
+  <div className="bg-animated">
+    <div className="bg-glow" style={{ top: '10%', left: '10%' }} />
+    <div className="bg-glow" />
+    <div className="bg-glow" />
+  </div>
 
-        <div style={{ maxWidth: '1200px', margin: '0 auto', width: '100%', position: 'relative', zIndex: 1 }}>
-          <div className="animate-fade-up" style={{ marginBottom: '12px', paddingLeft: '8px' }}>
-            <span style={{
-              fontFamily: 'DM Mono, monospace',
-              fontSize: '10px',
-              letterSpacing: '0.2em',
-              textTransform: 'uppercase',
-              color: 'var(--gold)',
-            }}>Refining the user journey</span>
+  {/* Grid texture */}
+  <div style={{
+    position: 'absolute', inset: 0,
+    backgroundImage: `
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)
+    `,
+    backgroundSize: '80px 80px',
+    pointerEvents: 'none',
+    zIndex: 0,
+  }} />
+
+  <div style={{ maxWidth: '1200px', margin: '0 auto', width: '100%', position: 'relative', zIndex: 1 }}>
+    
+    <div className="animate-fade-up" style={{ marginBottom: '12px', paddingLeft: '8px' }}>
+      <span style={{
+        fontFamily: 'DM Mono, monospace',
+        fontSize: '10px',
+        letterSpacing: '0.2em',
+        textTransform: 'uppercase',
+        color: 'var(--gold)',
+      }}>Refining the user journey</span>
+   
           </div>
 
           <h1 className="animate-fade-up animate-fade-up-2 hero-title" style={{
