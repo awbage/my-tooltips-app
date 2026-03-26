@@ -462,11 +462,11 @@ export default function PricingPage() {
                   {plan.cta}
                 </button>
               ) : plan.highlight ? (
-                <button type="button" className="btn-gold" onClick={() => handlePaidPlanClick(plan.key as any)}>
+                <button type="button" className="btn-gold" onClick={() => handlePaidPlanClick(plan.key)}>
                   {plan.cta}
                 </button>
               ) : (
-                <button type="button" className="btn-outline" onClick={plan.key === 'free' ? handleFreeClick : () => handlePaidPlanClick(plan.key as any)}>
+                <button type="button" className="btn-outline" onClick={() => handlePaidPlanClick(plan.key)}
                   {plan.cta}
                 </button>
               )}
