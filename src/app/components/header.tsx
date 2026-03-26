@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from 'react'
 import { createClient } from '../lib/supabase'
 import { User } from '@supabase/supabase-js'
 import { useRouter } from 'next/navigation'
-import { colors } from '../styles/shared'
 
 export default function Header() {
   const [user, setUser] = useState<User | null>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
 
   const menuRef = useRef<HTMLDivElement | null>(null)
   const router = useRouter()
@@ -20,12 +20,18 @@ export default function Header() {
     handleResize()
     window.addEventListener('resize', handleResize)
     document.addEventListener('mousedown', handleClickOutside)
+    window.addEventListener('scroll', handleScroll)
 
     return () => {
       window.removeEventListener('resize', handleResize)
       document.removeEventListener('mousedown', handleClickOutside)
+      window.removeEventListener('scroll', handleScroll)
     }
   }, [])
+
+  function handleScroll() {
+    setScrolled(window.scrollY > 20)
+  }
 
   function handleResize() {
     setIsMobile(window.innerWidth <= 768)
@@ -45,9 +51,7 @@ export default function Header() {
   async function signInWithGoogle() {
     await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
     })
   }
 
@@ -61,68 +65,43 @@ export default function Header() {
   function NavContent() {
     return (
       <>
-        {/* Contact Us, Privacy, Pricing, Blog доступны всем */}
         <button
-          onClick={() => {
-            router.push('/contact')
-            setMenuOpen(false)
-          }}
-          style={styles.navLink}
-        >
-          Contact Us
-        </button>
+          onClick={() => { router.push('/contact'); setMenuOpen(false) }}
+          className="hdr-nav-link"
+        >Contact Us</button>
+
         <button
-          onClick={() => {
-            router.push('/privacy')
-            setMenuOpen(false)
-          }}
-          style={styles.navLink}
-        >
-          Privacy
-        </button>
+          onClick={() => { router.push('/privacy'); setMenuOpen(false) }}
+          className="hdr-nav-link"
+        >Privacy</button>
+
         <button
-          onClick={() => {
-            router.push('/pricing')
-            setMenuOpen(false)
-          }}
-          style={styles.navLink}
-        >
-          Pricing
-        </button>
+          onClick={() => { router.push('/pricing'); setMenuOpen(false) }}
+          className="hdr-nav-link"
+        >Pricing</button>
+
         <button
-          onClick={() => {
-            router.push('/blog')
-            setMenuOpen(false)
-          }}
-          style={styles.navLink}
-        >
-          Blog
-        </button>
+          onClick={() => { router.push('/blog'); setMenuOpen(false) }}
+          className="hdr-nav-link"
+        >Blog</button>
 
         {user ? (
           <>
             <button
-              onClick={() => {
-                router.push('/dashboard')
-                setMenuOpen(false)
-              }}
-              style={styles.navLink}
-            >
-              Dashboard
-            </button>
+              onClick={() => { router.push('/dashboard'); setMenuOpen(false) }}
+              className="hdr-nav-link"
+            >Dashboard</button>
 
-            <span style={styles.userEmail}>{user.email}</span>
-            <button onClick={signOut} style={styles.signOutButton}>
+            <span className="hdr-email">{user.email}</span>
+
+            <button onClick={signOut} className="hdr-ghost-btn">
               Sign Out
             </button>
           </>
         ) : (
           <button
-            onClick={async () => {
-              await signInWithGoogle()
-              setMenuOpen(false)
-            }}
-            style={styles.loginButton}
+            onClick={async () => { await signInWithGoogle(); setMenuOpen(false) }}
+            className="hdr-primary-btn"
           >
             Sign In
           </button>
@@ -132,129 +111,180 @@ export default function Header() {
   }
 
   return (
-    <header style={styles.header}>
-      <div style={styles.container}>
-        <div style={styles.logo} onClick={() => router.push('/')}>
-          <img src="/icon128.png" alt="iClarus" style={styles.logoIcon} />
-          <span style={styles.logoText}>iClarus.dev</span>
-        </div>
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=DM+Mono:wght@400&family=Instrument+Sans:wght@400;500;600&display=swap');
 
-        {!isMobile && (
-          <nav style={styles.nav}>
-            <NavContent />
-          </nav>
-        )}
+        .hdr-nav-link {
+          background: none;
+          border: none;
+          font-family: 'Instrument Sans', sans-serif;
+          font-size: 13px;
+          font-weight: 500;
+          letter-spacing: 0.04em;
+          color: #6b6a62;
+          cursor: pointer;
+          padding: 6px 0;
+          position: relative;
+          transition: color 0.2s;
+        }
+        .hdr-nav-link::after {
+          content: '';
+          position: absolute;
+          bottom: 0; left: 0;
+          width: 0; height: 1px;
+          background: #c9a84c;
+          transition: width 0.25s;
+        }
+        .hdr-nav-link:hover { color: #f5f4ef; }
+        .hdr-nav-link:hover::after { width: 100%; }
 
-        {isMobile && (
-          <div ref={menuRef}>
-            <button
-              onClick={() => setMenuOpen(!menuOpen)}
-              style={styles.burger}
-            >
-              ☰
-            </button>
+        .hdr-email {
+          font-family: 'DM Mono', monospace;
+          font-size: 11px;
+          letter-spacing: 0.08em;
+          color: #6b6a62;
+        }
 
-            {menuOpen && (
-              <div style={styles.mobileMenu}>
-                <NavContent />
-              </div>
-            )}
+        .hdr-ghost-btn {
+          font-family: 'Instrument Sans', sans-serif;
+          font-size: 11px;
+          font-weight: 500;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: #6b6a62;
+          background: transparent;
+          border: 1px solid rgba(255,255,255,0.07);
+          padding: 9px 18px;
+          cursor: pointer;
+          transition: border-color 0.2s, color 0.2s;
+        }
+        .hdr-ghost-btn:hover {
+          border-color: #c9a84c;
+          color: #c9a84c;
+        }
+
+        .hdr-primary-btn {
+          font-family: 'Instrument Sans', sans-serif;
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: #0a0a08;
+          background: #c9a84c;
+          border: none;
+          padding: 10px 22px;
+          cursor: pointer;
+          transition: background 0.2s, transform 0.15s;
+        }
+        .hdr-primary-btn:hover {
+          background: #e8c97a;
+          transform: translateY(-1px);
+        }
+
+        .hdr-burger {
+          background: none;
+          border: 1px solid rgba(255,255,255,0.07);
+          color: #6b6a62;
+          font-size: 16px;
+          line-height: 1;
+          padding: 6px 10px;
+          cursor: pointer;
+          transition: border-color 0.2s, color 0.2s;
+        }
+        .hdr-burger:hover {
+          border-color: #c9a84c;
+          color: #c9a84c;
+        }
+
+        .hdr-mobile-item {
+          background: none;
+          border: none;
+          border-bottom: 1px solid rgba(255,255,255,0.05);
+          font-family: 'Instrument Sans', sans-serif;
+          font-size: 15px;
+          font-weight: 400;
+          color: #d4d2c8;
+          cursor: pointer;
+          padding: 13px 0;
+          text-align: left;
+          width: 100%;
+          transition: color 0.2s;
+          letter-spacing: 0.02em;
+        }
+        .hdr-mobile-item:hover { color: #c9a84c; }
+      `}</style>
+
+      <header style={{
+        position: 'sticky',
+        top: 0,
+        zIndex: 1000,
+        background: scrolled ? 'rgba(10,10,8,0.97)' : 'rgba(10,10,8,0.85)',
+        backdropFilter: 'blur(16px)',
+        borderBottom: '1px solid rgba(255,255,255,0.06)',
+        transition: 'background 0.3s',
+      }}>
+        <div style={{
+          maxWidth: '1200px',
+          margin: '0 auto',
+          padding: '0 60px',
+          height: '60px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          position: 'relative',
+        }}>
+
+          {/* Logo */}
+          <div
+            onClick={() => router.push('/')}
+            style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
+          >
+            <img src="/icon128.png" alt="iClarus" style={{ width: '22px', height: '22px', objectFit: 'contain', opacity: 0.9 }} />
+            <span style={{
+              fontFamily: 'Cormorant Garamond, serif',
+              fontSize: '20px',
+              fontWeight: 400,
+              color: '#f5f4ef',
+              letterSpacing: '0.02em',
+            }}>iClarus.dev</span>
           </div>
-        )}
-      </div>
-    </header>
-  )
-}
 
-const styles = {
-  header: {
-    background: 'rgba(255, 255, 255, 0.95)',
-    backdropFilter: 'blur(10px)',
-    borderBottom: `1px solid ${colors.border}`,
-    position: 'sticky' as const,
-    top: 0,
-    zIndex: 1000,
-  },
-  container: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    padding: '16px 20px',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    position: 'relative' as const,
-  },
-  logo: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    cursor: 'pointer',
-  },
-  logoIcon: {
-    width: '32px',
-    height: '32px',
-    display: 'block',
-    objectFit: 'contain' as const,
-  },
-  logoText: {
-    fontSize: '22px',
-    fontWeight: 'bold',
-    color: colors.text,
-  },
-  nav: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '20px',
-  },
-  navLink: {
-    background: 'none',
-    border: 'none',
-    color: colors.text,
-    fontSize: '16px',
-    cursor: 'pointer',
-    fontWeight: '500',
-  },
-  userEmail: {
-    fontSize: '14px',
-    color: colors.textLight,
-  },
-  signOutButton: {
-    padding: '8px 16px',
-    fontSize: '14px',
-    color: colors.textLight,
-    background: 'transparent',
-    border: `1px solid ${colors.border}`,
-    borderRadius: '8px',
-    cursor: 'pointer',
-  },
-  loginButton: {
-    padding: '10px 24px',
-    fontSize: '16px',
-    fontWeight: '600',
-    color: colors.white,
-    background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%)`,
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-  },
-  burger: {
-    fontSize: '26px',
-    background: 'none',
-    border: 'none',
-    cursor: 'pointer',
-  },
-  mobileMenu: {
-    position: 'absolute' as const,
-    top: '100%',
-    right: 0,
-    background: colors.white,
-    border: `1px solid ${colors.border}`,
-    borderRadius: '12px',
-    padding: '16px',
-    display: 'flex',
-    flexDirection: 'column' as const,
-    gap: '12px',
-    minWidth: '200px',
-    boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
-  },
+          {/* Desktop nav */}
+          {!isMobile && (
+            <nav style={{ display: 'flex', alignItems: 'center', gap: '32px' }}>
+              <NavContent />
+            </nav>
+          )}
+
+          {/* Mobile burger */}
+          {isMobile && (
+            <div ref={menuRef} style={{ position: 'relative' }}>
+              <button
+                className="hdr-burger"
+                onClick={() => setMenuOpen(!menuOpen)}
+              >
+                {menuOpen ? '✕' : '☰'}
+              </button>
+
+              {menuOpen && (
+                <div style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 12px)',
+                  right: 0,
+                  background: '#111110',
+                  border: '1px solid rgba(255,255,255,0.07)',
+                  padding: '8px 24px 20px',
+                  minWidth: '220px',
+                  boxShadow: '0 24px 48px rgba(0,0,0,0.5)',
+                }}>
+                  <NavContent />
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </header>
+    </>
+  )
 }
