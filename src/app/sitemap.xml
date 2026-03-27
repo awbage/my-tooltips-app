@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <url>
+    <loc>https://www.iclarus.dev/</loc>
+    <priority>1.0</priority>
+    <lastmod>2026-03-27</lastmod>
+  </url>
+
+  <url>
+    <loc>https://www.iclarus.dev/blog</loc>
+    <priority>0.9</priority>
+    <lastmod>2026-03-27</lastmod>
+  </url>
+
+  <url>
+    <loc>https://www.iclarus.dev/blog/getting-started-complete-guide</loc>
+    <priority>0.8</priority>
+    <lastmod>2026-01-15</lastmod>
+  </url>
+
+  <url>
+    <loc>https://www.iclarus.dev/blog/chrome-extension-guide</loc>
+    <priority>0.8</priority>
+    <lastmod>2025-01-08</lastmod>
+  </url>
+
+  <url>
+    <loc>https://www.iclarus.dev/blog/script-integration-guide</loc>
+    <priority>0.8</priority>
+    <lastmod>2025-01-08</lastmod>
+  </url>
+
+  <url>
+    <loc>https://www.iclarus.dev/blog/reduce-support-tickets-contextual-help</loc>
+    <priority>0.8</priority>
+    <lastmod>2026-02-13</lastmod>
+  </url>
+
+  <url>
+    <loc>https://www.iclarus.dev/blog/5-minute-user-onboarding-no-developer</loc>
+    <priority>0.8</priority>
+    <lastmod>2026-02-15</lastmod>
+  </url>
+
+  <url>
+    <loc>https://www.iclarus.dev/blog/tooltip-performance-website-speed-impact</loc>
+    <priority>0.8</priority>
+    <lastmod>2026-02-22</lastmod>
+  </url>
+
+  <url>
+    <loc>https://www.iclarus.dev/blog/product-onboarding-best-practices</loc>
+    <priority>0.8</priority>
+    <lastmod>2026-03-27</lastmod>
+  </url>
+
+  <url>
+    <loc>https://www.iclarus.dev/pricing</loc>
+    <priority>0.7</priority>
+    <lastmod>2026-03-27</lastmod>
+  </url>
+
+  <url>
+    <loc>https://www.iclarus.dev/privacy</loc>
+    <priority>0.5</priority>
+    <lastmod>2026-03-27</lastmod>
+  </url>
+
+  <url>
+    <loc>https://www.iclarus.dev/contact</loc>
+    <priority>0.6</priority>
+    <lastmod>2026-03-27</lastmod>
+  </url>
+
+</urlset>
