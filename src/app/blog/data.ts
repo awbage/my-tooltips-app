@@ -1145,6 +1145,163 @@ It’s about helping users experience it as quickly as possible.
   tags: ['onboarding', 'product', 'ux', 'conversion'],
   featured: true,
 },
+{
+  id: '14',
+  title: 'Pendo Alternatives',
+  slug: 'pendo-alternatives',
+  excerpt: 'Compare product guidance and onboarding tools. See features, strengths, and limitations to find the best fit for your SaaS.',
+  content: `
+# Alternatives to Pendo
+
+## 1. **iClarus**
+
+**What it’s for:**
+
+Lightweight product onboarding, tooltips, banners, and guided flows for SaaS and internal tools.
+
+**Why teams use it:**
+
+- Very fast setup (no heavy implementation)
+- Works well for both **customer onboarding and internal complex systems**
+- Clean UI — non-dev teams can fully manage flows
+- Focused feature set (no unnecessary enterprise overhead)
+
+**Key features:**
+
+- Tooltips, tours, banners, modals
+- User segmentation
+- Event-based triggers
+- Works across modern web apps
+
+**Pricing:**
+
+- SaaS-friendly and predictable (positioned for startups & growing teams)
+- No enterprise-style opaque pricing (Starts at ~$30/month)
+
+---
+
+## 2. **PostHog**
+
+**What it’s for:**
+
+Product analytics, session replay, feature flags. More of a **data platform than onboarding tool**.
+
+**Why teams use it:**
+
+- Strong all-in-one product analytics stack
+- Good for technical teams that want control over data
+
+**Limitations (implicitly positioning):**
+
+- Requires technical setup and ongoing maintenance
+- Not focused on onboarding UX (you still need another tool for flows)
+
+**Key features:**
+
+- Event tracking & funnels
+- Session replay
+- Feature flags & experimentation
+
+**Pricing:**
+
+- Free tier available
+- Usage-based pricing (can become unpredictable as you scale)
+
+---
+
+## 3. **WalkMe**
+
+**What it’s for:**
+
+Enterprise digital adoption. Mainly internal employee training across complex systems.
+
+**Why teams use it:**
+
+- Handles very complex workflows
+- Works across multiple systems (ERP, CRM, legacy tools)
+
+**Limitations (subtle contrast):**
+
+- Heavy implementation and long setup cycles
+- Requires dedicated resources to maintain
+- Primarily designed for large enterprises, not agile SaaS teams
+
+**Key features:**
+
+- In-app guidance & walkthroughs
+- Workflow automation
+- Cross-platform overlays
+
+**Pricing:**
+
+- Custom / enterprise pricing only
+- Typically high and not publicly transparent (starting from ~$7000/month)
+
+---
+
+## 4. **Oracle Guided Learning**
+
+**What it’s for:**
+
+Guided training inside Oracle ecosystem apps (ERP, HCM, CRM).
+
+**Why teams use it:**
+
+- Native fit for Oracle products
+- Helps standardize internal processes
+
+**Limitations (positioning angle):**
+
+- Mostly tied to Oracle stack
+- Less flexible outside that ecosystem
+- Built for enterprise transformation, not product-led SaaS growth
+
+**Key features:**
+
+- Step-by-step in-app guidance
+- Process standardization
+- Embedded training flows
+
+**Pricing:**
+
+- Not publicly listed
+- Typically bundled into Oracle enterprise contracts
+
+---
+
+## 5. **Appcues**
+
+**What it’s for:**
+
+Customer onboarding, product tours, and in-app messaging for SaaS growth.
+
+**Why teams use it:**
+
+- Strong onboarding builder
+- Popular with product-led growth teams
+
+**Limitations (subtle contrast):**
+
+- Costs scale quickly with MAU and features
+- Key functionality locked behind higher tiers
+- Can require integrations for deeper analytics
+
+**Key features:**
+
+- Product tours, tooltips, modals
+- A/B testing & segmentation
+- In-app messaging
+
+**Pricing:**
+
+- Starts at $750/month
+- Increases significantly with scale and features`,
+  category: 'guide',
+  readTime: 2,
+  publishedAt: '2025-03-30',
+  tags: ['comparison', 'pendo alternatives'],
+  featured: true,
+},
 ]
 
 

@@ -56,6 +56,12 @@
   </url>
 
   <url>
+    <loc>https://www.iclarus.dev/blog/pendo-alternatives</loc>
+    <priority>0.8</priority>
+    <lastmod>2026-03-30</lastmod>
+  </url>
+
+  <url>
     <loc>https://www.iclarus.dev/pricing</loc>
     <priority>0.7</priority>
     <lastmod>2026-03-27</lastmod>
