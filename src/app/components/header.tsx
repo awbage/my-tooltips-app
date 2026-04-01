@@ -62,39 +62,53 @@ export default function Header() {
     router.push('/')
   }
 
-  function NavContent() {
+  // Desktop: horizontal nav with underline-hover links
+  function DesktopNav() {
     return (
       <>
-        <button
-          onClick={() => { router.push('/contact'); setMenuOpen(false) }}
-          className="hdr-nav-link"
-        >Contact Us</button>
-
-        <button
-          onClick={() => { router.push('/privacy'); setMenuOpen(false) }}
-          className="hdr-nav-link"
-        >Privacy</button>
-
-        <button
-          onClick={() => { router.push('/pricing'); setMenuOpen(false) }}
-          className="hdr-nav-link"
-        >Pricing</button>
-
-        <button
-          onClick={() => { router.push('/blog'); setMenuOpen(false) }}
-          className="hdr-nav-link"
-        >Blog</button>
-
+        <button onClick={() => router.push('/contact')} className="hdr-nav-link">Contact Us</button>
+        <button onClick={() => router.push('/privacy')} className="hdr-nav-link">Privacy</button>
+        <button onClick={() => router.push('/pricing')} className="hdr-nav-link">Pricing</button>
+        <button onClick={() => router.push('/blog')} className="hdr-nav-link">Blog</button>
         {user ? (
           <>
-            <button
-              onClick={() => { router.push('/dashboard'); setMenuOpen(false) }}
-              className="hdr-nav-link"
-            >Dashboard</button>
-
+            <button onClick={() => router.push('/dashboard')} className="hdr-nav-link">Dashboard</button>
             <span className="hdr-email">{user.email}</span>
+            <button onClick={signOut} className="hdr-ghost-btn">Sign Out</button>
+          </>
+        ) : (
+          <button onClick={signInWithGoogle} className="hdr-primary-btn">Sign In</button>
+        )}
+      </>
+    )
+  }
 
-            <button onClick={signOut} className="hdr-ghost-btn">
+  // Mobile: vertical stacked list with full-width tap targets
+  function MobileMenu() {
+    return (
+      <div style={{
+        position: 'absolute',
+        top: 'calc(100% + 12px)',
+        right: 0,
+        background: '#111110',
+        border: '1px solid rgba(255,255,255,0.07)',
+        padding: '8px 24px 20px',
+        minWidth: '220px',
+        boxShadow: '0 24px 48px rgba(0,0,0,0.5)',
+        display: 'flex',
+        flexDirection: 'column',
+      }}>
+        <button onClick={() => { router.push('/contact'); setMenuOpen(false) }} className="hdr-mobile-item">Contact Us</button>
+        <button onClick={() => { router.push('/privacy'); setMenuOpen(false) }} className="hdr-mobile-item">Privacy</button>
+        <button onClick={() => { router.push('/pricing'); setMenuOpen(false) }} className="hdr-mobile-item">Pricing</button>
+        <button onClick={() => { router.push('/blog'); setMenuOpen(false) }} className="hdr-mobile-item">Blog</button>
+        {user ? (
+          <>
+            <button onClick={() => { router.push('/dashboard'); setMenuOpen(false) }} className="hdr-mobile-item">Dashboard</button>
+            <span className="hdr-email" style={{ padding: '12px 0 4px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+              {user.email}
+            </span>
+            <button onClick={signOut} className="hdr-ghost-btn" style={{ marginTop: '16px', width: '100%' }}>
               Sign Out
             </button>
           </>
@@ -102,11 +116,12 @@ export default function Header() {
           <button
             onClick={async () => { await signInWithGoogle(); setMenuOpen(false) }}
             className="hdr-primary-btn"
+            style={{ marginTop: '16px', width: '100%' }}
           >
             Sign In
           </button>
         )}
-      </>
+      </div>
     )
   }
 
@@ -253,11 +268,11 @@ export default function Header() {
           {/* Desktop nav */}
           {!isMobile && (
             <nav style={{ display: 'flex', alignItems: 'center', gap: '32px' }}>
-              <NavContent />
+              <DesktopNav />
             </nav>
           )}
 
-          {/* Mobile burger */}
+          {/* Mobile burger + dropdown */}
           {isMobile && (
             <div ref={menuRef} style={{ position: 'relative' }}>
               <button
@@ -267,20 +282,7 @@ export default function Header() {
                 {menuOpen ? '✕' : '☰'}
               </button>
 
-              {menuOpen && (
-                <div style={{
-                  position: 'absolute',
-                  top: 'calc(100% + 12px)',
-                  right: 0,
-                  background: '#111110',
-                  border: '1px solid rgba(255,255,255,0.07)',
-                  padding: '8px 24px 20px',
-                  minWidth: '220px',
-                  boxShadow: '0 24px 48px rgba(0,0,0,0.5)',
-                }}>
-                  <NavContent />
-                </div>
-              )}
+              {menuOpen && <MobileMenu />}
             </div>
           )}
         </div>

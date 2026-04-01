@@ -153,6 +153,40 @@ export default function HomePage() {
           opacity: 0.5;
         }
 
+        /* ── Stats bar: stack vertically on mobile ── */
+        .stats-bar {
+          display: flex;
+          gap: 0;
+          margin-top: 80px;
+          border-top: 1px solid var(--border);
+          padding-top: 40px;
+          max-width: 700px;
+        }
+        .stats-bar-item {
+          flex: 1;
+          padding-right: 32px;
+          border-right: 1px solid var(--border);
+          padding-left: 32px;
+        }
+        .stats-bar-item:first-child {
+          padding-left: 0;
+        }
+        .stats-bar-item:last-child {
+          border-right: none;
+          padding-right: 0;
+        }
+
+        /* ── How it works steps: stack number above text on mobile ── */
+        .step-card {
+          display: grid;
+          grid-template-columns: 120px 1fr;
+          gap: 40px;
+          background: var(--surface);
+          border: 1px solid var(--border);
+          padding: 48px;
+          align-items: start;
+        }
+
         @media (max-width: 900px) {
           .hero-title { font-size: 52px !important; }
           .feature-grid-inner { grid-template-columns: 1fr !important; }
@@ -168,86 +202,113 @@ export default function HomePage() {
           .hero-italic { font-size: 42px !important; }
           .cta-row { flex-direction: column !important; }
           .stats-row { grid-template-columns: 1fr !important; }
+
+          /* Fix 1: stats bar wraps to vertical on small screens */
+          .stats-bar {
+            flex-direction: column;
+            gap: 24px;
+            max-width: 100%;
+          }
+          .stats-bar-item {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            border-right: none !important;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 24px;
+          }
+          .stats-bar-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+          }
+
+          /* Fix 2: step cards stack number above content */
+          .step-card {
+            grid-template-columns: 1fr !important;
+            gap: 8px !important;
+            padding: 32px 24px !important;
+          }
+          .step-number {
+            font-size: 40px !important;
+          }
         }
-          @keyframes floatGlow {
-  0%   { transform: translate(0, 0) scale(1); opacity: 0.4; }
-  50%  { transform: translate(40px, -60px) scale(1.2); opacity: 0.7; }
-  100% { transform: translate(-30px, 40px) scale(1); opacity: 0.4; }
-}
 
-.bg-animated {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
+        @keyframes floatGlow {
+          0%   { transform: translate(0, 0) scale(1); opacity: 0.4; }
+          50%  { transform: translate(40px, -60px) scale(1.2); opacity: 0.7; }
+          100% { transform: translate(-30px, 40px) scale(1); opacity: 0.4; }
+        }
 
-.bg-glow {
-  position: absolute;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
-  filter: blur(80px);
-  animation: floatGlow 12s ease-in-out infinite;
-}
+        .bg-animated {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          pointer-events: none;
+          z-index: 0;
+        }
 
-.bg-glow:nth-child(2) {
-  top: 60%;
-  left: 60%;
-  animation-delay: 4s;
-}
+        .bg-glow {
+          position: absolute;
+          width: 500px;
+          height: 500px;
+          background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
+          filter: blur(80px);
+          animation: floatGlow 12s ease-in-out infinite;
+        }
 
-.bg-glow:nth-child(3) {
-  top: 30%;
-  left: 80%;
-  animation-delay: 8s;
-}
+        .bg-glow:nth-child(2) {
+          top: 60%;
+          left: 60%;
+          animation-delay: 4s;
+        }
+
+        .bg-glow:nth-child(3) {
+          top: 30%;
+          left: 80%;
+          animation-delay: 8s;
+        }
       `}</style>
 
       <Header />
 
       {/* ─── HERO ─────────────────────────────────────── */}
-      {/* ─── HERO ─────────────────────────────────────── */}
-<section style={{
-  minHeight: '100vh',
-  background: 'radial-gradient(circle at 20% 20%, #1a1a16 0%, #0a0a08 60%)',
-  display: 'block',
-  position: 'relative',
-  overflow: 'hidden',
-  padding: '120px 60px 80px 80px',
-}}>
+      <section style={{
+        minHeight: '100vh',
+        background: 'radial-gradient(circle at 20% 20%, #1a1a16 0%, #0a0a08 60%)',
+        display: 'block',
+        position: 'relative',
+        overflow: 'hidden',
+        padding: '120px 60px 80px 80px',
+      }}>
 
-  {/* 🔥 Animated background */}
-  <div className="bg-animated">
-    <div className="bg-glow" style={{ top: '10%', left: '10%' }} />
-    <div className="bg-glow" />
-    <div className="bg-glow" />
-  </div>
+        {/* Animated background */}
+        <div className="bg-animated">
+          <div className="bg-glow" style={{ top: '10%', left: '10%' }} />
+          <div className="bg-glow" />
+          <div className="bg-glow" />
+        </div>
 
-  {/* Grid texture */}
-  <div style={{
-    position: 'absolute', inset: 0,
-    backgroundImage: `
-      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)
-    `,
-    backgroundSize: '80px 80px',
-    pointerEvents: 'none',
-    zIndex: 0,
-  }} />
+        {/* Grid texture */}
+        <div style={{
+          position: 'absolute', inset: 0,
+          backgroundImage: `
+            linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)
+          `,
+          backgroundSize: '80px 80px',
+          pointerEvents: 'none',
+          zIndex: 0,
+        }} />
 
-  <div style={{ maxWidth: '1200px', margin: '0 auto', width: '100%', position: 'relative', zIndex: 1 }}>
-    
-    <div className="animate-fade-up" style={{ marginBottom: '12px', paddingLeft: '8px' }}>
-      <span style={{
-        fontFamily: 'DM Mono, monospace',
-        fontSize: '10px',
-        letterSpacing: '0.2em',
-        textTransform: 'uppercase',
-        color: 'var(--gold)',
-      }}>Refining the user journey</span>
-   
+        <div style={{ maxWidth: '1200px', margin: '0 auto', width: '100%', position: 'relative', zIndex: 1 }}>
+
+          <div className="animate-fade-up" style={{ marginBottom: '12px', paddingLeft: '8px' }}>
+            <span style={{
+              fontFamily: 'DM Mono, monospace',
+              fontSize: '10px',
+              letterSpacing: '0.2em',
+              textTransform: 'uppercase',
+              color: 'var(--gold)',
+            }}>Refining the user journey</span>
           </div>
 
           <h1 className="animate-fade-up animate-fade-up-2 hero-title" style={{
@@ -306,26 +367,14 @@ export default function HomePage() {
             </div>
           )}
 
-          {/* Stats bar */}
-          <div className="animate-fade-up animate-fade-up-5" style={{
-            display: 'flex',
-            gap: '0',
-            marginTop: '80px',
-            borderTop: '1px solid var(--border)',
-            paddingTop: '40px',
-            maxWidth: '700px',
-          }}>
+          {/* Fix 1: Stats bar now uses className for mobile override */}
+          <div className="animate-fade-up animate-fade-up-5 stats-bar">
             {[
               { num: '80%', label: 'Less support tickets' },
               { num: '5 min', label: 'To first tooltip' },
               { num: 'Zero', label: 'Code changes needed' },
             ].map((s, i) => (
-              <div key={i} style={{
-                flex: 1,
-                paddingRight: '32px',
-                borderRight: i < 2 ? '1px solid var(--border)' : 'none',
-                paddingLeft: i > 0 ? '32px' : 0,
-              }}>
+              <div key={i} className="stats-bar-item">
                 <div style={{
                   fontFamily: 'Cormorant Garamond, serif',
                   fontSize: '36px',
@@ -376,7 +425,7 @@ export default function HomePage() {
             Our suite of precision tools empowers product teams to guide without friction. Every interaction is a curated milestone in the customer lifecycle.
           </p>
 
-          {/* Feature grid: equal 2x2 */}
+          {/* Feature grid */}
           <div style={{
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
@@ -384,7 +433,6 @@ export default function HomePage() {
             gap: '2px',
           }} className="feature-grid-inner">
 
-            {/* Point & click editor */}
             <div className="card-hover" style={{
               background: 'var(--surface)',
               border: '1px solid var(--border)',
@@ -408,7 +456,6 @@ export default function HomePage() {
               </p>
             </div>
 
-            {/* Onboarding tours */}
             <div className="card-hover" style={{
               background: 'var(--surface-2)',
               border: '1px solid var(--border)',
@@ -431,7 +478,6 @@ export default function HomePage() {
               </p>
             </div>
 
-            {/* Banners & Announcements */}
             <div className="card-hover" style={{
               background: 'var(--surface-2)',
               border: '1px solid var(--border)',
@@ -454,7 +500,6 @@ export default function HomePage() {
               </p>
             </div>
 
-            {/* Smart Tooltips + Deep Analytics — split bottom right */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px' }}>
               <div className="card-hover" style={{
                 background: 'var(--surface)',
@@ -659,16 +704,9 @@ export default function HomePage() {
                 ),
               },
             ].map((step, i) => (
-              <div key={i} className="card-hover" style={{
-                display: 'grid',
-                gridTemplateColumns: '120px 1fr',
-                gap: '40px',
-                background: 'var(--surface)',
-                border: '1px solid var(--border)',
-                padding: '48px 48px',
-                alignItems: 'start',
-              }}>
-                <div style={{
+              /* Fix 2: step-card class lets CSS override to single column on mobile */
+              <div key={i} className="card-hover step-card">
+                <div className="step-number" style={{
                   fontFamily: 'Cormorant Garamond, serif',
                   fontSize: '64px',
                   fontWeight: 300,
@@ -718,7 +756,6 @@ export default function HomePage() {
             }}>The Inner Circle</h2>
           </div>
 
-          {/* Stats */}
           <div className="stats-row" style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(3, 1fr)',
@@ -754,7 +791,6 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* Testimonials */}
           <div className="reviews-grid-inner" style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(3, 1fr)',
