@@ -15,6 +15,9 @@ const LIFETIME_SDK_URL =
 
 const LIFETIME_BUTTON_ID = 'FT2V78GMX3RPL'
 
+// Single AppSumo redemption code. Anyone who enters this gets lifetime access.
+const APPSUMO_CODE = 'ICLARUS-LIFETIME-2025'
+
 const PLAN_IDS = {
   basicMonthly: 'P-9DS82622VG365411ANGQ4RAY',
   basicYearly:  'P-7D9989014S1295647NGQ4S5Q',
@@ -53,6 +56,9 @@ export default function PricingPage() {
   const [user, setUser] = useState<User | null>(null)
   const [selectedPlan, setSelectedPlan] = useState<'basic' | 'pro' | 'lifetime' | null>(null)
   const [showModal, setShowModal] = useState(false)
+  const [appsumoCode, setAppsumoCode] = useState('')
+  const [redeemState, setRedeemState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const [redeemMessage, setRedeemMessage] = useState('')
   const supabase = createClient()
   const isYearly = billingPeriod === 'yearly'
 
@@ -70,6 +76,38 @@ export default function PricingPage() {
       return
     }
     window.location.href = '/dashboard'
+  }
+
+  async function handleRedeemCode(e: React.FormEvent) {
+    e.preventDefault()
+    if (!appsumoCode.trim()) return
+
+    if (!user) {
+      await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/auth/callback` } })
+      return
+    }
+
+    if (appsumoCode.trim().toUpperCase() !== APPSUMO_CODE) {
+      setRedeemState('error')
+      setRedeemMessage('Invalid code.')
+      return
+    }
+
+    setRedeemState('loading')
+    setRedeemMessage('')
+
+    // Mark the plan on the user's own profile (stored in Supabase auth user_metadata).
+    const { error } = await supabase.auth.updateUser({ data: { plan: 'lifetime' } })
+
+    if (error) {
+      setRedeemState('error')
+      setRedeemMessage('Something went wrong. Please try again.')
+      return
+    }
+
+    setRedeemState('success')
+    setRedeemMessage('Code redeemed — you now have lifetime access!')
+    setAppsumoCode('')
   }
 
   async function handlePaidPlanClick(plan: 'basic' | 'pro' | 'lifetime') {
@@ -474,9 +512,65 @@ export default function PricingPage() {
           ))}
         </div>
 
+        {/* AppSumo code redemption */}
+        <div className="pu pu-3" style={{
+          marginTop: '56px',
+          maxWidth: '420px',
+          marginLeft: 'auto',
+          marginRight: 'auto',
+          textAlign: 'center',
+        }}>
+          <div style={{
+            fontFamily: 'DM Mono, monospace',
+            fontSize: '10px',
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            color: 'var(--muted)',
+            marginBottom: '14px',
+          }}>Have an AppSumo code?</div>
+
+          <form onSubmit={handleRedeemCode} style={{ display: 'flex', gap: '8px' }}>
+            <input
+              type="text"
+              value={appsumoCode}
+              onChange={(e) => { setAppsumoCode(e.target.value); if (redeemState !== 'idle') setRedeemState('idle') }}
+              placeholder="ICLARUS-XXXX-XXXX-XXXX"
+              style={{
+                flex: 1,
+                background: 'var(--surface)',
+                border: '1px solid var(--border)',
+                color: 'var(--text)',
+                padding: '12px 14px',
+                fontFamily: 'DM Mono, monospace',
+                fontSize: '12px',
+                letterSpacing: '0.04em',
+                outline: 'none',
+              }}
+            />
+            <button
+              type="submit"
+              disabled={redeemState === 'loading' || !appsumoCode.trim()}
+              className="btn-outline"
+              style={{ width: 'auto', padding: '13px 20px', opacity: redeemState === 'loading' ? 0.6 : 1 }}
+            >
+              {redeemState === 'loading' ? 'Redeeming…' : 'Redeem'}
+            </button>
+          </form>
+
+          {redeemMessage && (
+            <div style={{
+              marginTop: '12px',
+              fontFamily: 'DM Mono, monospace',
+              fontSize: '10px',
+              letterSpacing: '0.06em',
+              color: redeemState === 'success' ? '#4ade80' : '#e08a8a',
+            }}>{redeemMessage}</div>
+          )}
+        </div>
+
         {/* Fine print */}
         <div className="pu pu-3" style={{
-          marginTop: '40px',
+          marginTop: '32px',
           textAlign: 'center',
           fontFamily: 'DM Mono, monospace',
           fontSize: '10px',
