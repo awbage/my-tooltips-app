@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import type { User } from '@supabase/supabase-js'
 import Header from '../components/header'
 import { createClient } from '../lib/supabase'
+import { APPSUMO_CODES } from './appsumo-codes'
 
 // ── PayPal config ──────────────────────────────────────────────────────────────
 
@@ -14,9 +15,6 @@ const LIFETIME_SDK_URL =
   `https://www.paypal.com/sdk/js?client-id=BAARBTBVbsej0IidHNVr86TVIfED9A2lKF89aJ7VFypXR8743upOiN1-oXKLIiAg2eTcpXPy2sVuh-iQsU&components=hosted-buttons&disable-funding=venmo&currency=USD`
 
 const LIFETIME_BUTTON_ID = 'FT2V78GMX3RPL'
-
-// Single AppSumo redemption code. Anyone who enters this gets lifetime access.
-const APPSUMO_CODE = 'ICLARUS-LIFETIME-2025'
 
 const PLAN_IDS = {
   basicMonthly: 'P-9DS82622VG365411ANGQ4RAY',
@@ -87,7 +85,7 @@ export default function PricingPage() {
       return
     }
 
-    if (appsumoCode.trim().toUpperCase() !== APPSUMO_CODE) {
+    if (!APPSUMO_CODES.has(appsumoCode.trim().toUpperCase())) {
       setRedeemState('error')
       setRedeemMessage('Invalid code.')
       return
